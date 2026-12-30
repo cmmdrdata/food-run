@@ -522,11 +522,11 @@ class MapView {
       if (!b.name) continue;
       const x = sx(b.x), y = sy(b.y) + 17 * b.scale * k + 2;
       if (x < 0 || y < 0 || x > w || y > h) continue;
-      const tw = g.measureText(b.name).width;
+      const label = b.owned ? `★ ${b.name}` : b.name, tw = g.measureText(label).width;
       if (placed.some(p => Math.abs(p.x - x) < (p.tw + tw) / 2 + 4 && Math.abs(p.y - y) < 13)) continue;
       placed.push({ x, y, tw });
-      g.strokeStyle = "rgba(255,255,255,.95)"; g.strokeText(b.name, x, y);
-      g.fillStyle = "#9a3412"; g.fillText(b.name, x, y);
+      g.strokeStyle = "rgba(255,255,255,.95)"; g.strokeText(label, x, y);
+      g.fillStyle = b.owned ? "#15803d" : "#9a3412"; g.fillText(label, x, y);
     }
   }
 

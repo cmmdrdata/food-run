@@ -1,6 +1,6 @@
 # Neighborhood Food Run
 
-Open `public/index.html` in a browser. No server, internet or API key needed.
+Open `public/index.html` in a browser. No server or API key needed, and no internet except to download a new place in the US.
 
 - `public/game.js`: game rules, prices and speeds (constants at the top)
 - `public/settings.js`: the settings panel, its limits and defaults
@@ -23,15 +23,21 @@ Open `public/index.html` in a browser. No server, internet or API key needed.
 - `public/island.js`: the lake map's island: drone-only orders, ferry, docks, trees and lake houses
 - `public/island/`: the lake map's generated data, do not edit
 - `public/homes.js`: generated home, gas station, restaurant and repair shop positions, do not edit
-- `public/places.js`: generated from real restaurants and gas stations on OpenStreetMap, do not edit
+- `public/business.js`: restaurants and gas stations the player opens, and what they earn
+- `public/picker.js`: the US map for picking a new place, and its download from OpenStreetMap's free Overpass server
+- `public/makemap.js`: turns that download into a map to play on, in the browser
+- `public/areas.js`: keeps downloaded places in the browser (IndexedDB)
+- `public/usmap.js`: generated state outlines and towns, do not edit
+- `public/places.js`: generated from real restaurants, gas stations and repair shops on OpenStreetMap, do not edit
 - `public/addresses.js`: generated house numbers, do not edit
 - `public/mapdata.js`: generated street data, do not edit
 - `tools/build_map.py`: rebuilds `mapdata.js` from `data/osm-raw.json`
 - `tools/build_homes.py`: rebuilds `homes.js` (invented houses, gas stations, restaurants and repair shops on real streets)
-- `tools/build_places.py`: rebuilds `places.js` from `data/restaurants-raw.json` and `data/stations-raw.json` (queries in `data/*-query.txt`); run it after `build_homes.py`
+- `tools/build_places.py`: rebuilds `places.js` from `data/restaurants-raw.json`, `data/stations-raw.json` and `data/shops-raw.json` (queries in `data/*-query.txt`); run it after `build_homes.py`
 - `tools/build_island.py`: rebuilds `public/island/` (an invented town, needs no data)
+- `tools/build_usmap.py`: rebuilds `usmap.js` from the state outlines and place list in `data/census/`
 - `tools/build_addresses.py`: rebuilds `addresses.js`; run it after `build_homes.py`
-- `data/census/`: street address ranges from the US Census Bureau, TIGER/Line 2025 (public domain)
+- `data/census/`: street address ranges, state outlines and the 2025 list of places from the US Census Bureau (public domain)
 - `data/query.txt`: the Overpass query the raw data came from
 - `original/`: version 14, the Google Maps one, with its API key removed
 
@@ -40,5 +46,5 @@ Custom start (replaces your save): `index.html?cash=1000&cars=3&drones=12`
 
 ## Map data
 
-Streets, water, parks, restaurants and gas stations are © OpenStreetMap contributors, under the Open Database License (ODbL): https://www.openstreetmap.org/copyright. The on-screen credit must stay.
+Streets, water, parks, restaurants, gas stations and repair shops are © OpenStreetMap contributors, under the Open Database License (ODbL): https://www.openstreetmap.org/copyright. The on-screen credit must stay.
 Street address ranges are from the US Census Bureau (TIGER), public domain. Houses, orders and the lake island map are invented.

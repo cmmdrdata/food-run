@@ -14,7 +14,7 @@ const inRing = (ring, p) => {
 };
 const onIsland = p => !!ISLAND && inRing(ISLAND.ring, p);
 const isIslandHome = id => !!ISLAND && id >= ISLAND.from;
-const inLake = p => !!ISLAND && !onIsland(p) && map.areas.some(a => a.kind === "water" && inRing(a.rings[0], p));
+const inWater = p => !onIsland(p) && map.areas.some(a => a.kind === "water" && a.rings.reduce((odd, r) => odd !== inRing(r, p), false));
 
 /* A drone-only order from a restaurant near one of the bases, or null if none is near enough */
 function islandOrder() {

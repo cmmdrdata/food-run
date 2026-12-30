@@ -3,6 +3,13 @@
 
 const PUMP_SPOTS = [[-5.5, -4], [5.5, -4], [0, -4]];       // where a car can stand, in station metres
 
+/* A business from OpenStreetMap, turned to face its nearest street. Invented homes make way. */
+function realLot([x, y, , name, address]) {
+  const stop = Roads.snap({ x, y }, true), reach = dist({ x, y }, stop);
+  Homes.clear(x, y, x, y, h => dist(h, { x, y }) < 30);
+  return { x, y, heading: Math.atan2(stop.x - x, stop.y - y), stop, reach, name, address, scale: 1 };
+}
+
 const Stations = (() => {
   const list = typeof REAL_STATIONS === "undefined" ? STATION_DATA.map(invented).filter(s => dist(s, s.stop) < 45)
     : REAL_STATIONS.map(s => s[2] === null ? real(s) : invented(s));
@@ -12,12 +19,7 @@ const Stations = (() => {
     const stop = Roads.snap({ x: x + Math.sin(heading) * 27, y: y + Math.cos(heading) * 27 }, true);
     return finish({ x, y, heading, stop });
   }
-  /* A station from OpenStreetMap, turned to face its nearest street. Invented homes make way. */
-  function real([x, y, , name, address]) {
-    const stop = Roads.snap({ x, y }, true), reach = dist({ x, y }, stop);
-    Homes.clear(x, y, x, y, h => dist(h, { x, y }) < 30);
-    return finish({ x, y, heading: Math.atan2(stop.x - x, stop.y - y), stop, reach, name, address, scale: 1 });
-  }
+  function real(data) { return finish(realLot(data)); }
   function finish(station) {
     return Object.assign(station, { draw: drawStation, pos: station, size: 36 * START_SCALE, zoomRange: [0, Infinity], info: () => stationInfo(station) });
   }

@@ -1,0 +1,594 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.5.0",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-30T02:12:59Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 601119848,
+  "lat": 32.8624156,
+  "lon": -97.2906882,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6609",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Beach Street",
+    "air_conditioning": "yes",
+    "brand": "Discount Tire",
+    "brand:wikidata": "Q5281735",
+    "name": "Discount Tire",
+    "phone": "+1-817-306-1710",
+    "shop": "tyres"
+  }
+},
+{
+  "type": "node",
+  "id": 601120249,
+  "lat": 32.8619000,
+  "lon": -97.2905672,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6605",
+    "addr:state": "TX",
+    "addr:street": "North Beach Street",
+    "name": "Take 5",
+    "shop": "car_repair"
+  }
+},
+{
+  "type": "node",
+  "id": 796218498,
+  "lat": 32.8569191,
+  "lon": -97.2662437,
+  "tags": {
+    "addr:housenumber": "5900",
+    "addr:street": "Huddleston Street",
+    "name": "H K Automotive Repair",
+    "shop": "car_repair"
+  }
+},
+{
+  "type": "node",
+  "id": 4462892903,
+  "lat": 32.8121085,
+  "lon": -97.2908617,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3769",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Beach Street",
+    "name": "Mike's Brake & Alignment Shop",
+    "phone": "+1-817-834-2725",
+    "shop": "car_repair",
+    "website": "http://mikesautospa.com"
+  }
+},
+{
+  "type": "node",
+  "id": 9216678590,
+  "lat": 32.9064299,
+  "lon": -97.3228045,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "9089",
+    "addr:state": "TX",
+    "addr:street": "Tehama Ridge Pkwy",
+    "brand": "Christian Brothers Automotive",
+    "brand:wikidata": "Q126478117",
+    "name": "Christian Brothers Automotive",
+    "opening_hours": "Mo-Fr 07:00-18:00",
+    "phone": "+1-817-339-6677",
+    "shop": "car_repair",
+    "website": "https://www.cbac.com/north-fort-worth/"
+  }
+},
+{
+  "type": "node",
+  "id": 10311782309,
+  "lat": 32.8604794,
+  "lon": -97.2784250,
+  "tags": {
+    "addr:street": "Western Center Boulevard",
+    "name": "Meineke Car Care Center",
+    "shop": "car_repair"
+  }
+},
+{
+  "type": "node",
+  "id": 10683276105,
+  "lat": 32.8589768,
+  "lon": -97.2660929,
+  "tags": {
+    "name": "Dent Mechanix",
+    "shop": "car_repair"
+  }
+},
+{
+  "type": "node",
+  "id": 10683276205,
+  "lat": 32.8593643,
+  "lon": -97.2657876,
+  "tags": {
+    "name": "Wade's Repair Shop",
+    "shop": "car_repair"
+  }
+},
+{
+  "type": "node",
+  "id": 10683276305,
+  "lat": 32.8613708,
+  "lon": -97.2657589,
+  "tags": {
+    "name": "Hamm's Tires",
+    "shop": "tyres"
+  }
+},
+{
+  "type": "node",
+  "id": 12554995048,
+  "lat": 32.9005853,
+  "lon": -97.3201919,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "8900",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Tehama Ridge Parkway",
+    "branch": "N Fort Worth",
+    "brand": "Costco",
+    "brand:wikidata": "Q715583",
+    "check_date": "2025-02-04",
+    "membership": "requiredoperator=Costco",
+    "name": "Costco Tire Center",
+    "opening_hours": "Mo-Fr 10:00-20:30; Sa 09:30-19:00; Su 10:00-18:00",
+    "operator": "Costco",
+    "payment:cash": "yes",
+    "payment:contactless": "yes",
+    "payment:debit_cards": "yes",
+    "payment:visa": "yes",
+    "phone": "+1 817-806-9833",
+    "ref": "1173",
+    "shop": "tyres",
+    "website": "https://www.costco.com/warehouse-locations/n-fort-worth-fort-worth-tx-1173.html"
+  }
+},
+{
+  "type": "node",
+  "id": 13230500901,
+  "lat": 32.8544670,
+  "lon": -97.2645140,
+  "tags": {
+    "addr:housenumber": "5907",
+    "addr:postcode": "76148",
+    "addr:street": "Denton Highway",
+    "name": "Jeffrey's Collision Center",
+    "opening_hours": "Mo-Fr 07:30-17:30",
+    "phone": "+1-817-485-6420",
+    "shop": "car_repair"
+  }
+},
+{
+  "type": "node",
+  "id": 14130232102,
+  "lat": 32.8722926,
+  "lon": -97.3110511,
+  "tags": {
+    "addr:housenumber": "3172",
+    "addr:postcode": "76137",
+    "addr:street": "Basswood Boulevard",
+    "name": "Jiffy Lube",
+    "phone": "+1-817-306-7872",
+    "shop": "car_repair",
+    "website": "https://www.jiffylube.com/locations/tx/fort-worth/3443"
+  }
+},
+{
+  "type": "node",
+  "id": 14130233301,
+  "lat": 32.9024722,
+  "lon": -97.3227830,
+  "tags": {
+    "addr:housenumber": "8925",
+    "addr:postcode": "76177",
+    "addr:street": "Tehama Ridge Parkway",
+    "brand": "Firestone",
+    "brand:wikidata": "Q420837",
+    "name": "Firestone",
+    "official_name": "Firestone Complete Auto Care",
+    "shop": "car_repair",
+    "website": "https://www.firestonecompleteautocare.com/texas/fort-worth/8925-tehama-ridge-pkwy/#"
+  }
+},
+{
+  "type": "way",
+  "id": 48979125,
+  "center": {
+    "lat": 32.8983345,
+    "lon": -97.2903046
+  },
+  "tags": {
+    "addr:housenumber": "8665",
+    "addr:street": "North Beach Street",
+    "building": "yes",
+    "name": "Just Brakes",
+    "service:vehicle:brakes": "yes",
+    "shop": "car_repair"
+  }
+},
+{
+  "type": "way",
+  "id": 130570129,
+  "center": {
+    "lat": 32.8693831,
+    "lon": -97.3147398
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "7000",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "alt_name": "National Tire and Battery",
+    "brand": "NTB",
+    "brand:wikidata": "Q6978944",
+    "building": "retail",
+    "name": "National Tire and Battery",
+    "shop": "car_repair",
+    "website": "https://www.ntb.com/store/tx/fort-worth/7000-north-fwy-76137/4459"
+  }
+},
+{
+  "type": "way",
+  "id": 146488229,
+  "center": {
+    "lat": 32.8382671,
+    "lon": -97.2996879
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "5250",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Riverside Drive",
+    "building": "yes",
+    "name": "Five Star Collision",
+    "shop": "car_repair"
+  }
+},
+{
+  "type": "way",
+  "id": 146507476,
+  "center": {
+    "lat": 32.8423032,
+    "lon": -97.2900226
+  },
+  "tags": {
+    "brand": "Valvoline",
+    "brand:wikidata": "Q7912852",
+    "building": "retail",
+    "name": "Valvoline",
+    "official_name": "Valvoline Instant Oil Change",
+    "shop": "car_repair",
+    "website": "https://store.vioc.com/tx/haltomcity/oil-change-070155.html"
+  }
+},
+{
+  "type": "way",
+  "id": 497732905,
+  "center": {
+    "lat": 32.7896586,
+    "lon": -97.3302187
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2201",
+    "addr:postcode": "76106",
+    "addr:state": "TX",
+    "addr:street": "Brennan Avenue",
+    "addr:unit": "A",
+    "building": "yes",
+    "contact:website": "http://nationalservicesystemsllc.com",
+    "contact:youtube": "https://www.youtube.com/watch?v=bFbojUkol64",
+    "name": "National Service Systems LLC",
+    "phone": "+1-817-624-2454",
+    "service:vehicle:brakes": "yes",
+    "service:vehicle:car_repair": "yes",
+    "service:vehicle:motor": "yes",
+    "service:vehicle:oil_change": "yes",
+    "service:vehicle:truck_repair": "yes",
+    "shop": "car_repair",
+    "website": "http://nationalservicesystemsllc.com"
+  }
+},
+{
+  "type": "way",
+  "id": 497734639,
+  "center": {
+    "lat": 32.7997432,
+    "lon": -97.3197229
+  },
+  "tags": {
+    "addr:housenumber": "3201",
+    "addr:street": "Braswell Drive",
+    "brand": "Firestone",
+    "brand:wikidata": "Q420837",
+    "building": "yes",
+    "name": "Firestone",
+    "official_name": "Firestone Complete Auto Care",
+    "shop": "car_repair"
+  }
+},
+{
+  "type": "way",
+  "id": 507422294,
+  "center": {
+    "lat": 32.9077311,
+    "lon": -97.3182647
+  },
+  "tags": {
+    "addr:housenumber": "9331",
+    "addr:street": "North Freeway",
+    "brand": "Valvoline",
+    "brand:wikidata": "Q7912852",
+    "building": "yes",
+    "name": "Valvoline",
+    "official_name": "Valvoline Instant Oil Change",
+    "shop": "car_repair",
+    "website": "https://store.vioc.com/tx/fortworth/oil-change-070059.html"
+  }
+},
+{
+  "type": "way",
+  "id": 667232562,
+  "center": {
+    "lat": 32.9034946,
+    "lon": -97.2567110
+  },
+  "tags": {
+    "addr:city": "Keller",
+    "addr:housenumber": "1701",
+    "addr:postcode": "76248",
+    "addr:state": "TX",
+    "addr:street": "South Main Street",
+    "air_conditioning": "yes",
+    "brand": "Discount Tire",
+    "brand:wikidata": "Q5281735",
+    "building": "yes",
+    "name": "Discount Tire",
+    "shop": "tyres"
+  }
+},
+{
+  "type": "way",
+  "id": 670750417,
+  "center": {
+    "lat": 32.8857212,
+    "lon": -97.2594619
+  },
+  "tags": {
+    "brand": "Firestone",
+    "brand:wikidata": "Q420837",
+    "building": "yes",
+    "name": "Firestone",
+    "official_name": "Firestone Complete Auto Care",
+    "shop": "car_repair"
+  }
+},
+{
+  "type": "way",
+  "id": 670769770,
+  "center": {
+    "lat": 32.8736823,
+    "lon": -97.2609152
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Quik's Oil Change + Car Care",
+    "shop": "car_repair"
+  }
+},
+{
+  "type": "way",
+  "id": 670769774,
+  "center": {
+    "lat": 32.8734333,
+    "lon": -97.2609167
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Quik's Oil Change + Car Care",
+    "shop": "car_repair"
+  }
+},
+{
+  "type": "way",
+  "id": 670792289,
+  "center": {
+    "lat": 32.8477470,
+    "lon": -97.2644066
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Five Star Autoplex",
+    "shop": "car_repair"
+  }
+},
+{
+  "type": "way",
+  "id": 691722430,
+  "center": {
+    "lat": 32.9032733,
+    "lon": -97.2557077
+  },
+  "tags": {
+    "brand": "Caliber Collision",
+    "brand:wikidata": "Q109329782",
+    "building": "yes",
+    "name": "Caliber Collision",
+    "service:vehicle:body_repair": "yes",
+    "shop": "car_repair"
+  }
+},
+{
+  "type": "way",
+  "id": 691722445,
+  "center": {
+    "lat": 32.9037788,
+    "lon": -97.2565910
+  },
+  "tags": {
+    "addr:city": "Keller",
+    "addr:housenumber": "1485",
+    "addr:postcode": "76248",
+    "addr:state": "TX",
+    "addr:street": "South Main Street",
+    "addr:unit": "Suite C",
+    "building": "yes",
+    "contact:facebook": "61580633574974",
+    "email": "manager@kellerallianceautorepair.com",
+    "name": "Keller Alliance Auto Repair",
+    "opening_hours": "Mo-Fr 08:00-18:00, Sa 08:00-17:00",
+    "payment:american_express": "yes",
+    "payment:credit_cards": "yes",
+    "payment:discover_card": "yes",
+    "payment:mastercard": "yes",
+    "payment:visa": "yes",
+    "phone": "+1-817-431-0009",
+    "service:vehicle:air_conditioning": "yes",
+    "service:vehicle:brakes": "yes",
+    "service:vehicle:mechanics": "yes",
+    "service:vehicle:oil_change": "yes",
+    "service:vehicle:radiators": "yes",
+    "service:vehicle:repair": "yes",
+    "service:vehicle:transmission": "yes",
+    "service:vehicle:tuning": "yes",
+    "shop": "car_repair",
+    "start_date": "2010-01-01",
+    "website": "http://kellerallianceautorepair.com"
+  }
+},
+{
+  "type": "way",
+  "id": 691722708,
+  "center": {
+    "lat": 32.9154733,
+    "lon": -97.2548097
+  },
+  "tags": {
+    "brand": "Valvoline",
+    "brand:wikidata": "Q7912852",
+    "building": "yes",
+    "name": "Valvoline",
+    "official_name": "Valvoline Instant Oil Change",
+    "shop": "car_repair"
+  }
+},
+{
+  "type": "way",
+  "id": 691985260,
+  "center": {
+    "lat": 32.8557815,
+    "lon": -97.3149150
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6100",
+    "addr:postcode": "76131",
+    "addr:state": "TX",
+    "addr:street": "Old Denton Road",
+    "building": "yes",
+    "name": "Caliber Collision",
+    "shop": "car_repair"
+  }
+},
+{
+  "type": "way",
+  "id": 692011138,
+  "center": {
+    "lat": 32.7821557,
+    "lon": -97.2897001
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Marc’s Garage",
+    "shop": "car_repair",
+    "website": "https://www.marcsgaragetexas.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 1107461504,
+  "center": {
+    "lat": 32.9013178,
+    "lon": -97.3308407
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "8732",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Harmon Road",
+    "brand": "Caliber Collision",
+    "brand:wikidata": "Q109329782",
+    "building": "yes",
+    "name": "Caliber Collision",
+    "phone": "+1-817-508-9288",
+    "service:vehicle:body_repair": "yes",
+    "shop": "car_repair",
+    "source": "microsoft/BuildingFootprints",
+    "website": "https://www.caliber.com/find-a-location/cac-presidio-junction-harmon"
+  }
+},
+{
+  "type": "way",
+  "id": 1231343120,
+  "center": {
+    "lat": 32.8724665,
+    "lon": -97.3137944
+  },
+  "tags": {
+    "brand": "Oil Changers",
+    "brand:wikidata": "Q121338971",
+    "building": "yes",
+    "name": "Strickland Brothers",
+    "shop": "car_repair"
+  }
+},
+{
+  "type": "way",
+  "id": 1334640770,
+  "center": {
+    "lat": 32.8721313,
+    "lon": -97.3195178
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Driver's Edge",
+    "shop": "car_repair",
+    "source": "microsoft/BuildingFootprints"
+  }
+},
+{
+  "type": "way",
+  "id": 1568904354,
+  "center": {
+    "lat": 32.8946428,
+    "lon": -97.2750942
+  },
+  "tags": {
+    "brand": "Brakes Plus",
+    "brand:wikidata": "Q62075246",
+    "building": "yes",
+    "name": "Brakes Plus",
+    "shop": "car_repair"
+  }
+}
+
+  ]
+}

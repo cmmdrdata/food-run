@@ -2,7 +2,7 @@
 
 const START = { lat: 32.8553449, lng: -97.3243348 };
 const SAVE_KEY = MAP_ID === "fortworth" ? "food_run_save_v1" : `food_run_save_${MAP_ID}_v1`;
-const COST = { car: 50, drone: 100, base: 250, driver: 100 };   // driver: finding a new one after firing the last
+const COST = { car: 50, drone: 100, base: 250, driver: 100, business: 1000 };   // driver: finding a new one after firing the last
 const RESALE = { start: 0.75, perDay: 0.05, scrap: 0.1 };   // share of the price: when new, lost each day on the clock, at least
 const ENERGY = { gas: 3, charge: 2 };  // dollars per delivery's worth: a full tank for 5 deliveries is $15, a full battery for 3 is $6
 const CARS_PER_GARAGE = 5, DRONES_FOR_BASE = 10, DRONES_PER_BASE = 20;     // drones needed before buying a base, and the most each one holds
@@ -50,7 +50,7 @@ const map = new MapView($("map"));
 map.buildings.push(...Stations.list, ...Restaurants.list, ...Shops.list);
 
 let cash = 0, gross = 0, expenses = 0, deliveries = 0;
-let placing = null;                   // null | "base" | "garage"
+let placing = null;                   // null | "base" | "garage" | "business"
 let clock = 0;                        // game seconds since the page opened
 let gameSpeed = 1;                    // scales everything: driving, flying, refuelling
 let following = true;
@@ -81,7 +81,7 @@ function save() {
       elapsed: day.elapsed, cars: cars.length, drones: drones.length, taxiHouses: cars.map(c => c.house.id),
       drivers: cars.map(c => ({ ...c.driverInfo, number: c.number, born: c.born, place: garages.indexOf(c.home) })), bench,
       droneInfo: drones.map(d => ({ number: d.number, born: d.born, place: bases.indexOf(d.home) })),
-      bases: places(bases), garages: places(garages),
+      bases: places(bases), garages: places(garages), businesses: businesses.toSave(),
       wear: { cars: cars.map(c => Math.round(c.wear)), drones: drones.map(d => Math.round(d.wear)) },
       baseDown: bases.map(b => b.downUntil || null),
       ice: ice.toSave(), stats: stats.toSave()
@@ -218,7 +218,8 @@ function buyBase() {
   startPlacing("base", "📍 Click ANYWHERE on the map to place a new Drone Base!");
 }
 function placeAt(pos) {
-  if (inLake(pos)) { setText("controls-text", "🌊 That's in the lake. Pick a spot on land."); return; }
+  if (inWater(pos)) { setText("controls-text", "🌊 That's in the water. Pick a spot on land."); return; }
+  if (placing === "business") { businesses.placeAt(pos); return; }
   if (placing === "garage" && onIsland(pos)) { setText("controls-text", `🏝️ Cars can't get to ${ISLAND.name}. Pick a spot on the mainland.`); return; }
   const kind = placing;
   placing = null;
@@ -302,13 +303,14 @@ function spawnFood() {
 }
 function spawnDelivery() { setGoal("DELIVERY", null, `Deliver ${goal.dish.emoji} ${goal.dish.name} 🏠`, settings.player.range); }
 function spawnGasStation() {
-  setGoal("REFUEL", null, `Drive to Gas Station ⛽ ($${ENERGY.gas * (settings.player.runs - Math.max(0, player.fuel))})`);
+  setGoal("REFUEL", null, `Drive to Gas Station ⛽ (${Stations.nearestPump(player.pos).station.owned ? "yours, free" : `$${ENERGY.gas * (settings.player.runs - Math.max(0, player.fuel))}`})`);
   drivePlayerTo(goal.pos);
 }
 
 function finishDropOff() {
   const base = randInt(10, 40), pay = payFor(base, goal.wait), extra = pay - base;
   earn(pay);
+  businesses.sold(goal.place);
   deliveries++;
   player.fuel--;
   save();
@@ -362,7 +364,7 @@ function updatePlayer(dt) {
   } else {
     player.walker = null;
     map.removeMarker(player.pin);
-    payExpense(ENERGY.gas * (settings.player.runs - Math.max(0, player.fuel)));
+    if (!goal.pos.station.owned) payExpense(ENERGY.gas * (settings.player.runs - Math.max(0, player.fuel)));
     player.service = SERVICE_SECONDS;
     Object.assign(player.marker, { opacity: 0.7, servicing: true });
   }
@@ -484,6 +486,7 @@ class Courier {
   finishDropOff() {
     const pay = payFor(randInt(10, 20) * (this.to ? ISLAND_PAY : 1), this.wait);
     earn(pay);
+    businesses.sold(this.place);
     this.earned += pay;
     stats.add(this, "pay", pay);
     stats.add(this, "done", 1);
@@ -531,8 +534,9 @@ class Courier {
     } else {
       // Pay and wait for as much as is missing: all of it when empty, less for a top-up
       const missing = Math.max(0, this.rules.runs - Math.max(0, this.runs));
-      payExpense(this.energyPrice * missing);
-      stats.add(this, "energy", this.energyPrice * missing);
+      const price = this instanceof Car && businesses.ownStationAt(this.pos) ? 0 : this.energyPrice * missing;
+      payExpense(price);
+      stats.add(this, "energy", price);
       this.service = SERVICE_SECONDS * missing / this.rules.runs;
       Object.assign(this.marker, this.look.service);
       save();
@@ -948,6 +952,8 @@ function updateHUD() {
   show("btn-hire", cash >= COST.car);
   show("btn-drone", cash >= COST.drone);
   show("btn-base", cash >= COST.base && drones.length >= DRONES_FOR_BASE);
+  show("btn-business", cash >= COST.business);
+  businesses.draw();
 
   wind.draw();
   rain.drawBadge();
@@ -999,6 +1005,7 @@ function setUpGame() {
   player.fuel = Math.min(s.fuel, settings.player.runs);
   s.bases.slice(1).forEach(p => addBase(World.fromLatLng(p)));
   s.garages.forEach(p => addGarage(World.fromLatLng(p)));
+  businesses.restore(s.businesses);
   for (let i = 0; i < s.cars; i++) addCar(s.taxiHouses && s.taxiHouses[i], (s.drivers && s.drivers[i]) || {});
   for (let i = 0; i < s.drones; i++) {
     const info = (s.droneInfo && s.droneInfo[i]) || {};
@@ -1023,6 +1030,7 @@ function update(dt) {
   ice.update();
   maintenance.update(dt);
   chargers.update();
+  businesses.update(dt);
   if (wind.update(dt)) drones.forEach(d => d.windRises());
   if (rain.update(dt)) {
     drones.forEach(d => d.recall());
@@ -1076,7 +1084,7 @@ $("btn-mute").onclick = () => setMuted(!muted);
 try { setMuted(!!localStorage.getItem("food_run_muted")); } catch (e) { /* start with sound */ }
 
 function showSettings(on) {
-  if (on) showReport(false);
+  if (on) { showReport(false); businesses.show(false); }
   $("settings").hidden = !on;
   $("btn-settings").setAttribute("aria-expanded", String(on));
 }
@@ -1116,7 +1124,7 @@ for (const kind in KINDS) {
 }
 $("btn-settings").onclick = () => showSettings($("settings").hidden);
 $("settings").querySelector(".settings-close").onclick = () => showSettings(false);
-addEventListener("keydown", e => { if (e.key === "Escape") { showSettings(false); showReport(false); tooltip.unpin(); } });
+addEventListener("keydown", e => { if (e.key === "Escape") { showSettings(false); showReport(false); businesses.show(false); tooltip.unpin(); } });
 
 // A bigger or smaller tank counts straight away, except for anyone already due a stop.
 settings.buildPanel($("settings"), (who, change) => {
@@ -1126,6 +1134,7 @@ settings.buildPanel($("settings"), (who, change) => {
 });
 
 listenToCard();
+businesses.listen();
 review.listen();
 ice.listen();
 for (const id in MAPS) {
@@ -1173,6 +1182,8 @@ map.onClick = (pos, marker) => {
   else if (onIsland(pos)) setStatus("Only drones can reach the island", "error");
   else drivePlayerTo(pos);
 };
+
+$("new-place").onclick = () => { showSettings(false); openPicker({ leave: save }); };
 
 player.marker = map.addMarker({ pos: player.pos, paint: paintCar, body: "#2563eb", dark: "#14357f", size: 46, zoomRange: [22, 26], metres: CAR_METERS, z: 5, info: playerInfo });
 map.setCenter(player.pos);

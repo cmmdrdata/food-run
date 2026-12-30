@@ -1,7 +1,7 @@
 /* Card shown while the mouse is over anything in the game: vehicles, buildings, homes, traffic lights. It follows the vehicle and
    lingers briefly after the mouse leaves, since vehicles move quickly. */
 
-const TIP_LINGER_MS = 2000, TIP_LINGER_FIXED_MS = 250;     // things that stay put need no help to read
+const TIP_LINGER_MS = 2000, TIP_LINGER_FIXED_MS = 600;     // shorter for things that stay put: just time to reach the card
 const LOOK_SCALE = 2;                                       // how far to zoom in on something from the messages
 const HOUSE_DELAY_MS = 350;                                 // houses are everywhere: wait until the mouse rests on one
 
@@ -138,7 +138,7 @@ function restaurantInfo(place) {
     title: place.name ? `${menu[0].emoji} ${place.name}` : street ? `🍴 Restaurant on ${street}` : "🍴 Restaurant",
     status: n ? `${n} order${n > 1 ? "s" : ""} waiting for pickup` : "No orders waiting",
     ...(n ? moodGauge(here[0].wait) : {}),
-    rows: [...(place.name ? [["Address", place.address || (street ? `Near ${street}` : "Unknown")], ["Serves", menu.map(d => d.name).join(", ")]] : []), ...here.flatMap(({ dish, wait, to, who, eta }) => [
+    rows: [...(place.name ? [["Address", place.address || (street ? `Near ${street}` : "Unknown")], ["Serves", menu.map(d => d.name).join(", ")]] : []), ...businesses.rows(place), ...here.flatMap(({ dish, wait, to, who, eta }) => [
       [`${dish.emoji} ${dish.name}${to ? " 🏝️" : ""}`, who],
       [`Waiting ${minutes(waited(wait))}`, eta]
     ])]
@@ -149,12 +149,12 @@ function shopInfo(shop) {
   const inside = vehiclesIn(shop).sort((a, b) => a.repairLeft - b.repairLeft), n = inside.length;
   const street = Roads.segs[shop.stop.seg].name;
   return {
-    title: street ? `🔧 Repair shop on ${street}` : "🔧 Repair shop",
+    title: shop.name ? `🔧 ${shop.name}` : street ? `🔧 Repair shop on ${street}` : "🔧 Repair shop",
     status: n ? `${n} vehicle${n > 1 ? "s" : ""} in for repair` : "No vehicles in for repair",
-    rows: inside.flatMap(c => [
+    rows: [...(shop.name ? [["Address", shop.address || (street ? `Near ${street}` : "Unknown")]] : []), ...inside.flatMap(c => [
       [whoText(c), c.repairLeft > 0 ? `${minutes(Math.ceil(c.repairLeft))} left` : "Fixed"],
       ["Bill", c.repairLeft > 0 ? `$${c.bill}` : `$${c.bill}, waiting for cash`]
-    ])
+    ])]
   };
 }
 
@@ -184,7 +184,7 @@ function stationInfo(station) {
   return {
     title: station.name ? `⛽ ${station.name}` : `⛽ Gas station on ${streetOf(station)}`,
     status: busy.length ? `${busy.length} car${busy.length > 1 ? "s" : ""} refueling` : "No cars refueling",
-    rows: [...(station.name || station.address ? [["Address", station.address || `Near ${streetOf(station)}`]] : []), ...busy, ["On the way", coming], ["Gas price", `$${ENERGY.gas} per delivery`], ["Full taxi tank", `$${ENERGY.gas * settings.car.runs}`]]
+    rows: [...(station.name || station.address ? [["Address", station.address || `Near ${streetOf(station)}`]] : []), ...businesses.rows(station), ...busy, ["On the way", coming], ...(station.owned ? [["Gas for your cars", "Free"]] : [["Gas price", `$${ENERGY.gas} per delivery`], ["Full taxi tank", `$${ENERGY.gas * settings.car.runs}`]])]
   };
 }
 
@@ -261,6 +261,7 @@ function houseAt(sx, sy) {
 
 const tooltip = {
   marker: null, until: 0, house: null, houseSince: 0, pinned: null,         // pinned: card kept open, with the map following it
+  closed: null,                                           // card closed with its button: stays away until the mouse has left that thing
   taxi: null, held: false, editing: null, firing: null,                   // taxi on the card, mouse on the card, taxi being renamed
   /* What is under the mouse: vehicles and customers first, then lights and buildings, then houses. */
   find({ x, y }, now) {
@@ -297,6 +298,15 @@ const tooltip = {
     this.held = false;
     this.until = 0;
   },
+  close() {
+    if (this.editing) this.endRename(false);
+    this.closed = this.marker;
+    this.unpin();
+    this.marker = this.taxi = this.firing = null;
+    this.held = false; this.until = 0;
+    $("tip").hidden = true;
+  },
+  wasClosed(m) { return !!this.closed && (m === this.closed || (m.house !== undefined && m.house === this.closed.house)); },
   /* Keep a pinned vehicle in the middle, low enough for its card to fit above it */
   followPinned() {
     const y = Math.min(map.h - 90, Math.max(map.h / 2, $("tip").offsetHeight + map.sizeOf(this.pinned) / 2 + 24)), { pos } = this.pinned;
@@ -332,7 +342,9 @@ const tooltip = {
     const still = this.editing || this.held;                // stop following the taxi while the card is in use
     if (this.pinned && !this.canPin(this.pinned)) this.unpin();
     if (still || this.pinned) this.until = now + TIP_LINGER_MS;
-    const over = !still && !this.pinned && mouse && this.find(mouse, now);
+    let over = !still && !this.pinned && mouse && this.find(mouse, now);
+    if (over && this.wasClosed(over)) over = null;
+    else if (mouse) this.closed = null;
     if (over) {
       this.marker = over;
       this.until = now + (map.markers.has(over) && !over.fixed ? TIP_LINGER_MS : TIP_LINGER_FIXED_MS);
@@ -349,7 +361,6 @@ const tooltip = {
     $("tip-level").style.width = `${level * 100}%`;
     $("tip-level").style.background = i.color;
     this.taxi = i.taxi || null;
-    el.classList.toggle("touchable", !!i.taxi);
     $("tip-driver").hidden = !i.taxi;
     if (i.taxi) setText("tip-name", `${i.taxi.driver} ✎`);
     $("tip-buttons").hidden = !i.taxi;
@@ -385,8 +396,9 @@ const tooltip = {
 
 /* Called once by game.js when everything has loaded */
 function listenToCard() {
-  $("tip").addEventListener("pointermove", () => { if (tooltip.taxi) tooltip.held = true; });
+  $("tip").addEventListener("pointermove", () => { if (tooltip.marker) tooltip.held = true; });
   $("tip").addEventListener("pointerleave", () => { tooltip.held = false; });
+  $("tip-close").onclick = () => tooltip.close();
   $("tip-warn").onclick = () => { if (tooltip.taxi) tooltip.taxi.warnDriver(); };
   $("tip-fire").onclick = () => tooltip.fire();
   $("tip-name").onclick = () => { if (tooltip.taxi) tooltip.startRename(); };

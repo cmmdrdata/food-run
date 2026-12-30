@@ -1,23 +1,29 @@
 /* Restaurants, repair shops, garages and drone bases: fixed buildings drawn into the map.
    Drawn in metres around (0,0) with the street towards -y, like the gas stations. */
 
+const OWN_SHARE = 3;                      // a restaurant the player owns gets this many times the orders of any other
 const LOT_RADIUS = 20;                    // clear ground a garage or base needs
 const ROAD_HALF_WIDTH = [4.5, 5.5, 7, 8, 9, 9, 4];                     // by road class
 const LINE_HALF_WIDTH = { stream: 2, river: 6, rail: 3, taxiway: 8, runway: 23 };
 
 /* Permanent buildings on main roads, with what the hover card needs: place, size and text. */
 function roadsideBuildings(data, draw, info) {
-  return data.map(([x, y, deg], id) => {
+  return data.map((row, id) => {
+    const [x, y, deg] = row;
+    if (deg === null) {                     // a real one
+      const place = Object.assign(realLot(row), { id, draw });
+      return Object.assign(place, { pos: place, size: 36 * START_SCALE, zoomRange: [0, Infinity], info: () => info(place) });
+    }
     const heading = deg * Math.PI / 180;
     const stop = Roads.snap({ x: x + Math.sin(heading) * 27, y: y + Math.cos(heading) * 27 }, true);
     const place = { x, y, heading, stop, id, reach: 27, draw };
     return Object.assign(place, { pos: place, size: 36 * START_SCALE, zoomRange: [0, Infinity], info: () => info(place) });
-  }).filter(b => dist(b, b.stop) < 45);
+  }).filter(b => b.scale || dist(b, b.stop) < 45);
 }
 
 /* Where worn-out taxis and drones are repaired. */
 const Shops = (() => {
-  const list = roadsideBuildings(SHOP_DATA, drawShop, p => shopInfo(p));
+  const list = roadsideBuildings(typeof REAL_SHOPS === "undefined" ? SHOP_DATA : REAL_SHOPS, drawShop, p => shopInfo(p));
   const nearest = from => list.reduce((a, b) => dist(b, from) < dist(a, from) ? b : a);
   /* Where a car leaves the road for this shop: just outside its doors. */
   const door = s => ({ x: s.x + Math.sin(s.heading) * 9, y: s.y + Math.cos(s.heading) * 9, stop: s.stop });
@@ -37,7 +43,12 @@ const Restaurants = (() => {
   /* A random restaurant within range, or the closest one if none is. */
   function randomNear(from, maxMiles) {
     const near = list.filter(r => dist(r, from) > 150 && dist(r.stop, from) > 150 && dist(r, from) <= maxMiles * 1609.34);
-    if (near.length) return near[Math.floor(Math.random() * near.length)];
+    if (near.length) {                      // the player's own get more of the orders
+      const total = near.reduce((sum, r) => sum + (r.owned ? OWN_SHARE : 1), 0);
+      let pick = Math.random() * total;
+      for (const r of near) if ((pick -= r.owned ? OWN_SHARE : 1) < 0) return r;
+      return near.at(-1);
+    }
     return list.reduce((a, b) => dist(a, from) < 150 || dist(b, from) >= 150 && dist(b, from) < dist(a, from) ? b : a);
   }
   return { list, randomNear };
@@ -140,7 +151,7 @@ function drawRestaurant(g, b) {
 
 function drawShop(g, b) {
   const { rect, shadow, line, sign } = buildingPen(g, b);
-  rect(-10, -b.reach, 20, b.reach - 12, "#8b9099");
+  if (b.reach < 60) rect(-10, -b.reach, 20, b.reach - 12, "#8b9099");
   rect(-18, -14, 36, 28, "#8b9099", 2);
   shadow(-16, -4, 32, 16, 1.5);
   rect(-16, -4, 32, 16, "#b45309", 0.5);

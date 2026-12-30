@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Put the real gas stations and restaurants in data/stations-raw.json and data/restaurants-raw.json (OpenStreetMap) on the map;
+"""Put the real gas stations, repair shops and restaurants in data/{stations,shops,restaurants}-raw.json (OpenStreetMap) on the map;
 write public/places.js.
 
 Each stays as close as it can to its true spot while keeping its drawing off the roads and the other buildings; where they are packed
 together the buildings are drawn smaller. Stations go first, always full size. Invented ones from homes.js are kept only where no real one is near.
-Run after build_homes.py.
+Run after build_homes.py. public/makemap.js does the same for places the player picks.
 """
 import json
 import math
@@ -23,7 +23,7 @@ HALF_WIDTH = {"residential": 4.5, "tertiary": 5.5, "secondary": 7, "primary": 8,
 SIZES = [(1, 30), (0.75, 35), (0.55, 45), (0.4, 70), (0.3, 160)]        # scale, and how far it may move to fit
 LOT = 17                                        # rough radius of a full-size lot
 STATION_LOT = 20
-KEEP_INVENTED = 1600                            # metres from the nearest other restaurant or station
+KEEP_INVENTED, KEEP_SHOP = 1600, 2500           # metres from the nearest other restaurant or station, or repair shop
 
 # Dishes are named in game.js. First match wins for names; every cuisine counts.
 CUISINES = {
@@ -76,7 +76,7 @@ for e in json.loads((ROOT / "data/osm-raw.json").read_text())["elements"]:
 
 homes_js = (ROOT / "public/homes.js").read_text()
 read = lambda name: json.loads(re.search(rf"const {name} = (\[.*?\]);\n", homes_js, re.S)[1])
-fixed = [(x, y, 21) for x, y, _ in read("SHOP_DATA")]
+fixed = []
 on_map = lambda x, y: 30 < x < WIDTH - 30 and 30 < y < HEIGHT - 30
 
 placed, moved = [], []
@@ -98,8 +98,15 @@ def address(t):
 
 
 # --- Gas stations ---
-stations, shifts, seen = [], [], []
-raw = [(e["tags"], *xy(e.get("center", e)["lat"], e.get("center", e)["lon"])) for e in json.loads((ROOT / "data/stations-raw.json").read_text())["elements"]]
+stations, shops, shifts, seen = [], [], [], []
+
+
+def load(name):
+    raw = json.loads((ROOT / f"data/{name}-raw.json").read_text())["elements"]
+    return [(e["tags"], *xy(e.get("center", e)["lat"], e.get("center", e)["lon"])) for e in raw]
+
+
+raw = load("stations")
 for t, x, y in sorted(raw, key=lambda s: "name" not in s[0]):                 # named first, as some are mapped twice
     name = t.get("name") or t.get("brand") or ""
     if t.get("access") == "private" or "propane" in name.lower() or not on_map(x, y) or any(math.hypot(x - a, y - b) < 45 for a, b in seen):
@@ -117,6 +124,19 @@ for x, y, deg in read("STATION_DATA"):
     if all(math.hypot(x - p[0], y - p[1]) >= KEEP_INVENTED for p in stations):
         stations.append((x, y, deg, "", ""))
         fixed.append((x, y, STATION_LOT + 1))
+
+# --- Repair shops ---
+for t, x, y in load("shops"):
+    spot = on_map(x, y) and find_spot(x, y, [(1, 90)], STATION_LOT)
+    if spot:
+        shops.append((round(spot[0], 1), round(spot[1], 1), None, t.get("name", "").strip(), address(t)))
+        fixed.append((*spot[:2], STATION_LOT + 1))
+real_shops = len(shops)
+for x, y, deg in read("SHOP_DATA"):
+    if all(math.hypot(x - p[0], y - p[1]) >= KEEP_SHOP for p in shops) and all(math.hypot(x - a, y - b) >= 45 for a, b, _ in fixed):
+        shops.append((x, y, deg, "", ""))
+        fixed.append((x, y, STATION_LOT + 1))
+print(f"{real_shops} real repair shops, {len(shops) - real_shops} invented kept")
 
 # --- Restaurants ---
 raw, found = json.loads((ROOT / "data/restaurants-raw.json").read_text())["elements"], []
@@ -149,7 +169,8 @@ dump = lambda v: json.dumps(v, separators=(",", ":"), ensure_ascii=False)
 (ROOT / "public/places.js").write_text(
     "// (c) OpenStreetMap contributors, ODbL, with a few invented ones to fill gaps. Built by tools/build_places.py\n"
     "// x, y, scale, name, dishes, address\nconst REAL_RESTAURANTS = " + dump(placed) + ";\n"
-    "// x, y, street direction (invented ones only), name, address\nconst REAL_STATIONS = " + dump(stations) + ";\n")
+    "// x, y, street direction (invented ones only), name, address\nconst REAL_STATIONS = " + dump(stations) + ";\n"
+    "// the same for repair shops\nconst REAL_SHOPS = " + dump(shops) + ";\n")
 moved.sort()
 print(f"{real} real, {len(placed) - real} invented kept. Moved: median {moved[len(moved) // 2]:.0f} m, 90% within {moved[int(len(moved) * .9)]:.0f} m, most {moved[-1]:.0f} m. "
       f"Sizes {dict(Counter(p[2] for p in placed))}\nDishes {Counter(d for p in placed for d in p[4]).most_common()}")

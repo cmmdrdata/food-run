@@ -54,6 +54,9 @@
     .btn-drone:hover { background: #9333ea; }
     .btn-base { background: #0284c7; }
     .btn-base:hover { background: #0369a1; }
+    #business-income { color: #15803d; font-size: 12px; }
+    .btn-business { background: #b45309; }
+    .btn-business:hover { background: #92400e; }
 
     .status-badge {
       display: inline-block;
@@ -135,6 +138,15 @@
     #replace-taxis { width: 100%; }
     #replace-row[hidden] { display: none; }
     #report .who { margin: 3px 0 9px; color: #555; font-size: 12px; }
+    #businesses { position: absolute; top: 88px; right: 15px; z-index: 11; width: 330px; max-width: calc(100vw - 30px); max-height: calc(100vh - 103px); overflow-y: auto; box-sizing: border-box; padding: 14px 16px; border-radius: 8px; background: rgba(255,255,255,0.97); box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 13px; }
+    #businesses[hidden] { display: none; }
+    #businesses h3 { display: flex; justify-content: space-between; align-items: center; margin: 0; font-size: 16px; }
+    #businesses p { margin: 6px 0 10px; }
+    #businesses .who { color: #555; font-size: 12px; }
+    #businesses button { border: none; border-radius: 5px; background: rgba(0,0,0,0.08); padding: 6px 9px; font: inherit; cursor: pointer; }
+    #businesses button:hover, #businesses button:focus-visible { background: rgba(0,0,0,0.18); }
+    #businesses .choices { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    #businesses .choices small { color: #555; }
     #review { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.35); }
     #review [hidden], #review[hidden], #report-bench[hidden] { display: none !important; }
     #review-card { width: 300px; max-width: calc(100vw - 30px); max-height: calc(100vh - 30px); overflow-y: auto; box-sizing: border-box; padding: 16px 18px; border-radius: 10px; background: #111827; color: #fff; font-size: 13px; box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
@@ -153,6 +165,30 @@
     #review button.chosen { outline: 2px solid #fff; }
     #review #review-confirm { margin-bottom: 8px; font-weight: bold; }
     .hud-buttons { white-space: nowrap; }
+    #picker { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: #dbe8f4; font-size: 14px; }
+    #picker [hidden], #picker[hidden] { display: none; }
+    #picker-top { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #fff; box-shadow: 0 1px 5px rgba(0,0,0,0.2); z-index: 2; }
+    #picker-title { font-size: 17px; white-space: nowrap; }
+    #picker-search { position: relative; flex: 1; max-width: 320px; }
+    #picker-find { width: 100%; box-sizing: border-box; padding: 7px 10px; border: 1px solid #94a3b8; border-radius: 6px; font: inherit; }
+    #picker-results { position: absolute; top: 100%; left: 0; right: 0; margin-top: 3px; border-radius: 6px; background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.3); overflow: hidden; }
+    #picker-results button { display: block; width: 100%; padding: 7px 10px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+    #picker-results button:hover, #picker-results button:focus-visible, #picker-results button.first { background: #e0edfb; }
+    #picker-close { margin-left: auto; width: 32px; height: 32px; border: 0; border-radius: 6px; background: rgba(0,0,0,0.08); font-size: 15px; cursor: pointer; }
+    #picker-map { flex: 1; min-height: 0; width: 100%; cursor: crosshair; touch-action: none; }
+    #picker-views { position: absolute; top: 66px; right: 14px; display: flex; gap: 5px; }
+    #picker-views button { padding: 6px 10px; border: 0; border-radius: 6px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.3); font: inherit; font-size: 13px; cursor: pointer; }
+    #picker-bottom { padding: 11px 14px; background: #fff; box-shadow: 0 -1px 5px rgba(0,0,0,0.2); }
+    #picker-text { min-height: 19px; white-space: pre-line; }
+    #picker-text.problem { color: #b91c1c; font-weight: bold; }
+    #picker-progress { width: 100%; margin-top: 7px; }
+    #picker-actions, #picker-ready { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 9px 0; }
+    #picker-actions button, #picker-ready button { padding: 8px 14px; border: 0; border-radius: 6px; background: rgba(0,0,0,0.09); font: inherit; cursor: pointer; }
+    #picker-actions #picker-go { background: #15803d; color: #fff; font-weight: bold; }
+    #picker-actions #picker-go:disabled { opacity: 0.45; cursor: default; }
+    #picker-actions #picker-remove.sure { background: #b91c1c; color: #fff; }
+    #picker-bottom small { color: #64748b; }
+    #new-place { width: 100%; margin-top: 7px; }
     #settings { position: absolute; top: 88px; right: 15px; z-index: 11; width: 300px; max-width: calc(100vw - 30px); max-height: calc(100vh - 103px); overflow-y: auto; box-sizing: border-box; padding: 14px 16px; border-radius: 8px; background: rgba(255,255,255,0.94); box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 13px; }
     #settings[hidden] { display: none; }
     #settings h3 { display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; font-size: 16px; }
@@ -166,9 +202,10 @@
     #settings label:has([type=checkbox]) strong { margin-left: auto; }
     #weather { position: absolute; top: 15px; right: 15px; z-index: 10; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; width: 215px; }
     #wind { display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; height: 62px; padding: 8px 12px; border-radius: 8px; background: rgba(255,255,255,0.75); box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 14px; }
-    #tip { position: absolute; top: 0; left: 0; z-index: 12; width: 230px; box-sizing: border-box; padding: 9px 12px; border-radius: 8px; background: rgba(17,24,39,0.92); color: #fff; font-size: 12px; pointer-events: none; box-shadow: 0 3px 10px rgba(0,0,0,0.4); }
+    #tip { position: absolute; top: 0; left: 0; z-index: 12; width: 230px; box-sizing: border-box; padding: 9px 12px; border-radius: 8px; background: rgba(17,24,39,0.92); color: #fff; font-size: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.4); }
     #tip[hidden], #tip [hidden] { display: none; }
-    #tip.touchable { pointer-events: auto; }
+    #tip-close { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 5px; background: none; color: #cbd5e1; font-size: 13px; line-height: 24px; cursor: pointer; }
+    #tip-close:hover, #tip-close:focus-visible { background: rgba(255,255,255,0.22); color: #fff; }
     #tip-driver { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; color: #94a3b8; }
     #tip-name { min-width: 0; padding: 2px 6px; border: 1px solid rgba(255,255,255,0.25); border-radius: 5px; background: rgba(255,255,255,0.08); color: #fff; font-family: inherit; font-size: 12px; font-weight: bold; text-align: right; overflow-wrap: anywhere; cursor: pointer; }
     #tip-name:hover, #tip-name:focus-visible { background: rgba(255,255,255,0.22); }
@@ -178,7 +215,7 @@
     #tip-buttons button:hover, #tip-buttons button:focus-visible { background: rgba(255,255,255,0.22); }
     #tip-buttons button.sure { background: #b91c1c; font-weight: bold; }
     #tip-buttons button:disabled { opacity: 0.6; cursor: default; }
-    #tip-title { font-size: 14px; }
+    #tip-title { display: block; padding-right: 20px; font-size: 14px; }
     #tip-status { margin: 2px 0 7px; color: #cbd5e1; }
     #tip-gauge { height: 7px; margin-top: 3px; border-radius: 4px; background: rgba(255,255,255,0.2); overflow: hidden; }
     #tip-level { height: 100%; border-radius: 4px; }
@@ -255,6 +292,11 @@
       <button id="btn-base" class="btn-hud btn-base" title="Place Drone Base ($250)">+ Add Base ($250)</button>
     </div>
 
+    <div class="hire-container">
+      <div>Businesses: <strong id="business-count">0</strong> <span id="business-income"></span></div>
+      <button id="btn-business" class="btn-hud btn-business" title="Open a restaurant or gas station ($1,000)">+ Business ($1,000)</button>
+    </div>
+
     <div>In for Repairs: <strong id="repair-count">0</strong></div>
     <div>Deliveries Completed: <strong id="score">0</strong></div>
     <div>Current Goal: <span id="target">Locating road...</span></div>
@@ -280,6 +322,7 @@
   <canvas id="map"></canvas>
 
   <div id="tip" hidden>
+    <button id="tip-close" aria-label="Close card" title="Close">✕</button>
     <strong id="tip-title"></strong>
     <div id="tip-status"></div>
     <div id="tip-fuel"></div>
@@ -318,7 +361,7 @@
 
   <div id="settings" role="region" aria-label="Game settings" hidden>
     <h3>⚙ Settings <button class="settings-close" aria-label="Close settings">✕</button></h3>
-    <fieldset id="maps"><legend>🗺️ Map</legend><div id="map-choices"></div><div class="who">Each map is its own game, saved separately.</div></fieldset>
+    <fieldset id="maps"><legend>🗺️ Map</legend><div id="map-choices"></div><button id="new-place">📍 Pick a new place in the US</button><div class="who">Each map is its own game, saved separately.</div></fieldset>
     <div class="settings-body"></div>
     <button id="ice-now">🧊 Start an ice storm now</button>
     <p>Range changes apply from the next order.</p>
@@ -346,6 +389,17 @@
       <div class="who" id="who-drone"></div></div>
   </div>
 
+  <div id="businesses" role="dialog" aria-labelledby="business-title" hidden>
+    <h3><span id="business-title">🏪 Open a business for $1,000</span> <button id="business-close" aria-label="Close">✕</button></h3>
+    <p>Pick one, then click the map where you want it. It earns money from its own customers all day.</p>
+    <strong>Restaurants from this area</strong>
+    <div id="business-restaurants" class="choices"></div>
+    <p class="who">You also earn $6 on every order delivered from yours, and it gets more orders.</p>
+    <strong>Gas stations</strong>
+    <div id="business-stations" class="choices"></div>
+    <p class="who">Your cars fill up free at yours.</p>
+  </div>
+
   <div id="review" role="dialog" aria-modal="true" aria-labelledby="review-step" hidden>
     <div id="review-card">
       <div id="review-step"></div>
@@ -359,6 +413,23 @@
     </div>
   </div>
 
+  <div id="picker" role="dialog" aria-modal="true" aria-labelledby="picker-title" hidden>
+    <div id="picker-top">
+      <strong id="picker-title">📍 Pick where to play</strong>
+      <div id="picker-search"><input id="picker-find" type="search" placeholder="City or town, like Austin TX" aria-label="Find a city or town" autocomplete="off" spellcheck="false"><div id="picker-results" hidden></div></div>
+      <button id="picker-close" aria-label="Close">✕</button>
+    </div>
+    <canvas id="picker-map" aria-label="Map of the United States. Click where you want to play."></canvas>
+    <div id="picker-views"><button data-view="us">Lower 48</button><button data-view="ak">Alaska</button><button data-view="hi">Hawaii</button><button data-view="in" aria-label="Zoom in">+</button><button data-view="out" aria-label="Zoom out">−</button></div>
+    <div id="picker-bottom">
+      <div id="picker-text" role="status"></div>
+      <progress id="picker-progress" hidden></progress>
+      <div id="picker-actions"><button id="picker-go" disabled></button><button id="picker-cancel" hidden>Cancel</button><button id="picker-remove" hidden></button></div>
+      <div id="picker-ready"></div>
+      <small>Outlines and towns: US Census Bureau. Streets and businesses: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.</small>
+    </div>
+  </div>
+
   <div id="map-buttons">
     <button id="btn-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
     <button id="btn-zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
@@ -367,30 +438,38 @@
   <div id="attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div>
 
   <script>
-    /* Which map to play: each has its own data files and its own saved game */
+    /* Which map to play: each has its own data and its own saved game. Places the player picked are downloaded once and kept in the browser. */
     const MAPS = { fortworth: { name: "Fort Worth", folder: "", extra: ["places"] }, island: { name: "Lake island", folder: "island/" } };
-    let MAP_ID = "fortworth";
-    try { if (MAPS[localStorage.getItem("food_run_map")]) MAP_ID = localStorage.getItem("food_run_map"); } catch (e) { /* first map */ }
-    for (const file of ["mapdata", "homes", "addresses", ...(MAPS[MAP_ID].extra || [])]) document.write(`<script src="${MAPS[MAP_ID].folder}${file}.js"><\/script>`);
+    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "ice", "maintenance", "orders", "business", "stats", "review", "sky", "tooltip", "traffic", "game"];
+    let MAP_ID = "fortworth", newPlayer = false;
+    /* Add scripts in order, waiting for the last */
+    const loadScripts = files => Promise.all(files.map(file => new Promise((done, failed) => {
+      const el = document.createElement("script");
+      el.src = `${file}.js`; el.async = false; el.onload = done; el.onerror = () => failed(new Error(`${file}.js did not load`));
+      document.body.append(el);
+    })));
+    async function openPicker(options) {
+      if (typeof US_STATES === "undefined") await loadScripts(["usmap", "makemap", "picker"]);
+      picker.open(options);
+    }
   </script>
-  <script src="map.js"></script>
-  <script src="island.js"></script>
-  <script src="houses.js"></script>
-  <script src="art.js"></script>
-  <script src="stations.js"></script>
-  <script src="buildings.js"></script>
-  <script src="drivers.js"></script>
-  <script src="settings.js"></script>
-  <script src="wind.js"></script>
-  <script src="rain.js"></script>
-  <script src="ice.js"></script>
-  <script src="maintenance.js"></script>
-  <script src="orders.js"></script>
-  <script src="stats.js"></script>
-  <script src="review.js"></script>
-  <script src="sky.js"></script>
-  <script src="tooltip.js"></script>
-  <script src="traffic.js"></script>
-  <script src="game.js"></script>
+  <script src="areas.js"></script>
+  <script>
+    (async () => {
+      for (const a of areas.list()) MAPS[a.id] = { name: a.name, area: true };
+      try {
+        const chosen = localStorage.getItem("food_run_map");
+        if (MAPS[chosen]) MAP_ID = chosen;
+        newPlayer = !chosen && !localStorage.getItem("food_run_save_v1") && !location.search;
+      } catch (e) { /* nothing is remembered: play the first map */ }
+      if (newPlayer) { openPicker({ first: true }); return; }
+      if (MAPS[MAP_ID].area) {
+        const saved = await areas.load(MAP_ID).catch(() => null);
+        if (!saved) { openPicker({ first: true, missing: MAPS[MAP_ID].name }); return; }
+        Object.assign(globalThis, saved);
+        await loadScripts(GAME_FILES);
+      } else await loadScripts([...["mapdata", "homes", "addresses", ...(MAPS[MAP_ID].extra || [])].map(f => MAPS[MAP_ID].folder + f), ...GAME_FILES]);
+    })();
+  </script>
 </body>
 </html>
