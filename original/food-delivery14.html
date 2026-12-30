@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Neighborhood Food Run - Fleet & Drone Empire</title>
+  <style>
+    html, body { height: 100%; margin: 0; padding: 0; font-family: Arial, sans-serif; overflow: hidden; }
+    #map { height: 100%; width: 100%; cursor: pointer; }
+    
+    #hud {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 15px 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      min-width: 290px;
+    }
+    #hud h3 { margin: 0 0 8px 0; font-size: 16px; }
+    #hud div { margin-bottom: 6px; font-size: 14px; }
+
+    .cash-text { color: #15803d; font-size: 16px; font-weight: bold; }
+    .networth-text { color: #0f766e; font-size: 15px; font-weight: bold; }
+    .fleet-text { color: #1d4ed8; font-weight: bold; }
+    .drone-text { color: #9333ea; font-weight: bold; }
+    .fuel-text { color: #d97706; font-weight: bold; font-size: 13px; }
+    .charging-text { color: #d97706; font-weight: bold; font-size: 12px; }
+
+    .hire-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      margin-bottom: 4px;
+    }
+
+    .btn-hud {
+      background: #22c55e;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      display: none;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .btn-hud:hover { background: #16a34a; }
+    .btn-drone { background: #a855f7; }
+    .btn-drone:hover { background: #9333ea; }
+    .btn-base { background: #0284c7; }
+    .btn-base:hover { background: #0369a1; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .status-driving { background: #dcfce7; color: #166534; }
+    .status-idle { background: #fef08a; color: #854d0e; }
+    .status-refuel { background: #ffedd5; color: #c2410c; }
+    .status-error { background: #fee2e2; color: #991b1b; }
+
+    .speed-control {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #ddd;
+    }
+    .speed-control label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+    .speed-control input[type=range] { width: 100%; cursor: pointer; }
+
+    #controls {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: rgba(0, 0, 0, 0.85);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    #offscreen-arrow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 80px;
+      height: 80px;
+      margin-top: -40px;
+      margin-left: -40px;
+      z-index: 9;
+      pointer-events: none;
+      display: none;
+      opacity: 0.7;
+      transition: transform 0.1s linear;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="hud">
+    <h3>🚗 Food Run Express</h3>
+    <div>Available Cash: <span class="cash-text">$<span id="available-cash">0</span></span></div>
+    <div>Net Worth: <span class="networth-text">$<span id="net-worth">0</span></span></div>
+
+    <div>Your Fuel Tank: <span class="fuel-text">⛽ <span id="player-fuel">5</span>/5 Runs</span></div>
+    
+    <div class="hire-container">
+      <div>
+        Active Cars: <span class="fleet-text"><span id="driver-count">1</span></span>
+        <span class="charging-text">(Servicing: <span id="refueling-car-count">0</span>)</span>
+      </div>
+      <button id="btn-hire" class="btn-hud" onclick="initiateCarPurchase()" title="Hire AI Driver ($50)">+ Car ($50)</button>
+    </div>
+
+    <div class="hire-container">
+      <div>Car Garages: <strong id="garage-count">0</strong></div>
+    </div>
+
+    <div class="hire-container">
+      <div>
+        Active Drones: <span class="drone-text"><span id="drone-count">0</span></span>
+        <span class="charging-text">(Charging: <span id="charging-drone-count">0</span>)</span>
+      </div>
+      <button id="btn-drone" class="btn-hud btn-drone" onclick="hireDrone()" title="Hire Drone ($100)">+ Drone ($100)</button>
+    </div>
+
+    <div class="hire-container">
+      <div>Drone Bases: <strong id="base-count">1</strong></div>
+      <button id="btn-base" class="btn-hud btn-base" onclick="enableBasePlacement()" title="Place Drone Base ($250)">+ Add Base ($250)</button>
+    </div>
+
+    <div>Deliveries Completed: <strong id="score">0</strong></div>
+    <div>Current Goal: <span id="target">Locating road...</span></div>
+    <div>Distance to Goal: <strong id="goal-dist">0.0</strong> mi</div>
+    <div>State: <span id="status" class="status-badge status-idle">Click target or map to navigate!</span></div>
+
+    <div class="speed-control">
+      <label for="speedSlider">Your Speed: <span id="speedVal">1.0</span> x Base</label>
+      <input type="range" id="speedSlider" min="0.2" max="5.0" value="1.0" step="0.1">
+    </div>
+  </div>
+
+  <svg id="offscreen-arrow" viewBox="0 0 100 100">
+    <polygon points="50,5 90,85 50,68 10,85" fill="#ef4444" stroke="#ffffff" stroke-width="4"/>
+  </svg>
+
+  <div id="controls">
+    👉 <strong id="controls-text">Click on food (🍔/🍕) or destination (🏠) to route directly!</strong>
+  </div>
+
+  <div id="map"></div>
+
+  <script>
+    let map, carMarker, foodMarker, deliveryMarker, gasStationMarker, clickPinMarker;
+    let directionsService;
+    let audioCtx = null;
+
+    let deliveriesCompleted = 0;
+    let availableCash = 0;
+    let grossEarnings = 0;
+    let totalExpenses = 0;
+
+    let isPlacingBase = false;
+    let isPlacingGarage = false;
+
+    let playerDeliveriesUntilRefuel = 5;
+    let isPlayerRefueling = false;
+
+    let gameState = "PICKUP";
+
+    let activeFood = null;
+    let activeDelivery = null;
+    let activeGasStation = null;
+
+    let currentPos = { lat: 32.8553449, lng: -97.3243348 };
+    let speedMultiplier = 1.0;
+
+    let activePath = [];
+    let currentSegmentIndex = 0;
+    let segmentProgressMeters = 0.0;
+    let isFetchingRoute = false;
+
+    let aiDrivers = [];
+    let aiDrones = [];
+    let droneBases = [];
+    let carGarages = [];
+
+    // --- Cookie Helpers ---
+    function setGameCookie() {
+      const data = {
+        cash: availableCash,
+        gross: grossEarnings,
+        expenses: totalExpenses,
+        cars: aiDrivers.length + 1,
+        drones: aiDrones.length,
+        bases: droneBases,
+        garages: carGarages,
+        deliveries: deliveriesCompleted,
+        playerFuel: playerDeliveriesUntilRefuel
+      };
+      const d = new Date();
+      d.setTime(d.getTime() + (30 * 24 * 60 * 60 * 1000));
+      document.cookie = "food_run_game_save=" + encodeURIComponent(JSON.stringify(data)) + ";expires=" + d.toUTCString() + ";path=/";
+    }
+
+    function getGameCookie() {
+      const name = "food_run_game_save=";
+      const ca = document.cookie.split(';');
+      for (let i = 0; i < ca.length; i++) {
+        let c = ca[i].trim();
+        if (c.indexOf(name) === 0) {
+          try {
+            return JSON.parse(decodeURIComponent(c.substring(name.length, c.length)));
+          } catch(e) {
+            return null;
+          }
+        }
+      }
+      return null;
+    }
+
+    function playChaChingSound() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const frequencies = [987.77, 1318.51, 1567.98, 2093.00];
+        frequencies.forEach((freq, index) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + index * 0.06);
+
+          gain.gain.setValueAtTime(0.15, now + index * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + index * 0.06 + 0.35);
+
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now + index * 0.06);
+          osc.stop(now + index * 0.06 + 0.35);
+        });
+      } catch (e) {
+        console.log("Audio playback error:", e);
+      }
+    }
+
+    function updateFinancialUI() {
+      const netWorth = grossEarnings - totalExpenses;
+      document.getElementById("available-cash").innerText = availableCash;
+      document.getElementById("net-worth").innerText = netWorth;
+    }
+
+    function getDistanceInMeters(p1, p2) {
+      const R = 6371000;
+      const dLat = (p2.lat - p1.lat) * Math.PI / 180;
+      const dLng = (p2.lng - p1.lng) * Math.PI / 180;
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(p1.lat * Math.PI / 180) * Math.cos(p2.lat * Math.PI / 180) *
+                Math.sin(dLng/2) * Math.sin(dLng/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return R * c;
+    }
+
+    function initMap() {
+      map = new google.maps.Map(document.getElementById("map"), {
+        zoom: 16,
+        center: currentPos,
+        disableDefaultUI: false,
+        zoomControl: true,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: false,
+        gestureHandling: "greedy",
+        styles: [{ featureType: "poi", stylers: [{ visibility: "off" }] }]
+      });
+
+      directionsService = new google.maps.DirectionsService();
+
+      carMarker = new google.maps.Marker({
+        position: currentPos,
+        map: map,
+        icon: {
+          url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="45" fill="#2563eb" />
+              <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="50">🚗</text>
+            </svg>`),
+          scaledSize: new google.maps.Size(36, 36),
+          anchor: new google.maps.Point(18, 18)
+        }
+      });
+
+      addDroneBaseMarker(currentPos);
+
+      const speedSlider = document.getElementById("speedSlider");
+      speedSlider.addEventListener("input", (e) => {
+        speedMultiplier = parseFloat(e.target.value);
+        document.getElementById("speedVal").innerText = speedMultiplier.toFixed(1);
+      });
+
+      map.addListener("click", (e) => {
+        const clickedLatLng = { lat: e.latLng.lat(), lng: e.latLng.lng() };
+
+        if (isPlacingBase) {
+          placeNewBaseAt(clickedLatLng);
+          return;
+        }
+
+        if (isPlacingGarage) {
+          placeNewGarageAt(clickedLatLng);
+          return;
+        }
+
+        if (!isPlayerRefueling) {
+          routeToLocation(clickedLatLng);
+        }
+      });
+
+      google.maps.event.addListenerOnce(map, "idle", () => {
+        initializeGameState();
+        spawnFood();
+        requestAnimationFrame(gameLoop);
+      });
+    }
+
+    function addDroneBaseMarker(pos) {
+      droneBases.push(pos);
+      new google.maps.Marker({
+        position: pos,
+        map: map,
+        title: "Drone Charging Base",
+        icon: {
+          url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="45" fill="#0284c7" stroke="#ffffff" stroke-width="6"/>
+              <text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-size="60">⚡</text>
+            </svg>`),
+          scaledSize: new google.maps.Size(42, 42),
+          anchor: new google.maps.Point(21, 21)
+        }
+      });
+      document.getElementById("base-count").innerText = droneBases.length;
+    }
+
+    function addGarageMarker(pos) {
+      carGarages.push(pos);
+      new google.maps.Marker({
+        position: pos,
+        map: map,
+        title: "Car Fleet Garage",
+        icon: {
+          url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="45" fill="#15803d" stroke="#ffffff" stroke-width="6"/>
+              <text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-size="60">🏬</text>
+            </svg>`),
+          scaledSize: new google.maps.Size(42, 42),
+          anchor: new google.maps.Point(21, 21)
+        }
+      });
+      document.getElementById("garage-count").innerText = carGarages.length;
+    }
+
+    function initializeGameState() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramCash = urlParams.get("cash");
+      const paramCars = urlParams.get("cars");
+      const paramDrones = urlParams.get("drones");
+
+      const hasUrlParams = paramCash !== null || paramCars !== null || paramDrones !== null;
+
+      if (hasUrlParams) {
+        availableCash = paramCash !== null ? parseInt(paramCash, 10) : 0;
+        const totalCars = paramCars !== null ? Math.max(1, parseInt(paramCars, 10)) : 1;
+        const totalDrones = paramDrones !== null ? Math.max(0, parseInt(paramDrones, 10)) : 0;
+
+        grossEarnings = availableCash;
+        totalExpenses = 0;
+        updateFinancialUI();
+
+        const extraCars = totalCars - 1;
+        if (extraCars > 0) {
+          const neededGarages = Math.ceil(extraCars / 5);
+          for (let g = 0; g < neededGarages; g++) {
+            const offsetAngle = (g * 2 * Math.PI) / neededGarages;
+            const gPos = {
+              lat: currentPos.lat + 0.006 * Math.sin(offsetAngle),
+              lng: currentPos.lng + 0.006 * Math.cos(offsetAngle)
+            };
+            addGarageMarker(gPos);
+          }
+
+          for (let i = 0; i < extraCars; i++) {
+            const assignedGarage = carGarages[Math.floor(i / 5)];
+            getRoadSnappedLocationWithinMiles(assignedGarage, 0.2, (startPos) => {
+              const driver = new AIDriver(startPos, assignedGarage);
+              aiDrivers.push(driver);
+              document.getElementById("driver-count").innerText = aiDrivers.length + 1;
+            });
+          }
+        }
+
+        const neededBases = Math.floor(totalDrones / 10);
+        for (let b = 0; b < neededBases; b++) {
+          const offsetAngle = ((b + 1) * 2 * Math.PI) / (neededBases + 1);
+          const basePos = {
+            lat: currentPos.lat + 0.005 * Math.sin(offsetAngle),
+            lng: currentPos.lng + 0.005 * Math.cos(offsetAngle)
+          };
+          addDroneBaseMarker(basePos);
+        }
+
+        for (let i = 0; i < totalDrones; i++) {
+          const assignedBase = droneBases[i % droneBases.length];
+          const drone = new AIDrone(assignedBase);
+          aiDrones.push(drone);
+        }
+        document.getElementById("drone-count").innerText = aiDrones.length;
+        setGameCookie();
+
+      } else {
+        loadSavedGame();
+      }
+    }
+
+    function loadSavedGame() {
+      const saved = getGameCookie();
+      if (!saved) return;
+
+      availableCash = saved.cash !== undefined ? saved.cash : 0;
+      grossEarnings = saved.gross !== undefined ? saved.gross : 0;
+      totalExpenses = saved.expenses !== undefined ? saved.expenses : 0;
+      deliveriesCompleted = saved.deliveries || 0;
+      playerDeliveriesUntilRefuel = saved.playerFuel !== undefined ? saved.playerFuel : 5;
+
+      updateFinancialUI();
+      document.getElementById("score").innerText = deliveriesCompleted;
+      document.getElementById("player-fuel").innerText = playerDeliveriesUntilRefuel;
+
+      if (saved.bases && saved.bases.length > 1) {
+        for (let i = 1; i < saved.bases.length; i++) {
+          addDroneBaseMarker(saved.bases[i]);
+        }
+      }
+
+      if (saved.garages && saved.garages.length > 0) {
+        saved.garages.forEach(gPos => addGarageMarker(gPos));
+      }
+
+      const extraCars = (saved.cars || 1) - 1;
+      for (let i = 0; i < extraCars; i++) {
+        const assignedGarage = carGarages.length > 0 ? carGarages[Math.floor(i / 5)] : currentPos;
+        getRoadSnappedLocationWithinMiles(assignedGarage, 0.2, (startPos) => {
+          const driver = new AIDriver(startPos, assignedGarage);
+          aiDrivers.push(driver);
+          document.getElementById("driver-count").innerText = aiDrivers.length + 1;
+        });
+      }
+
+      const droneCount = saved.drones || 0;
+      for (let i = 0; i < droneCount; i++) {
+        const assignedBaseIndex = i % droneBases.length;
+        const drone = new AIDrone(droneBases[assignedBaseIndex]);
+        aiDrones.push(drone);
+      }
+      document.getElementById("drone-count").innerText = aiDrones.length;
+    }
+
+    function enableBasePlacement() {
+      if (availableCash < 250 || aiDrones.length < 10) return;
+      isPlacingBase = true;
+      document.getElementById("controls-text").innerText = "📍 Click ANYWHERE on the map to place a new Drone Base!";
+    }
+
+    function placeNewBaseAt(latLng) {
+      availableCash -= 250;
+      isPlacingBase = false;
+      document.getElementById("controls-text").innerText = "👉 Click on food (🍔/🍕) or destination (🏠) to route directly!";
+      
+      addDroneBaseMarker(latLng);
+      updateFinancialUI();
+      setGameCookie();
+    }
+
+    function initiateCarPurchase() {
+      if (availableCash < 50) return;
+
+      const currentCars = aiDrivers.length;
+      if (currentCars % 5 === 0) {
+        isPlacingGarage = true;
+        document.getElementById("controls-text").innerText = "🏬 Click ANYWHERE on the map to place your Garage for the new Car!";
+      } else {
+        buyCarAndSpawn();
+      }
+    }
+
+    function placeNewGarageAt(latLng) {
+      isPlacingGarage = false;
+      document.getElementById("controls-text").innerText = "👉 Click on food (🍔/🍕) or destination (🏠) to route directly!";
+      
+      addGarageMarker(latLng);
+      buyCarAndSpawn();
+    }
+
+    function buyCarAndSpawn() {
+      availableCash -= 50;
+      updateFinancialUI();
+
+      const homeGarage = carGarages[carGarages.length - 1] || currentPos;
+
+      getRoadSnappedLocationWithinMiles(homeGarage, 0.2, (startPos) => {
+        const newAIDriver = new AIDriver(startPos, homeGarage);
+        aiDrivers.push(newAIDriver);
+        document.getElementById("driver-count").innerText = aiDrivers.length + 1;
+        setGameCookie();
+      });
+    }
+
+    function routeToLocation(targetLatLng) {
+      if (isFetchingRoute || isPlayerRefueling) return;
+      isFetchingRoute = true;
+
+      if (!clickPinMarker) {
+        clickPinMarker = new google.maps.Marker({
+          position: targetLatLng,
+          map: map,
+          icon: {
+            url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+              <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 100 100">
+                <text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-size="70">🎯</text>
+              </svg>`),
+            scaledSize: new google.maps.Size(28, 28),
+            anchor: new google.maps.Point(14, 14)
+          }
+        });
+      } else {
+        clickPinMarker.setPosition(targetLatLng);
+        clickPinMarker.setMap(map);
+      }
+
+      directionsService.route(
+        {
+          origin: currentPos,
+          destination: targetLatLng,
+          travelMode: google.maps.TravelMode.DRIVING
+        },
+        (result, status) => {
+          isFetchingRoute = false;
+          if (status === google.maps.DirectionsStatus.OK) {
+            activePath = result.routes[0].overview_path.map(pt => ({
+              lat: pt.lat(),
+              lng: pt.lng()
+            }));
+            currentSegmentIndex = 0;
+            segmentProgressMeters = 0.0;
+
+            updateStatusUI("Driving...", "driving");
+          } else {
+            updateStatusUI("No road path found!", "error");
+          }
+        }
+      );
+    }
+
+    function gameLoop() {
+      if (activePath.length > 1 && currentSegmentIndex < activePath.length - 1) {
+        driveWorldDistance(1.5 * speedMultiplier);
+      } else if (activePath.length > 0 && currentSegmentIndex >= activePath.length - 1) {
+        activePath = [];
+        if (clickPinMarker) clickPinMarker.setMap(null);
+        if (!isPlayerRefueling) {
+          updateStatusUI("Arrived!", "idle");
+        }
+      }
+
+      aiDrivers.forEach(driver => driver.update());
+      aiDrones.forEach(drone => drone.update());
+
+      updateHUDCounts();
+      updateNavigationHUD();
+      checkInteractions();
+      updateHireButtonsUI();
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    function driveWorldDistance(stepMeters) {
+      let p1 = activePath[currentSegmentIndex];
+      let p2 = activePath[currentSegmentIndex + 1];
+
+      if (!p1 || !p2) return;
+
+      let segmentMeters = getDistanceInMeters(p1, p2);
+      segmentProgressMeters += stepMeters;
+
+      while (segmentProgressMeters >= segmentMeters && currentSegmentIndex < activePath.length - 1) {
+        segmentProgressMeters -= segmentMeters;
+        currentSegmentIndex++;
+
+        if (currentSegmentIndex >= activePath.length - 1) break;
+
+        p1 = activePath[currentSegmentIndex];
+        p2 = activePath[currentSegmentIndex + 1];
+        segmentMeters = getDistanceInMeters(p1, p2);
+      }
+
+      if (currentSegmentIndex < activePath.length - 1 && segmentMeters > 0) {
+        let t = segmentProgressMeters / segmentMeters;
+        let lat = p1.lat + (p2.lat - p1.lat) * t;
+        let lng = p1.lng + (p2.lng - p1.lng) * t;
+
+        currentPos = { lat, lng };
+        carMarker.setPosition(currentPos);
+        map.setCenter(currentPos);
+      }
+    }
+
+    function getRoadSnappedLocationWithinMiles(fromPos, maxMiles, callback) {
+      const miles = 0.2 + Math.random() * (maxMiles - 0.2);
+      const angle = Math.random() * 2 * Math.PI;
+      
+      const latOffset = (miles / 69.0) * Math.cos(angle);
+      const lngOffset = (miles / (69.0 * Math.cos(fromPos.lat * Math.PI / 180))) * Math.sin(angle);
+
+      const targetCandidate = {
+        lat: fromPos.lat + latOffset,
+        lng: fromPos.lng + lngOffset
+      };
+
+      directionsService.route(
+        {
+          origin: fromPos,
+          destination: targetCandidate,
+          travelMode: google.maps.TravelMode.DRIVING
+        },
+        (result, status) => {
+          if (status === google.maps.DirectionsStatus.OK && result.routes[0]) {
+            const roadLocation = result.routes[0].legs[0].end_location;
+            callback({ lat: roadLocation.lat(), lng: roadLocation.lng() });
+          } else {
+            getRoadSnappedLocationWithinMiles(fromPos, maxMiles, callback);
+          }
+        }
+      );
+    }
+
+    function spawnFood() {
+      if (foodMarker) foodMarker.setMap(null);
+      if (deliveryMarker) deliveryMarker.setMap(null);
+      if (gasStationMarker) gasStationMarker.setMap(null);
+
+      gameState = "PICKUP";
+      activeDelivery = null;
+      activeGasStation = null;
+
+      const foodType = Math.random() > 0.5 ? "🍔 Burger" : "🍕 Pizza";
+      const iconEmoji = foodType.includes("Burger") ? "🍔" : "🍕";
+
+      document.getElementById("target").innerText = "Finding road for " + foodType + "...";
+
+      getRoadSnappedLocationWithinMiles(currentPos, 5.0, (roadPos) => {
+        activeFood = roadPos;
+        document.getElementById("target").innerText = "Pick up " + foodType;
+
+        foodMarker = new google.maps.Marker({
+          position: activeFood,
+          map: map,
+          title: "Click to pickup food!",
+          icon: {
+            url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+              <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 100 100">
+                <text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-size="70">${iconEmoji}</text>
+              </svg>`),
+            scaledSize: new google.maps.Size(40, 40),
+            anchor: new google.maps.Point(20, 20)
+          }
+        });
+
+        foodMarker.addListener("click", (e) => {
+          if (e.domEvent) e.domEvent.stopPropagation();
+          routeToLocation(activeFood);
+        });
+      });
+    }
+
+    function spawnDelivery() {
+      if (foodMarker) foodMarker.setMap(null);
+
+      gameState = "DELIVERY";
+      activeFood = null;
+
+      document.getElementById("target").innerText = "Finding delivery road...";
+
+      getRoadSnappedLocationWithinMiles(currentPos, 5.0, (roadPos) => {
+        activeDelivery = roadPos;
+        document.getElementById("target").innerText = "Deliver Food to Customer 🏠";
+
+        deliveryMarker = new google.maps.Marker({
+          position: activeDelivery,
+          map: map,
+          title: "Click to deliver food!",
+          icon: {
+            url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+              <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 100 100">
+                <text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-size="70">🏠</text>
+              </svg>`),
+            scaledSize: new google.maps.Size(40, 40),
+            anchor: new google.maps.Point(20, 20)
+          }
+        });
+
+        deliveryMarker.addListener("click", (e) => {
+          if (e.domEvent) e.domEvent.stopPropagation();
+          routeToLocation(activeDelivery);
+        });
+      });
+    }
+
+    function spawnGasStation() {
+      if (deliveryMarker) deliveryMarker.setMap(null);
+
+      gameState = "REFUEL";
+      activeDelivery = null;
+
+      document.getElementById("target").innerText = "Locating nearby Gas Station...";
+
+      getRoadSnappedLocationWithinMiles(currentPos, 1.0, (roadPos) => {
+        activeGasStation = roadPos;
+        document.getElementById("target").innerText = "Drive to Gas Station ⛽ ($10)";
+
+        gasStationMarker = new google.maps.Marker({
+          position: activeGasStation,
+          map: map,
+          title: "Click to go to Gas Station ($10)",
+          icon: {
+            url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+              <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" fill="#f97316" stroke="#ffffff" stroke-width="4"/>
+                <text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-size="60">⛽</text>
+              </svg>`),
+            scaledSize: new google.maps.Size(42, 42),
+            anchor: new google.maps.Point(21, 21)
+          }
+        });
+
+        gasStationMarker.addListener("click", (e) => {
+          if (e.domEvent) e.domEvent.stopPropagation();
+          routeToLocation(activeGasStation);
+        });
+
+        routeToLocation(activeGasStation);
+      });
+    }
+
+    function checkInteractions() {
+      if (gameState === "PICKUP" && activeFood) {
+        const dist = Math.hypot(currentPos.lat - activeFood.lat, currentPos.lng - activeFood.lng);
+        if (dist < 0.0003) {
+          spawnDelivery();
+        }
+      } else if (gameState === "DELIVERY" && activeDelivery) {
+        const dist = Math.hypot(currentPos.lat - activeDelivery.lat, currentPos.lng - activeDelivery.lng);
+        if (dist < 0.0003) {
+          const payout = Math.floor(Math.random() * 31) + 10;
+          availableCash += payout;
+          grossEarnings += payout;
+          deliveriesCompleted++;
+
+          playChaChingSound();
+
+          playerDeliveriesUntilRefuel--;
+          document.getElementById("player-fuel").innerText = playerDeliveriesUntilRefuel;
+          document.getElementById("score").innerText = deliveriesCompleted;
+          updateFinancialUI();
+          setGameCookie();
+
+          if (playerDeliveriesUntilRefuel <= 0) {
+            spawnGasStation();
+          } else {
+            spawnFood();
+          }
+        }
+      } else if (gameState === "REFUEL" && activeGasStation && !isPlayerRefueling) {
+        const dist = Math.hypot(currentPos.lat - activeGasStation.lat, currentPos.lng - activeGasStation.lng);
+        if (dist < 0.0003) {
+          isPlayerRefueling = true;
+          availableCash = Math.max(0, availableCash - 10);
+          totalExpenses += 10;
+          updateFinancialUI();
+
+          updateStatusUI("Refueling (30s)...", "refuel");
+          carMarker.setOpacity(0.5);
+
+          setTimeout(() => {
+            playerDeliveriesUntilRefuel = 5;
+            document.getElementById("player-fuel").innerText = playerDeliveriesUntilRefuel;
+            isPlayerRefueling = false;
+            carMarker.setOpacity(1.0);
+            updateStatusUI("Refueled!", "idle");
+            setGameCookie();
+
+            spawnFood();
+          }, 30000);
+        }
+      }
+    }
+
+    function updateHUDCounts() {
+      const chargingCount = aiDrones.filter(d => d.isRecharging || d.state === "RETURNING_TO_HUB").length;
+      document.getElementById("charging-drone-count").innerText = chargingCount;
+
+      const refuelingCount = aiDrivers.filter(d => d.isRestingAtGarage || d.state === "RETURNING_TO_GARAGE").length + (isPlayerRefueling ? 1 : 0);
+      document.getElementById("refueling-car-count").innerText = refuelingCount;
+    }
+
+    function updateHireButtonsUI() {
+      const btnCar = document.getElementById("btn-hire");
+      const btnDrone = document.getElementById("btn-drone");
+      const btnBase = document.getElementById("btn-base");
+
+      btnCar.style.display = availableCash >= 50 ? "inline-block" : "none";
+      btnDrone.style.display = availableCash >= 100 ? "inline-block" : "none";
+      btnBase.style.display = (aiDrones.length >= 10 && availableCash >= 250) ? "inline-block" : "none";
+    }
+
+    function hireDrone() {
+      if (availableCash < 100) return;
+
+      availableCash -= 100;
+      updateFinancialUI();
+
+      const targetBasePos = droneBases[droneBases.length - 1];
+      const newDrone = new AIDrone(targetBasePos);
+      aiDrones.push(newDrone);
+      document.getElementById("drone-count").innerText = aiDrones.length;
+      setGameCookie();
+    }
+
+    /* AI Driver Class */
+    class AIDriver {
+      constructor(startPos, garagePos) {
+        this.pos = startPos;
+        this.homeGaragePos = garagePos;
+        this.baseMph = 25;
+        this.activePath = [];
+        this.currentSegmentIndex = 0;
+        this.segmentProgress = 0.0;
+        
+        this.deliveriesRemaining = 5;
+        this.isRestingAtGarage = false;
+        
+        this.state = "IDLE";
+        this.currentTarget = null;
+        this.targetMarker = null;
+
+        this.marker = new google.maps.Marker({
+          position: this.pos,
+          map: map,
+          icon: this.getIcon("TAXI")
+        });
+
+        this.spawnNextPickup();
+      }
+
+      getIcon(iconType) {
+        let color = "#eab308";
+        let emoji = "🚖";
+
+        if (iconType === "GARAGE_REST") {
+          color = "#f97316";
+          emoji = "⛽";
+        }
+
+        return {
+          url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="45" fill="${color}" />
+              <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="50">${emoji}</text>
+            </svg>`),
+          scaledSize: new google.maps.Size(36, 36),
+          anchor: new google.maps.Point(18, 18)
+        };
+      }
+
+      clearTargetMarker() {
+        if (this.targetMarker) {
+          this.targetMarker.setMap(null);
+          this.targetMarker = null;
+        }
+      }
+
+      spawnNextPickup() {
+        if (this.deliveriesRemaining <= 0) {
+          this.returnToGarage();
+          return;
+        }
+
+        this.clearTargetMarker();
+        this.state = "PICKUP";
+        this.marker.setIcon(this.getIcon("TAXI"));
+
+        getRoadSnappedLocationWithinMiles(this.pos, 5.0, (roadPos) => {
+          if (this.state !== "PICKUP") return;
+
+          this.currentTarget = roadPos;
+          this.targetMarker = new google.maps.Marker({
+            position: this.currentTarget,
+            map: map,
+            icon: {
+              url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 100 100">
+                  <text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-size="70">🍟</text>
+                </svg>`),
+              scaledSize: new google.maps.Size(32, 32),
+              anchor: new google.maps.Point(16, 16)
+            }
+          });
+          this.routeTo(this.currentTarget);
+        });
+      }
+
+      spawnNextDelivery() {
+        this.clearTargetMarker();
+        this.state = "DELIVERY";
+
+        getRoadSnappedLocationWithinMiles(this.pos, 5.0, (roadPos) => {
+          if (this.state !== "DELIVERY") return;
+
+          this.currentTarget = roadPos;
+          this.targetMarker = new google.maps.Marker({
+            position: this.currentTarget,
+            map: map,
+            icon: {
+              url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 100 100">
+                  <text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-size="70">🏢</text>
+                </svg>`),
+              scaledSize: new google.maps.Size(32, 32),
+              anchor: new google.maps.Point(16, 16)
+            }
+          });
+          this.routeTo(this.currentTarget);
+        });
+      }
+
+      returnToGarage() {
+        this.clearTargetMarker();
+        this.state = "RETURNING_TO_GARAGE";
+        // Keep standard taxi icon while driving back to garage
+        this.marker.setIcon(this.getIcon("TAXI"));
+
+        this.currentTarget = this.homeGaragePos;
+        this.routeTo(this.currentTarget);
+      }
+
+      routeTo(dest) {
+        directionsService.route(
+          {
+            origin: this.pos,
+            destination: dest,
+            travelMode: google.maps.TravelMode.DRIVING
+          },
+          (result, status) => {
+            if (status === google.maps.DirectionsStatus.OK) {
+              const route = result.routes[0];
+              this.activePath = route.overview_path.map(pt => ({
+                lat: pt.lat(),
+                lng: pt.lng()
+              }));
+
+              if (route.legs && route.legs[0]) {
+                const meters = route.legs[0].distance.value;
+                const seconds = route.legs[0].duration.value;
+                const calcMph = (meters / seconds) * 2.23694;
+                this.baseMph = Math.min(65, Math.max(25, calcMph));
+              }
+
+              this.currentSegmentIndex = 0;
+              this.segmentProgress = 0.0;
+            }
+          }
+        );
+      }
+
+      update() {
+        if (this.isRestingAtGarage) return;
+
+        if (this.activePath.length > 1 && this.currentSegmentIndex < this.activePath.length - 1) {
+          const proj = map.getProjection();
+          if (!proj) return;
+
+          const zoom = map.getZoom();
+          const scale = Math.pow(2, zoom);
+          const zoomFactor = Math.pow(2, zoom - 16);
+          const effectivePixelSpeed = (this.baseMph / 25.0) * 1.2 * zoomFactor;
+
+          let p1 = this.activePath[this.currentSegmentIndex];
+          let p2 = this.activePath[this.currentSegmentIndex + 1];
+
+          if (!p1 || !p2) return;
+
+          let pt1 = proj.fromLatLngToPoint(new google.maps.LatLng(p1));
+          let pt2 = proj.fromLatLngToPoint(new google.maps.LatLng(p2));
+          let segmentPxLength = Math.hypot((pt2.x - pt1.x) * scale, (pt2.y - pt1.y) * scale);
+
+          this.segmentProgress += effectivePixelSpeed;
+
+          while (this.segmentProgress >= segmentPxLength && this.currentSegmentIndex < this.activePath.length - 1) {
+            this.segmentProgress -= segmentPxLength;
+            this.currentSegmentIndex++;
+
+            if (this.currentSegmentIndex >= this.activePath.length - 1) break;
+
+            p1 = this.activePath[this.currentSegmentIndex];
+            p2 = this.activePath[this.currentSegmentIndex + 1];
+            pt1 = proj.fromLatLngToPoint(new google.maps.LatLng(p1));
+            pt2 = proj.fromLatLngToPoint(new google.maps.LatLng(p2));
+            segmentPxLength = Math.hypot((pt2.x - pt1.x) * scale, (pt2.y - pt1.y) * scale);
+          }
+
+          if (this.currentSegmentIndex < this.activePath.length - 1 && segmentPxLength > 0) {
+            let t = this.segmentProgress / segmentPxLength;
+            let currentPxX = pt1.x + (pt2.x - pt1.x) * t;
+            let currentPxY = pt1.y + (pt2.y - pt1.y) * t;
+
+            let interpolatedPoint = new google.maps.Point(currentPxX, currentPxY);
+            let newLatLng = proj.fromPointToLatLng(interpolatedPoint);
+
+            this.pos = { lat: newLatLng.lat(), lng: newLatLng.lng() };
+            this.marker.setPosition(this.pos);
+          }
+        } else if (this.activePath.length > 0 && this.currentSegmentIndex >= this.activePath.length - 1) {
+          this.activePath = [];
+          
+          if (this.state === "PICKUP") {
+            this.spawnNextDelivery();
+          } else if (this.state === "DELIVERY") {
+            const aiPayout = Math.floor(Math.random() * 11) + 10;
+            availableCash += aiPayout;
+            grossEarnings += aiPayout;
+            playChaChingSound();
+            updateFinancialUI();
+
+            this.deliveriesRemaining--;
+            setGameCookie();
+
+            if (this.deliveriesRemaining <= 0) {
+              this.returnToGarage();
+            } else {
+              this.spawnNextPickup();
+            }
+          } else if (this.state === "RETURNING_TO_GARAGE") {
+            this.clearTargetMarker();
+            this.isRestingAtGarage = true;
+            // Swap to servicing/gas station icon only upon arrival at garage
+            this.marker.setIcon(this.getIcon("GARAGE_REST"));
+            this.marker.setOpacity(0.5);
+
+            availableCash = Math.max(0, availableCash - 10);
+            totalExpenses += 10;
+            updateFinancialUI();
+            setGameCookie();
+
+            setTimeout(() => {
+              this.deliveriesRemaining = 5;
+              this.isRestingAtGarage = false;
+              this.marker.setOpacity(1.0);
+              this.marker.setIcon(this.getIcon("TAXI"));
+              this.spawnNextPickup();
+            }, 30000);
+          }
+        }
+      }
+    }
+
+    /* AI Drone Class */
+    class AIDrone {
+      constructor(homeBasePos) {
+        this.homeBasePos = homeBasePos;
+        this.pos = { ...homeBasePos };
+        this.speedMph = 25;
+        this.deliveriesRemaining = 3;
+        this.isRecharging = false;
+        
+        this.state = "IDLE";
+        this.startPos = { ...homeBasePos };
+        this.targetPos = null;
+        this.progressT = 0.0;
+        this.targetMarker = null;
+
+        this.marker = new google.maps.Marker({
+          position: this.pos,
+          map: map,
+          icon: this.getIcon(false)
+        });
+
+        this.spawnNextPickup();
+      }
+
+      getIcon(isLowBattery) {
+        const color = isLowBattery ? "#f97316" : "#a855f7";
+        const emoji = isLowBattery ? "⚡" : "🛸";
+        return {
+          url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="45" fill="${color}" />
+              <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="50">${emoji}</text>
+            </svg>`),
+          scaledSize: new google.maps.Size(36, 36),
+          anchor: new google.maps.Point(18, 18)
+        };
+      }
+
+      clearTargetMarker() {
+        if (this.targetMarker) {
+          this.targetMarker.setMap(null);
+          this.targetMarker = null;
+        }
+      }
+
+      spawnNextPickup() {
+        if (this.deliveriesRemaining <= 0) {
+          this.returnToHubForRecharge();
+          return;
+        }
+
+        this.clearTargetMarker();
+        this.state = "PICKUP";
+        this.marker.setIcon(this.getIcon(false));
+
+        getRoadSnappedLocationWithinMiles(this.pos, 5.0, (roadPos) => {
+          if (this.state !== "PICKUP") return;
+
+          this.startPos = { ...this.pos };
+          this.targetPos = roadPos;
+          this.progressT = 0.0;
+
+          this.targetMarker = new google.maps.Marker({
+            position: this.targetPos,
+            map: map,
+            icon: {
+              url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 100 100">
+                  <text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-size="70">🍟</text>
+                </svg>`),
+              scaledSize: new google.maps.Size(32, 32),
+              anchor: new google.maps.Point(16, 16)
+            }
+          });
+        });
+      }
+
+      spawnNextDelivery() {
+        this.clearTargetMarker();
+        this.state = "DELIVERY";
+
+        getRoadSnappedLocationWithinMiles(this.pos, 5.0, (roadPos) => {
+          if (this.state !== "DELIVERY") return;
+
+          this.startPos = { ...this.pos };
+          this.targetPos = roadPos;
+          this.progressT = 0.0;
+
+          this.targetMarker = new google.maps.Marker({
+            position: this.targetPos,
+            map: map,
+            icon: {
+              url: "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 100 100">
+                  <text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" font-size="70">🏢</text>
+                </svg>`),
+              scaledSize: new google.maps.Size(32, 32),
+              anchor: new google.maps.Point(16, 16)
+            }
+          });
+        });
+      }
+
+      returnToHubForRecharge() {
+        this.clearTargetMarker();
+        this.state = "RETURNING_TO_HUB";
+        this.marker.setIcon(this.getIcon(true));
+        this.startPos = { ...this.pos };
+        this.targetPos = this.homeBasePos;
+        this.progressT = 0.0;
+      }
+
+      update() {
+        if (this.isRecharging) return;
+
+        if (this.targetPos) {
+          const proj = map.getProjection();
+          if (!proj) return;
+
+          const zoom = map.getZoom();
+          const scale = Math.pow(2, zoom);
+          const zoomFactor = Math.pow(2, zoom - 16);
+
+          let pt1 = proj.fromLatLngToPoint(new google.maps.LatLng(this.startPos));
+          let pt2 = proj.fromLatLngToPoint(new google.maps.LatLng(this.targetPos));
+          let totalPxLength = Math.hypot((pt2.x - pt1.x) * scale, (pt2.y - pt1.y) * scale);
+
+          const stepPx = 1.2 * zoomFactor;
+
+          if (totalPxLength > 0) {
+            this.progressT += stepPx / totalPxLength;
+          } else {
+            this.progressT = 1.0;
+          }
+
+          if (this.progressT >= 1.0) {
+            this.progressT = 1.0;
+            this.pos = { ...this.targetPos };
+            this.marker.setPosition(this.pos);
+            this.targetPos = null;
+
+            if (this.state === "PICKUP") {
+              this.spawnNextDelivery();
+            } else if (this.state === "DELIVERY") {
+              const dronePayout = Math.floor(Math.random() * 11) + 10;
+              availableCash += dronePayout;
+              grossEarnings += dronePayout;
+              playChaChingSound();
+              updateFinancialUI();
+              setGameCookie();
+
+              this.deliveriesRemaining--;
+              if (this.deliveriesRemaining <= 0) {
+                this.returnToHubForRecharge();
+              } else {
+                this.spawnNextPickup();
+              }
+            } else if (this.state === "RETURNING_TO_HUB") {
+              this.isRecharging = true;
+              this.marker.setOpacity(0.4);
+
+              availableCash = Math.max(0, availableCash - 1);
+              totalExpenses += 1;
+              updateFinancialUI();
+              setGameCookie();
+
+              setTimeout(() => {
+                this.deliveriesRemaining = 3;
+                this.isRecharging = false;
+                this.marker.setOpacity(1.0);
+                this.marker.setIcon(this.getIcon(false));
+                this.spawnNextPickup();
+              }, 30000);
+            }
+          } else {
+            let currentPxX = pt1.x + (pt2.x - pt1.x) * this.progressT;
+            let currentPxY = pt1.y + (pt2.y - pt1.y) * this.progressT;
+
+            let interpolatedPoint = new google.maps.Point(currentPxX, currentPxY);
+            let newLatLng = proj.fromPointToLatLng(interpolatedPoint);
+
+            this.pos = { lat: newLatLng.lat(), lng: newLatLng.lng() };
+            this.marker.setPosition(this.pos);
+          }
+        }
+      }
+    }
+
+    function updateNavigationHUD() {
+      let currentGoalTarget = gameState === "PICKUP" ? activeFood : (gameState === "DELIVERY" ? activeDelivery : activeGasStation);
+      if (!currentGoalTarget) return;
+
+      const dLat = currentGoalTarget.lat - currentPos.lat;
+      const dLng = currentGoalTarget.lng - currentPos.lng;
+      const miles = Math.hypot(dLat * 69.0, dLng * 69.0 * Math.cos(currentPos.lat * Math.PI / 180));
+      document.getElementById("goal-dist").innerText = miles.toFixed(2);
+
+      const bounds = map.getBounds();
+      const arrowEl = document.getElementById("offscreen-arrow");
+
+      if (bounds && !bounds.contains(new google.maps.LatLng(currentGoalTarget))) {
+        const angleRad = Math.atan2(dLng, dLat);
+        const angleDeg = angleRad * (180 / Math.PI);
+
+        arrowEl.style.display = "block";
+        arrowEl.style.transform = `rotate(${angleDeg}deg)`;
+      } else {
+        arrowEl.style.display = "none";
+      }
+    }
+
+    function updateStatusUI(text, stateClass) {
+      const statusEl = document.getElementById("status");
+      statusEl.innerText = text;
+      statusEl.className = "status-badge status-" + stateClass;
+    }
+  </script>
+
+  <script async defer
+    src="https://maps.googleapis.com/maps/api/js?key=KEY_REMOVED&callback=initMap">
+  </script>
+</body>
+</html>

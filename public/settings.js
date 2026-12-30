@@ -1,0 +1,106 @@
+/* Player-adjustable rules, remembered between visits. game.js reads `settings`. */
+
+const SETTING_LIMITS = {                 // [min, max, step]
+  speed: [0.2, 3, 0.1],                  // multiple of the normal speed
+  range: [0.5, 10, 0.5],                 // miles
+  runs: [1, 20, 1],                      // deliveries before refuelling or recharging
+  repair: [0.1, 5, 0.1],                 // hours on the job before a repair
+  day: [6, 120, 6],                      // minutes of play for 24 hours on the clock
+  breakdowns: [0, 3, 0.5],               // multiple of the normal number
+  tickets: [0, 3, 0.5],                  // multiple of the normal number
+  amount: [0.2, 3, 0.1],                 // multiple of the normal number of orders
+  droneCrash: [0, 20, 0.5],              // percent
+  crash: [0, 20, 1],                     // percent
+  every: [1, 10, 1],                     // days on the clock between ice storms, on average
+  maintenance: [0, 3, 0.5],              // multiple of the normal amount
+  on: [0, 1, 1],                         // switch
+  max: [5, 60, 5]                        // mph
+};
+const SETTING_DEFAULTS = {
+  player: { speed: 1, range: 5, runs: 5 },
+  car: { speed: 1, range: 5, runs: 5, repair: 1, breakdowns: 1, tickets: 1 },
+  drone: { speed: 1, range: 5, runs: 3, repair: 1, maintenance: 1 },
+  orders: { amount: 1, day: 24 },
+  wind: { on: 1, max: 30, droneCrash: 1 },
+  rain: { on: 1, droneCrash: 0.5, crash: 3 },
+  ice: { on: 1, every: 4, crash: 4 },
+  clouds: { on: 1 },
+  lights: { on: 1 }
+};
+const SETTING_GROUPS = [
+  ["player", "🚗 Your car", { speed: "Speed", range: "Max distance to next order", runs: "Refuel after" }],
+  ["car", "🚖 Taxis", { speed: "Speed", range: "Max range from garage", runs: "Refuel after", repair: "Repairs after",
+    breakdowns: "Breakdowns", tickets: "Speeding tickets" }],
+  ["drone", "🚁 Drones", { speed: "Speed", range: "Max range from base", runs: "Recharge after", repair: "Repairs after", maintenance: "Base maintenance" }],
+  ["orders", "🕒 Clock and orders", { amount: "Number of orders", day: "Length of a day" }],
+  ["wind", "💨 Wind", { on: "Wind affects drones", max: "Maximum wind speed", droneCrash: "Drone crash chance per spell of high wind (5 days old; older ones crash more)" }],
+  ["rain", "🌧️ Rain", { on: "Rain showers", droneCrash: "Drone crash chance per shower (5 days old; older ones crash more)", crash: "Taxi crash chance per shower" }],
+  ["ice", "🧊 Ice storms", { on: "Ice storms", every: "About one every", crash: "Taxi crash chance per minute on the ice" }],
+  ["clouds", "☁️ Clouds", { on: "Clouds drift over by day" }],
+  ["lights", "🚦 Traffic lights", { on: "Cars stop at red lights" }]
+];
+
+const settings = (() => {
+  const KEY = "food_run_settings_v1";
+  const values = structuredClone(SETTING_DEFAULTS);
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY)) || {};
+    for (const who in values) for (const what in values[who]) {
+      const v = saved[who] && saved[who][what], [min, max] = SETTING_LIMITS[what];
+      if (Number.isFinite(v)) values[who][what] = Math.min(max, Math.max(min, v));
+    }
+  } catch (e) { /* unreadable: keep the defaults */ }
+
+  const store = () => {
+    try { localStorage.setItem(KEY, JSON.stringify(values)); } catch (e) { /* not remembered */ }
+  };
+  const show = (what, v) => what === "on" ? (v ? "On" : "Off") : what === "max" ? `${v} mph` : ["speed", "amount", "breakdowns", "tickets", "maintenance"].includes(what) ? `${v.toFixed(1)}x`
+    : what === "crash" || what === "droneCrash" ? `${v}%`
+    : what === "every" ? `${v} day${v === 1 ? "" : "s"}`
+    : what === "day" ? `${v} min`
+    : what === "repair" ? (v < 1 ? `${Math.round(v * 60)} min` : `${v.toFixed(1)} hr`) + " of play"
+    : what === "range" ? `${v.toFixed(1)} mi` : `${v} deliver${v === 1 ? "y" : "ies"}`;
+
+  /* onRunsChange(who, difference) lets the game adjust fuel already in use. */
+  function buildPanel(panel, onRunsChange) {
+    const body = panel.querySelector(".settings-body"), refresh = [];
+    function set(who, what, v) {
+      const change = v - values[who][what];
+      values[who][what] = v;
+      if (what === "runs" && change) onRunsChange(who, change);
+    }
+    for (const [who, title, rows] of SETTING_GROUPS) {
+      const group = document.createElement("fieldset"), legend = document.createElement("legend");
+      legend.textContent = title;
+      group.append(legend);
+      for (const what in rows) {
+        const label = document.createElement("label"), name = document.createElement("span");
+        const value = document.createElement("strong"), input = document.createElement("input");
+        name.textContent = rows[what];
+        const isSwitch = what === "on";
+        input.type = isSwitch ? "checkbox" : "range";
+        input.autocomplete = "off";
+        [input.min, input.max, input.step] = SETTING_LIMITS[what];
+        input.dataset.setting = `${who}.${what}`;
+        const update = () => {
+          if (isSwitch) input.checked = !!values[who][what];
+          else input.value = values[who][what];
+          value.textContent = show(what, values[who][what]);
+          if (!isSwitch) input.setAttribute("aria-valuetext", value.textContent);
+        };
+        input.oninput = () => { set(who, what, isSwitch ? Number(input.checked) : Number(input.value)); update(); store(); };
+        refresh.push(update);
+        update();
+        label.append(name, value, input);
+        group.append(label);
+      }
+      body.append(group);
+    }
+    panel.querySelector(".settings-reset").onclick = () => {
+      for (const who in values) for (const what in values[who]) set(who, what, SETTING_DEFAULTS[who][what]);
+      refresh.forEach(f => f());
+      store();
+    };
+  }
+  return { ...values, buildPanel };
+})();

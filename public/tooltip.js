@@ -1,0 +1,399 @@
+/* Card shown while the mouse is over anything in the game: vehicles, buildings, homes, traffic lights. It follows the vehicle and
+   lingers briefly after the mouse leaves, since vehicles move quickly. */
+
+const TIP_LINGER_MS = 2000, TIP_LINGER_FIXED_MS = 250;     // things that stay put need no help to read
+const LOOK_SCALE = 2;                                       // how far to zoom in on something from the messages
+const HOUSE_DELAY_MS = 350;                                 // houses are everywhere: wait until the mouse rests on one
+
+const HOVER_PIXELS = 6, HOVER_SHARE = 0.4;                 // how close the mouse must be: a share of the size drawn, but at least this many pixels
+const hoverReach = m => Math.max(HOVER_PIXELS, map.sizeOf(m) * HOVER_SHARE);
+
+const miles = m => `${(m / 1609.34).toFixed(2)} mi`;
+const seconds = s => `${Math.ceil(s)}s`;
+const minutes = s => s < 60 ? `${Math.floor(s)}s` : `${Math.floor(s / 60)}m ${String(Math.floor(s % 60)).padStart(2, "0")}s`;
+const fuelGauge = (level, icon, text) => ({
+  level, gauge: `${icon} ${Math.round(level * 100)}% · ${text}`,
+  color: level > 0.5 ? "#22c55e" : level > 0.25 ? "#f59e0b" : "#ef4444"
+});
+
+const MOODS = [                          // frustration up to, face, words, colour, change to pay
+  [0.25, "😊", "Happy", "#22c55e", 0.25], [0.5, "🙂", "Patient", "#84cc16", 0.1], [0.75, "😐", "Getting impatient", "#f59e0b", 0],
+  [1, "😠", "Annoyed", "#f97316", -0.25], [Infinity, "🤬", "Furious", "#ef4444", -0.5]
+];
+const frustration = wait => Math.min(1, waited(wait) / wait.patience);
+const moodOf = wait => MOODS.find(m => frustration(wait) < m[0]);
+const payFor = (base, wait) => Math.round(base * (1 + moodOf(wait)[4]) * ice.pay);
+function payText(wait) {
+  const change = Math.round(moodOf(wait)[4] * 100);
+  return change > 0 ? `+${change}% tip` : change < 0 ? `${change}%` : "Full price, no tip";
+}
+function moodGauge(wait) {
+  const level = frustration(wait), [, face, words, color] = moodOf(wait);
+  return { level, gauge: `${face} Frustration ${Math.floor(level * 100)}% · ${words}`, color };
+}
+
+function metresLeft(walker) {
+  if (!walker || walker.finished) return 0;
+  const { pts } = walker.route;
+  let sum = -walker.along;
+  for (let i = walker.i; i + 1 < pts.length; i++) sum += dist(pts[i], pts[i + 1]);
+  return Math.max(0, sum);
+}
+
+/* What the card says: { title, status, rows } plus an optional gauge: { level 0..1, gauge, color } */
+function playerInfo() {
+  const max = settings.player.runs, dish = goal.dish ? `${goal.dish.emoji} ${goal.dish.name}` : "";
+  const status = player.service > 0 ? `Refueling, ${seconds(player.service)} left`
+    : player.pause > 0 ? `Dropping off ${dish}`
+    : goal.state === "PICKUP" ? `Next: pick up ${dish}`
+    : goal.state === "DELIVERY" ? `Delivering ${dish}` : "Needs gas";
+  return {
+    title: "🚗 Your car", status,
+    ...fuelGauge(player.service > 0 ? 1 - player.service / SERVICE_SECONDS : Math.max(0, player.fuel) / max, "⛽",
+      `${Math.max(0, player.fuel)} of ${max} deliveries left`),
+    rows: [
+      ["Distance to go", player.walker ? miles(metresLeft(player.walker)) : "–"],
+      ["Speed", player.walker && !player.walker.atRed ? speedText(settings.player.speed, roadFactor(), slowRoads()) : "Stopped"],
+      ["Deliveries", deliveries]
+    ]
+  };
+}
+
+function speedText(setting, factor, slowReason, fastReason) {
+  const pct = Math.round(setting * factor * 100);
+  const why = factor < 0.98 ? slowReason : factor > 1.02 ? fastReason : "";
+  return `${pct}%${why ? ` (${why})` : ""}`;
+}
+
+const percent = v => `${+v.toFixed(1)}%`;
+/* "1 crash, 2 tickets ($310)" */
+function recordText({ crashes, tickets, fines, breakdowns }) {
+  const some = (n, word) => `${n} ${word}${n === 1 ? "" : word === "crash" ? "es" : "s"}`;
+  return [crashes && some(crashes, "crash"), tickets && `${some(tickets, "ticket")} ($${commas(fines)})`, breakdowns && some(breakdowns, "breakdown")]
+    .filter(Boolean).join(", ") || "Clean";
+}
+function courierInfo(c) {
+  const isDrone = c instanceof Drone, max = c.rules.runs;
+  const dish = `${c.dish.emoji} ${c.dish.name}`, parked = !!c.marker.parked;
+  let status;
+  if (isDrone && c.pad && maintenance.isDown(c.pad) && c.runs < max && (c.service > 0 || (parked && c.state !== "REPAIR"))) status = "Can't charge: base is down for maintenance";
+  else if (isDrone && c.wantsCharge && !c.plugged) status = "Waiting for a charger";
+  else if (c.service > 0) status = `${isDrone ? "Charging" : "Refueling"}, ${seconds(c.service)} left`;
+  else if (c.pause > 0) status = `${c.state === "PICKUP" ? "Loading" : "Dropping off"} ${dish}`;
+  else if (c.state === "PICKUP") status = `Picking up ${dish}${c.place.name ? ` from ${c.place.name}` : ""}`;
+  else if (c.state === "DELIVERY") status = `Delivering ${dish}${c.to ? ` to ${ISLAND.name}` : ""}`;
+  else if (c.state === "HOME") status = isDrone ? "Returning to base to charge" : c.runs > 0 ? "No orders, off to fill up with gas" : "Heading to a gas station";
+  else if (c.state === "IDLE") status = !isDrone && ice.staysHome(c) ? (parked ? "Parked at home until the ice melts" : "Heading home before it gets worse") : parked ? `Parked at ${homeName(c)}, no orders` : isDrone ? "No orders, returning to the base" : "No orders, heading home";
+  else if (c.state === "TOWED") status = c.wreckLeft > 0 ? `${c.towedFor === "breakdown" ? "Broken down" : `Crashed ${c.crashCause || "in the rain"}`}, waiting for a tow` : "Being towed to the repair shop";
+  else if (c.state === "REPAIR") status = c.repairLeft > 0 ? `In the repair shop, ${minutes(Math.ceil(c.repairLeft))} left` : `Fixed, waiting for $${c.bill}`;
+  else if (c.state === "TO_SHOP") status = "Heading to the repair shop";
+  else status = (parked ? `Waiting out the ${rain.sleet ? "sleet" : "rain"}` : `Flying home from the ${rain.sleet ? "sleet" : "rain"}`) + (c.undelivered ? ` with ${dish}` : "");
+  if (isDrone && c.circling) status = "Circling: every base is full";
+  const level = c.service > 0 ? 1 - c.service / SERVICE_SECONDS
+    : (c.runs + ((c.state === "SHELTER" || c.state === "IDLE") && c.runs < max ? c.topUp : 0)) / max;
+  const atRed = !isDrone && c.walker.atRed && c.service <= 0 && c.pause <= 0;
+  if (c.pulledOver) status = "Pulled over for speeding";
+  if (atRed) status += " (red light)";
+  const still = atRed || c.state === "REPAIR" || c.pulledOver > 0 || (c.state === "TOWED" && c.wreckLeft > 0) || c.service > 0 || c.pause > 0 || parked;
+  return {
+    title: isDrone ? `🚁 Drone ${c.number}` : `🚖 Taxi ${c.number}`,
+    status, taxi: isDrone ? null : c,
+    ...fuelGauge(Math.max(0, level), isDrone ? "🔋" : "⛽", `${Math.max(0, c.runs)} of ${max} deliveries left`),
+    rows: [
+      ["Distance to go", still && !atRed ? "–" : miles(metresLeft(c.walker))],
+      ["Speed", still ? "Stopped" : isDrone ? speedText(c.rules.speed, c.weatherFactor, "headwind", "tailwind")
+        : speedText(c.rules.speed, c.weatherFactor, slowRoads(), "speeding")],
+      ...(isDrone ? [] : [["Driver's age", c.driverAge], ["Driving style", HABITS[c.habit].text], ["Record", recordText(c.record)], ["Warnings", c.warnings], ["Dependents", c.dependents], ["Home", addressOf(c.house, c.house.stop)], ["Miles driven", (c.meters / 1609.34).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })]]),
+      ["Deliveries", c.done], ["Earned", `$${commas(c.earned)}`],
+      [isDrone ? "Age" : "Taxi's age", c.ageDays < 1 ? "New today" : `${Math.floor(c.ageDays)} day${c.ageDays < 2 ? "" : "s"}`], ...(isDrone ? [["Crash risk", `${percent(c.crashChance("rain"))} a shower, ${percent(c.crashChance("wind"))} a high wind`]] : []), ["Would sell for", `$${c.resale}`],
+      ["Next repair", c.wear >= c.rules.repair * 3600 ? "Due now" : `In ${Math.ceil(c.rules.repair * 60 - c.wear / 60)} min of work${c.wear >= NEARLY_DUE * c.rules.repair * 3600 ? ", or tonight" : ""}`]
+    ]
+  };
+}
+
+/* How long until a taxi or drone (or the player, when `by` is null) reaches where it is going. */
+function etaText(by, stop) {
+  const { walker } = by || player;
+  const pace = by ? by.mps * by.rules.speed * by.weatherFactor : PLAYER_MPS * settings.player.speed * roadFactor();
+  const onTheWay = walker && (by || dist(walker.route.pts.at(-1), stop) < 1);
+  return onTheWay ? `About ${seconds(metresLeft(walker) / pace)}` : "When you head over";
+}
+/* A parked vehicle's place name */
+const homeName = c => c instanceof Drone ? "the base" : "home";
+const whoText = by => by ? courierInfo(by).title : "🚗 You";
+
+/* Orders waiting to be collected from a restaurant, most fed-up customer first. */
+function ordersAt(place) {
+  const here = [...cars, ...drones].filter(c => c.state === "PICKUP" && c.place === place)
+    .map(c => ({ dish: c.dish, wait: c.wait, to: c.to, who: whoText(c), eta: etaText(c, place.stop) }));
+  if (goal.state === "PICKUP" && goal.place === place) {
+    here.push({ dish: goal.dish, wait: goal.wait, who: whoText(null), eta: etaText(null, place.stop) });
+  }
+  for (const o of orders.waiting) if (o.place === place) here.push({ dish: o.dish, wait: o.wait, to: o.to, who: "Nobody yet", eta: o.to ? "Needs a drone" : "Needs a vehicle" });
+  return here.sort((a, b) => frustration(b.wait) - frustration(a.wait));
+}
+function restaurantInfo(place) {
+  const here = ordersAt(place), n = here.length, street = Roads.segs[place.stop.seg].name, menu = menuOf(place);
+  return {
+    title: place.name ? `${menu[0].emoji} ${place.name}` : street ? `🍴 Restaurant on ${street}` : "🍴 Restaurant",
+    status: n ? `${n} order${n > 1 ? "s" : ""} waiting for pickup` : "No orders waiting",
+    ...(n ? moodGauge(here[0].wait) : {}),
+    rows: [...(place.name ? [["Address", place.address || (street ? `Near ${street}` : "Unknown")], ["Serves", menu.map(d => d.name).join(", ")]] : []), ...here.flatMap(({ dish, wait, to, who, eta }) => [
+      [`${dish.emoji} ${dish.name}${to ? " 🏝️" : ""}`, who],
+      [`Waiting ${minutes(waited(wait))}`, eta]
+    ])]
+  };
+}
+
+function shopInfo(shop) {
+  const inside = vehiclesIn(shop).sort((a, b) => a.repairLeft - b.repairLeft), n = inside.length;
+  const street = Roads.segs[shop.stop.seg].name;
+  return {
+    title: street ? `🔧 Repair shop on ${street}` : "🔧 Repair shop",
+    status: n ? `${n} vehicle${n > 1 ? "s" : ""} in for repair` : "No vehicles in for repair",
+    rows: inside.flatMap(c => [
+      [whoText(c), c.repairLeft > 0 ? `${minutes(Math.ceil(c.repairLeft))} left` : "Fixed"],
+      ["Bill", c.repairLeft > 0 ? `$${c.bill}` : `$${c.bill}, waiting for cash`]
+    ])
+  };
+}
+
+/* A home waiting for food. `by` is a taxi or drone, or null when it is the player's order. */
+function homeInfo(home, stop, dish, by) {
+  const who = whoText(by), sheltering = by && by.state === "SHELTER";
+  const { pause } = by || player, { wait } = by || goal;
+  let status = "Waiting for delivery", eta = etaText(by, stop);
+  if (pause > 0) { status = "Food is at the door"; eta = "Now"; }
+  else if (sheltering) { const what = rain.sleet ? "sleet" : "rain"; status = `Delayed by ${what}`; eta = `After the ${what}`; }
+  return {
+    title: `🏠 ${addressOf(home, stop)}`, status,
+    ...moodGauge(wait),
+    rows: [...zipRow(home), ["Ordered", `${dish.emoji} ${dish.name}`], ...((by || goal).place && (by || goal).place.name ? [["From", (by || goal).place.name]] : []), ["Waiting for", minutes(waited(wait))], ["Brought by", who], ["Arriving", eta], ["Pay if delivered now", payText(wait)], ...(by && by.to ? [["Island delivery", `+${Math.round(ISLAND_PAY * 100 - 100)}%`]] : []), ...(ice.pay > 1 ? [["Ice storm pay", `+${Math.round(ice.pay * 100 - 100)}%`]] : [])]
+  };
+}
+
+const streetOf = place => place.stop.street || Roads.segs[place.stop.seg].name || "an unnamed road";
+const listCars = list => list.map(c => whoText(c)).join(", ");
+
+function stationInfo(station) {
+  const here = c => dist(c.pos, station) < 20;
+  const busy = cars.filter(c => c.service > 0 && here(c)).map(c => [whoText(c), `${seconds(c.service)} left`]);
+  if (player.service > 0 && here(player)) busy.unshift([whoText(null), `${seconds(player.service)} left`]);
+  const coming = cars.filter(c => c.state === "HOME" && c.service <= 0 && dist(c.walker.route.pts.at(-1), station) < 20).length
+    + (goal.state === "REFUEL" && goal.pos.station === station && player.service <= 0 ? 1 : 0);
+  return {
+    title: station.name ? `⛽ ${station.name}` : `⛽ Gas station on ${streetOf(station)}`,
+    status: busy.length ? `${busy.length} car${busy.length > 1 ? "s" : ""} refueling` : "No cars refueling",
+    rows: [...(station.name || station.address ? [["Address", station.address || `Near ${streetOf(station)}`]] : []), ...busy, ["On the way", coming], ["Gas price", `$${ENERGY.gas} per delivery`], ["Full taxi tank", `$${ENERGY.gas * settings.car.runs}`]]
+  };
+}
+
+/* "6212 Glen Springs Trail": approximate, from Census block ranges */
+function addressOf(home, stop) {
+  const street = stop.street || (stop.seg !== undefined && Roads.segs[stop.seg].name), number = HOUSE_NUMBERS[home.id];
+  return !street ? "House on an unnamed road" : number ? `${number} ${street}` : `House on ${street}`;
+}
+const zipRow = home => ZIP_CODES[HOUSE_ZIPS[home.id]] ? [["ZIP code", ZIP_CODES[HOUSE_ZIPS[home.id]]]] : [];
+
+/* What a garage's taxis or a base's drones are up to */
+function fleetRows(list) {
+  const parked = list.filter(c => c.marker.parked || (c.service > 0 && c instanceof Drone)).length;
+  const repair = list.filter(c => c.state === "REPAIR").length;
+  return [[list[0] instanceof Car ? "Parked at home" : "Parked here", parked], ["Out working", list.length - parked - repair], ["In for repairs", repair],
+    ["Deliveries", list.reduce((s, c) => s + c.done, 0)], ["Earned", `$${commas(list.reduce((s, c) => s + c.earned, 0))}`]];
+}
+function garageInfo(garage) {
+  const list = cars.filter(c => c.home === garage);
+  return {
+    title: `🏬 Garage on ${streetOf(garage)}`,
+    status: `Runs ${list.length} of ${CARS_PER_GARAGE} taxis`, rows: fleetRows(list)
+  };
+}
+function baseInfo(base) {
+  const list = drones.filter(d => d.home === base), here = drones.filter(d => d.pad === base);
+  const charging = here.filter(d => d.plugged).length;
+  return {
+    title: `⚡ Drone base on ${streetOf(base)}`,
+    status: maintenance.isDown(base) ? `🚧 Down for maintenance, about ${Math.ceil(base.downUntil - day.elapsed)}h left` : `Home to ${list.length} of ${DRONES_PER_BASE} drones`,
+    rows: [...(maintenance.isDown(base) ? [["Drones", list.length]] : []), ["Charging", `${charging} of ${CHARGERS_PER_BASE} chargers`], ["Waiting for a charger", here.filter(d => d.wantsCharge && !d.plugged).length],
+      ["Landed", `${here.filter(d => d.marker.parked).length} of ${DRONES_PER_BASE} spots`], ...fleetRows(list).slice(1), ["Full charge", `$${ENERGY.charge * settings.drone.runs}`]]
+  };
+}
+
+function lightInfo(light) {
+  const SHOW = { green: "🟢 Green", yellow: "🟡 Yellow", red: "🔴 Red" };
+  const waiting = [player, ...cars].filter(c => {
+    const w = c.walker;
+    return w && w.atRed && c.state !== "REPAIR" && w.route.stops[w.nextStop].light === light;
+  });
+  return {
+    title: "🚦 Traffic light",
+    status: waiting.length ? `Waiting: ${listCars(waiting.map(c => c === player ? null : c))}` : "Nobody waiting",
+    rows: [...[...light.roads].map(([name, along]) => [name, SHOW[Lights.colour(light, along)]]),
+      ["Changes in", seconds(Lights.untilChange(light))]]
+  };
+}
+
+function pinInfo() {
+  return {
+    title: "🎯 Where you're heading",
+    status: goal.state === "REFUEL" ? "To fill up with gas" : `${goal.state === "PICKUP" ? "Next: pick up" : "Delivering"} ${goal.dish.emoji} ${goal.dish.name}`,
+    rows: [["Distance to go", miles(metresLeft(player.walker))]]
+  };
+}
+
+/* The ordinary house under the mouse, if any */
+function houseAt(sx, sy) {
+  if (map.scale < 0.3) return null;                         // not drawn any further out
+  const p = map.toWorld(sx, sy), reach = Math.max(6, 3 / map.scale);
+  let best = null, bestD = reach;
+  Homes.each(p.x - reach, p.y - reach, p.x + reach, p.y + reach, h => {
+    const d = dist(h, p);
+    if (d < bestD) { bestD = d; best = h; }
+  });
+  if (!best) return null;
+  return {
+    house: best.id, pos: { x: best.x, y: best.y }, size: 20 * START_SCALE, zoomRange: [0, Infinity],
+    info: () => ({ title: `🏠 ${addressOf({ id: best.id }, Homes.kerbOf(best))}`, status: "No order right now", rows: [...(isIslandHome(best.id) ? [["Deliveries", "Drones only"]] : []), ...zipRow({ id: best.id }),
+      ...cars.filter(c => c.house.id === best.id).flatMap(c => [["Home of", c.driver], ["Drives", whoText(c)]])] })
+  };
+}
+
+const tooltip = {
+  marker: null, until: 0, house: null, houseSince: 0, pinned: null,         // pinned: card kept open, with the map following it
+  taxi: null, held: false, editing: null, firing: null,                   // taxi on the card, mouse on the card, taxi being renamed
+  /* What is under the mouse: vehicles and customers first, then lights and buildings, then houses. */
+  find({ x, y }, now) {
+    const shown = m => m.info && !(map.scale < m.minScale);
+    const p = map.toWorld(x, y), away = m => dist(m.pos, p);
+    let hit = map.markerAt(x, y, m => shown(m) && !m.fixed, this.marker, map.markers, hoverReach);
+    if (hit) {                                              // pointing at a building with a vehicle beside it
+      const lot = map.buildings.find(b => away(b) < Math.max(14, HOVER_PIXELS / map.scale));
+      if (lot && away(lot) < away(hit)) hit = lot;
+    }
+    hit = hit || map.markerAt(x, y, m => shown(m), this.marker, [...map.buildings, ...[...map.markers].filter(m => m.fixed)], hoverReach);
+    if (hit) { this.house = null; return hit; }
+    const house = houseAt(x, y);
+    if (!house || !this.house || house.house !== this.house.house) { this.house = house; this.houseSince = now; }
+    return this.house && now - this.houseSince >= HOUSE_DELAY_MS ? this.house : null;
+  },
+  exists(m) { return map.markers.has(m) || map.buildings.includes(m) || m === this.house; },
+  /* Zoom in on a vehicle and keep it in view with its card open, until the map is clicked or dragged, or Escape is pressed */
+  goTo(marker) {
+    if (!this.canPin(marker)) return;
+    if (this.editing) this.endRename(true);
+    following = false;
+    this.held = false;
+    this.marker = this.pinned = marker;
+    map.setScale(Math.max(map.scale, LOOK_SCALE));
+    map.setCenter(marker.pos);
+    this.draw();
+  },
+  /* A vehicle in the shop is off the map but still has a card; one that was sold doesn't */
+  canPin(m) { return this.exists(m) || [...cars, ...drones].some(c => c.marker === m); },
+  unpin() {
+    if (!this.pinned) return;
+    this.pinned = null;
+    this.held = false;
+    this.until = 0;
+  },
+  /* Keep a pinned vehicle in the middle, low enough for its card to fit above it */
+  followPinned() {
+    const y = Math.min(map.h - 90, Math.max(map.h / 2, $("tip").offsetHeight + map.sizeOf(this.pinned) / 2 + 24)), { pos } = this.pinned;
+    map.setCenter({ x: pos.x, y: pos.y + (y - map.h / 2) / map.scale });
+  },
+  /* Firing takes a second click, as there is no undo */
+  askedToFire(c) { return !!this.firing && this.firing.taxi === c && this.firing.driver === c.driver && performance.now() < this.firing.until; },
+  fire() {
+    const c = this.taxi;
+    if (!c) return;
+    if (!this.askedToFire(c)) { this.firing = { taxi: c, driver: c.driver, until: performance.now() + 5000 }; return; }
+    this.firing = null;
+    c.fireDriver();
+  },
+  /* Renaming a driver: click the name, type, then Enter or click away. Escape leaves it as it was. */
+  startRename() {
+    const input = $("tip-name-input");
+    this.editing = this.taxi;
+    input.value = this.taxi.driver;
+    $("tip-name").hidden = true; input.hidden = false;
+    input.focus(); input.select();
+  },
+  endRename(keep) {
+    const c = this.editing, name = $("tip-name-input").value.trim().replace(/\s+/g, " ");
+    if (!c) return;
+    this.editing = null;                                    // first, as hiding the box fires blur
+    if (keep && name && name !== c.driver) { c.driver = name; save(); }
+    $("tip-name-input").hidden = true; $("tip-name").hidden = false;
+    this.until = performance.now() + TIP_LINGER_MS;
+  },
+  draw() {
+    const el = $("tip"), now = performance.now(), mouse = map.mouse;
+    const still = this.editing || this.held;                // stop following the taxi while the card is in use
+    if (this.pinned && !this.canPin(this.pinned)) this.unpin();
+    if (still || this.pinned) this.until = now + TIP_LINGER_MS;
+    const over = !still && !this.pinned && mouse && this.find(mouse, now);
+    if (over) {
+      this.marker = over;
+      this.until = now + (map.markers.has(over) && !over.fixed ? TIP_LINGER_MS : TIP_LINGER_FIXED_MS);
+    }
+    if (!this.marker || (!this.editing && !this.pinned && (now > this.until || !this.exists(this.marker) || !map.isVisible(this.marker.pos)))) {
+      this.marker = this.taxi = null; this.held = false; el.hidden = true;
+      return;
+    }
+    const i = this.marker.info(), level = Math.min(1, Math.max(0, i.level || 0));
+    setText("tip-title", i.title);
+    setText("tip-status", i.status);
+    $("tip-fuel").hidden = $("tip-gauge").hidden = !i.gauge;
+    setText("tip-fuel", i.gauge || "");
+    $("tip-level").style.width = `${level * 100}%`;
+    $("tip-level").style.background = i.color;
+    this.taxi = i.taxi || null;
+    el.classList.toggle("touchable", !!i.taxi);
+    $("tip-driver").hidden = !i.taxi;
+    if (i.taxi) setText("tip-name", `${i.taxi.driver} ✎`);
+    $("tip-buttons").hidden = !i.taxi;
+    if (i.taxi) {
+      const wait = i.taxi.warningWait, better = BETTER_HABIT[i.taxi.habit];
+      setText("tip-warn", !better ? "Nothing to warn about" : wait ? `Warn again in ${Math.ceil(wait)}h` : "Warn driver");
+      $("tip-warn").disabled = !better || wait > 0;
+      const sure = this.askedToFire(i.taxi);
+      setText("tip-fire", cash < COST.driver ? `New one is $${COST.driver}` : sure ? "Click again to fire" : `Fire (new one $${COST.driver})`);
+      $("tip-fire").disabled = cash < COST.driver;
+      $("tip-fire").classList.toggle("sure", sure);
+    }
+    const rows = $("tip-rows"), text = JSON.stringify(i.rows);
+    if (rows.dataset.text !== text) {
+      rows.dataset.text = text;
+      rows.replaceChildren(...i.rows.flatMap(([k, v]) => {
+        const dt = document.createElement("dt"), dd = document.createElement("dd");
+        dt.textContent = k; dd.textContent = v;
+        return [dt, dd];
+      }));
+    }
+    const wasHidden = el.hidden;
+    el.hidden = false;
+    if (this.pinned) this.followPinned();
+    if (still && !wasHidden) return;
+    const s = map.toScreen(this.marker.pos), gap = map.sizeOf(this.marker) / 2 + 8;
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const x = Math.min(map.w - w - 8, Math.max(8, s.x - w / 2));
+    const y = s.y - gap - h > 8 ? s.y - gap - h : Math.min(map.h - h - 8, s.y + gap);
+    el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  }
+};
+
+/* Called once by game.js when everything has loaded */
+function listenToCard() {
+  $("tip").addEventListener("pointermove", () => { if (tooltip.taxi) tooltip.held = true; });
+  $("tip").addEventListener("pointerleave", () => { tooltip.held = false; });
+  $("tip-warn").onclick = () => { if (tooltip.taxi) tooltip.taxi.warnDriver(); };
+  $("tip-fire").onclick = () => tooltip.fire();
+  $("tip-name").onclick = () => { if (tooltip.taxi) tooltip.startRename(); };
+  $("tip-name-input").onblur = () => tooltip.endRename(true);
+  $("tip-name-input").onkeydown = e => {
+    e.stopPropagation();                                      // Escape here shouldn't close the settings too
+    if (e.key === "Enter") tooltip.endRename(true);
+    if (e.key === "Escape") tooltip.endRename(false);
+  };
+}

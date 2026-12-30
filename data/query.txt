@@ -1,0 +1,10 @@
+[out:json][timeout:180][bbox:32.78,-97.42,32.92,-97.25];
+(
+ way[highway~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$"];
+ way[natural=water]; relation[natural=water];
+ way[waterway~"^(river|stream|canal)$"];
+ way[leisure~"^(park|golf_course|nature_reserve)$"];
+ way[landuse~"^(industrial|retail|commercial|cemetery|grass|forest)$"];
+ way[railway=rail]; way[aeroway~"^(runway|taxiway)$"];
+);
+out body geom;

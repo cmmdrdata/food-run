@@ -1,0 +1,1489 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.5.0",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-30T01:57:48Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 10204539918,
+  "lat": 32.7950774,
+  "lon": -97.2554783,
+  "tags": {
+    "amenity": "fuel",
+    "name": "Valero"
+  }
+},
+{
+  "type": "node",
+  "id": 10313291909,
+  "lat": 32.8301055,
+  "lon": -97.2640610,
+  "tags": {
+    "amenity": "fuel",
+    "name": "Hybrid Gas Stop"
+  }
+},
+{
+  "type": "node",
+  "id": 10316833709,
+  "lat": 32.8472743,
+  "lon": -97.2634335,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "RaceTrac",
+    "brand:wikidata": "Q735942",
+    "name": "RaceTrac"
+  }
+},
+{
+  "type": "node",
+  "id": 10316833909,
+  "lat": 32.8511466,
+  "lon": -97.2645582,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Shell",
+    "brand:wikidata": "Q110716465",
+    "name": "Shell"
+  }
+},
+{
+  "type": "node",
+  "id": 10316842109,
+  "lat": 32.8605604,
+  "lon": -97.2799195,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Exxon",
+    "brand:wikidata": "Q109675651",
+    "name": "Exxon",
+    "website": "https://www.exxon.com/en/find-station/exxon-haltomcity-tx-duckysmart-200325566"
+  }
+},
+{
+  "type": "node",
+  "id": 10537958012,
+  "lat": 32.8386132,
+  "lon": -97.2647339,
+  "tags": {
+    "addr:street": "Denton Highway",
+    "amenity": "fuel",
+    "brand": "Exxon",
+    "brand:wikidata": "Q109675651",
+    "name": "Exxon",
+    "website": "https://www.exxon.com/en/find-station/exxon-haltomcity-tx-chillymart12-200325952"
+  }
+},
+{
+  "type": "node",
+  "id": 10683276306,
+  "lat": 32.8612214,
+  "lon": -97.2721425,
+  "tags": {
+    "amenity": "fuel",
+    "fuel:lpg": "yes",
+    "fuel:propane": "yes",
+    "name": "Sharp Propane"
+  }
+},
+{
+  "type": "node",
+  "id": 12026310960,
+  "lat": 32.8011927,
+  "lon": -97.4075331,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "5724",
+    "addr:postcode": "76114",
+    "addr:state": "TX",
+    "addr:street": "Jacksboro Hwy",
+    "amenity": "fuel",
+    "name": "Texaco Sansom Park Village"
+  }
+},
+{
+  "type": "node",
+  "id": 12568903082,
+  "lat": 32.8483387,
+  "lon": -97.3859210,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "7-Eleven",
+    "brand:wikidata": "Q259340",
+    "name": "7-Eleven"
+  }
+},
+{
+  "type": "node",
+  "id": 12696405411,
+  "lat": 32.7845968,
+  "lon": -97.3803905,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Murphy Express",
+    "brand:wikidata": "Q19604459",
+    "name": "Murphy Express"
+  }
+},
+{
+  "type": "node",
+  "id": 12889548938,
+  "lat": 32.7827173,
+  "lon": -97.2744110,
+  "tags": {
+    "amenity": "fuel",
+    "hgv": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13578791339,
+  "lat": 32.8937616,
+  "lon": -97.2871492,
+  "tags": {
+    "amenity": "fuel"
+  }
+},
+{
+  "type": "way",
+  "id": 47159534,
+  "center": {
+    "lat": 32.8615328,
+    "lon": -97.2887870
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housename": "North Beach Street",
+    "addr:housenumber": "4551",
+    "addr:state": "TX",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "fuel",
+    "atm": "yes",
+    "building": "roof"
+  }
+},
+{
+  "type": "way",
+  "id": 48974493,
+  "center": {
+    "lat": 32.8937780,
+    "lon": -97.2871550
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "4601",
+    "addr:postcode": "76244",
+    "addr:state": "TX",
+    "addr:street": "North Tarrant Parkway",
+    "amenity": "fuel",
+    "brand": "Murphy USA",
+    "brand:wikidata": "Q19604459",
+    "building": "roof",
+    "fuel:gasoline": "yes",
+    "name": "Murphy USA",
+    "note": "Murphy USA\nGasoline, snacks, drinks and cheaper than most places for CIGARETTES!"
+  }
+},
+{
+  "type": "way",
+  "id": 51999486,
+  "center": {
+    "lat": 32.8803630,
+    "lon": -97.3819513
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Valero",
+    "brand:wikidata": "Q1283291",
+    "building": "roof",
+    "name": "Valero"
+  }
+},
+{
+  "type": "way",
+  "id": 56029777,
+  "center": {
+    "lat": 32.7949191,
+    "lon": -97.3486583
+  },
+  "tags": {
+    "addr:housenumber": "100",
+    "addr:street": "Northeast 28th Street",
+    "amenity": "fuel",
+    "brand": "7-Eleven",
+    "brand:wikidata": "Q259340",
+    "building": "roof",
+    "name": "7-Eleven"
+  }
+},
+{
+  "type": "way",
+  "id": 146507481,
+  "center": {
+    "lat": 32.8402334,
+    "lon": -97.2911651
+  },
+  "tags": {
+    "addr:housenumber": "5301",
+    "addr:street": "North Beach Street",
+    "amenity": "fuel",
+    "brand": "Valero",
+    "brand:wikidata": "Q1283291",
+    "building": "roof",
+    "name": "Valero",
+    "opening_hours": "24/7"
+  }
+},
+{
+  "type": "way",
+  "id": 146507499,
+  "center": {
+    "lat": 32.8411493,
+    "lon": -97.2900686
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "RaceTrac",
+    "brand:wikidata": "Q735942",
+    "building": "roof",
+    "name": "RaceTrac"
+  }
+},
+{
+  "type": "way",
+  "id": 373709558,
+  "center": {
+    "lat": 32.8613584,
+    "lon": -97.2675159
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Shell Express",
+    "brand:wikidata": "Q2289188",
+    "name": "Shell Express",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "way",
+  "id": 455229778,
+  "center": {
+    "lat": 32.8482325,
+    "lon": -97.3425699
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Valero",
+    "brand:wikidata": "Q1283291",
+    "building": "roof",
+    "name": "Valero"
+  }
+},
+{
+  "type": "way",
+  "id": 455229779,
+  "center": {
+    "lat": 32.8484814,
+    "lon": -97.3423273
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Valero",
+    "brand:wikidata": "Q1283291",
+    "building": "roof",
+    "name": "Valero"
+  }
+},
+{
+  "type": "way",
+  "id": 460103162,
+  "center": {
+    "lat": 32.8605925,
+    "lon": -97.3133498
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3300",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "fuel",
+    "brand": "7-Eleven",
+    "brand:wikidata": "Q259340",
+    "building": "roof",
+    "fuel:diesel": "yes",
+    "fuel:octane_91": "yes",
+    "fuel:octane_92": "yes",
+    "fuel:octane_95": "yes",
+    "name": "7-Eleven",
+    "opening_hours": "24/7",
+    "operator": "7 Eleven",
+    "phone": "+1 817-232-1758"
+  }
+},
+{
+  "type": "way",
+  "id": 492668211,
+  "center": {
+    "lat": 32.9171137,
+    "lon": -97.2546320
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Exxon",
+    "brand:wikidata": "Q4781944",
+    "building": "roof",
+    "compressed_air": "yes",
+    "name": "Exxon"
+  }
+},
+{
+  "type": "way",
+  "id": 497720891,
+  "center": {
+    "lat": 32.8387433,
+    "lon": -97.2910173
+  },
+  "tags": {
+    "addr:housenumber": "5251",
+    "addr:street": "North Beach Street",
+    "amenity": "fuel",
+    "brand": "Shell",
+    "brand:wikidata": "Q110716465",
+    "building": "roof",
+    "name": "Shell"
+  }
+},
+{
+  "type": "way",
+  "id": 497721052,
+  "center": {
+    "lat": 32.8247387,
+    "lon": -97.3117852
+  },
+  "tags": {
+    "addr:housenumber": "2551",
+    "addr:street": "Meacham Boulevard",
+    "amenity": "fuel",
+    "brand": "Shell",
+    "brand:wikidata": "Q110716465",
+    "building": "roof",
+    "name": "Shell"
+  }
+},
+{
+  "type": "way",
+  "id": 497724907,
+  "center": {
+    "lat": 32.8420951,
+    "lon": -97.3422872
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Shell",
+    "brand:wikidata": "Q154950",
+    "building": "roof",
+    "name": "Shell"
+  }
+},
+{
+  "type": "way",
+  "id": 497725076,
+  "center": {
+    "lat": 32.8248148,
+    "lon": -97.3137716
+  },
+  "tags": {
+    "addr:housenumber": "2529",
+    "addr:street": "Meacham Boulevard",
+    "amenity": "fuel",
+    "brand": "Texaco",
+    "brand:wikidata": "Q775060",
+    "demolished:building": "retail",
+    "name": "Texaco"
+  }
+},
+{
+  "type": "way",
+  "id": 497729677,
+  "center": {
+    "lat": 32.7803333,
+    "lon": -97.3193602
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Shell",
+    "brand:wikidata": "Q154950",
+    "building": "roof",
+    "name": "Shell"
+  }
+},
+{
+  "type": "way",
+  "id": 497732955,
+  "center": {
+    "lat": 32.7950171,
+    "lon": -97.3255999
+  },
+  "tags": {
+    "addr:housenumber": "2500",
+    "addr:street": "Northeast 28th Street",
+    "amenity": "fuel",
+    "building": "roof"
+  }
+},
+{
+  "type": "way",
+  "id": 497741329,
+  "center": {
+    "lat": 32.8026758,
+    "lon": -97.2908134
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "roof"
+  }
+},
+{
+  "type": "way",
+  "id": 497752391,
+  "center": {
+    "lat": 32.7994282,
+    "lon": -97.3054250
+  },
+  "tags": {
+    "access": "private",
+    "addr:housenumber": "2750",
+    "addr:postcode": "76111",
+    "addr:street": "Premier Street",
+    "amenity": "fuel",
+    "building": "roof"
+  }
+},
+{
+  "type": "way",
+  "id": 497775468,
+  "center": {
+    "lat": 32.7949419,
+    "lon": -97.3059746
+  },
+  "tags": {
+    "addr:housenumber": "2800",
+    "addr:street": "Northeast 28th Street",
+    "amenity": "fuel",
+    "brand": "7-Eleven",
+    "brand:wikidata": "Q259340",
+    "building": "retail",
+    "name": "7-Eleven"
+  }
+},
+{
+  "type": "way",
+  "id": 497779170,
+  "center": {
+    "lat": 32.7945144,
+    "lon": -97.2908882
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "roof"
+  }
+},
+{
+  "type": "way",
+  "id": 499152984,
+  "center": {
+    "lat": 32.7953459,
+    "lon": -97.3262059
+  },
+  "tags": {
+    "addr:housenumber": "2413",
+    "addr:street": "Northeast 28th Street",
+    "amenity": "fuel",
+    "building": "roof"
+  }
+},
+{
+  "type": "way",
+  "id": 499153444,
+  "center": {
+    "lat": 32.8022848,
+    "lon": -97.3256497
+  },
+  "tags": {
+    "addr:housenumber": "3206",
+    "addr:street": "Deen Road",
+    "amenity": "fuel",
+    "building": "roof"
+  }
+},
+{
+  "type": "way",
+  "id": 499163453,
+  "center": {
+    "lat": 32.8054138,
+    "lon": -97.3385944
+  },
+  "tags": {
+    "addr:housenumber": "3410",
+    "addr:street": "Decatur Avenue",
+    "amenity": "fuel",
+    "brand": "Valero",
+    "brand:wikidata": "Q1283291",
+    "building": "roof",
+    "name": "Valero"
+  }
+},
+{
+  "type": "way",
+  "id": 499170686,
+  "center": {
+    "lat": 32.8046869,
+    "lon": -97.3382225
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Texaco",
+    "brand:wikidata": "Q775060",
+    "building": "roof",
+    "name": "Texaco"
+  }
+},
+{
+  "type": "way",
+  "id": 499180513,
+  "center": {
+    "lat": 32.7897776,
+    "lon": -97.3526001
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Sunoco",
+    "brand:wikidata": "Q1423218",
+    "building": "roof",
+    "check_date": "2024-09-27",
+    "name": "Sunoco",
+    "phone": "+1 682-224-6238",
+    "self_service": "yes",
+    "website": "https://www.sunoco.com/locations/store/311-nw-25th-st-fort-worth-tx-8002104001"
+  }
+},
+{
+  "type": "way",
+  "id": 499182552,
+  "center": {
+    "lat": 32.7824069,
+    "lon": -97.3490160
+  },
+  "tags": {
+    "addr:housenumber": "2030",
+    "addr:street": "North Main Street",
+    "amenity": "fuel",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 499351172,
+  "center": {
+    "lat": 32.7897884,
+    "lon": -97.3611551
+  },
+  "tags": {
+    "addr:housenumber": "2420",
+    "addr:street": "Market Avenue",
+    "amenity": "fuel",
+    "building": "roof"
+  }
+},
+{
+  "type": "way",
+  "id": 499377442,
+  "center": {
+    "lat": 32.8614588,
+    "lon": -97.3042973
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Shell",
+    "brand:wikidata": "Q154950",
+    "building": "yes",
+    "name": "Shell"
+  }
+},
+{
+  "type": "way",
+  "id": 499380329,
+  "center": {
+    "lat": 32.8745575,
+    "lon": -97.2695198
+  },
+  "tags": {
+    "addr:housenumber": "5389",
+    "addr:street": "Basswood Boulevard",
+    "amenity": "fuel",
+    "brand": "Murphy USA",
+    "brand:wikidata": "Q19604459",
+    "name": "Murphy USA"
+  }
+},
+{
+  "type": "way",
+  "id": 499380498,
+  "center": {
+    "lat": 32.8950592,
+    "lon": -97.2732982
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "5137",
+    "addr:state": "TX",
+    "addr:street": "North Tarrant Parkway",
+    "amenity": "fuel",
+    "brand": "Exxon",
+    "brand:wikidata": "Q109675651",
+    "building": "roof",
+    "name": "Exxon"
+  }
+},
+{
+  "type": "way",
+  "id": 505350990,
+  "center": {
+    "lat": 32.7911283,
+    "lon": -97.3754854
+  },
+  "tags": {
+    "addr:housenumber": "2315",
+    "addr:street": "Northwest 24th Street",
+    "amenity": "fuel",
+    "building": "roof"
+  }
+},
+{
+  "type": "way",
+  "id": 505359866,
+  "center": {
+    "lat": 32.7948467,
+    "lon": -97.3943053
+  },
+  "tags": {
+    "addr:housenumber": "4938",
+    "addr:street": "Jacksboro Highway",
+    "amenity": "fuel",
+    "building": "roof"
+  }
+},
+{
+  "type": "way",
+  "id": 505368063,
+  "center": {
+    "lat": 32.7937329,
+    "lon": -97.3727167
+  },
+  "tags": {
+    "addr:housenumber": "2600",
+    "addr:street": "Ephriham Avenue",
+    "amenity": "fuel",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 505370947,
+  "center": {
+    "lat": 32.7897985,
+    "lon": -97.3617014
+  },
+  "tags": {
+    "addr:housenumber": "1101",
+    "addr:street": "Northwest 25th Street",
+    "amenity": "fuel",
+    "building": "retail"
+  }
+},
+{
+  "type": "way",
+  "id": 505380792,
+  "center": {
+    "lat": 32.7996023,
+    "lon": -97.3502332
+  },
+  "tags": {
+    "addr:housenumber": "3000",
+    "addr:street": "North Main Street",
+    "amenity": "fuel",
+    "building": "retail"
+  }
+},
+{
+  "type": "way",
+  "id": 505381105,
+  "center": {
+    "lat": 32.7947995,
+    "lon": -97.3586488
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "roof",
+    "compressed_air": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 505392503,
+  "center": {
+    "lat": 32.8463406,
+    "lon": -97.3603677
+  },
+  "tags": {
+    "addr:housenumber": "6001",
+    "addr:street": "North Main Street",
+    "amenity": "fuel",
+    "brand": "Texaco",
+    "brand:wikidata": "Q775060",
+    "building": "roof",
+    "compressed_air": "yes",
+    "name": "Texaco"
+  }
+},
+{
+  "type": "way",
+  "id": 505392531,
+  "center": {
+    "lat": 32.8474014,
+    "lon": -97.3435453
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "QuikTrip",
+    "brand:wikidata": "Q7271953",
+    "building": "roof",
+    "name": "QuikTrip",
+    "short_name": "QT"
+  }
+},
+{
+  "type": "way",
+  "id": 505394682,
+  "center": {
+    "lat": 32.8611935,
+    "lon": -97.3423145
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "roof"
+  }
+},
+{
+  "type": "way",
+  "id": 505394686,
+  "center": {
+    "lat": 32.8641711,
+    "lon": -97.3418301
+  },
+  "tags": {
+    "addr:housenumber": "1601",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "fuel",
+    "building": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 505885505,
+  "center": {
+    "lat": 32.8732169,
+    "lon": -97.2905127
+  },
+  "tags": {
+    "addr:housenumber": "7401",
+    "addr:street": "North Beach Street",
+    "amenity": "fuel",
+    "brand": "Exxon",
+    "brand:wikidata": "Q4781944",
+    "building": "roof",
+    "name": "Exxon"
+  }
+},
+{
+  "type": "way",
+  "id": 505885521,
+  "center": {
+    "lat": 32.8721510,
+    "lon": -97.3150083
+  },
+  "tags": {
+    "addr:housenumber": "3000",
+    "addr:street": "Basswood Boulevard",
+    "amenity": "fuel",
+    "brand": "Chevron",
+    "brand:wikidata": "Q319642",
+    "building": "roof",
+    "name": "Chevron"
+  }
+},
+{
+  "type": "way",
+  "id": 505923829,
+  "center": {
+    "lat": 32.8712456,
+    "lon": -97.3417971
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Kroger",
+    "brand:wikidata": "Q153417",
+    "building": "roof",
+    "layer": "1",
+    "name": "Kroger",
+    "website": "https://www.kroger.com/stores/grocery/tx/fort-worth/basswood/035/00530"
+  }
+},
+{
+  "type": "way",
+  "id": 507421999,
+  "center": {
+    "lat": 32.9129243,
+    "lon": -97.3098583
+  },
+  "tags": {
+    "addr:housenumber": "3300",
+    "addr:street": "Texas Sage Trail",
+    "amenity": "fuel",
+    "brand": "Kroger",
+    "brand:wikidata": "Q153417",
+    "building": "roof",
+    "name": "Kroger",
+    "website": "https://www.kroger.com/stores/grocery/tx/fort-worth/alliance/035/00542"
+  }
+},
+{
+  "type": "way",
+  "id": 507672733,
+  "center": {
+    "lat": 32.9140714,
+    "lon": -97.3061162
+  },
+  "tags": {
+    "addr:housenumber": "3505",
+    "addr:street": "Heritage Trace Parkway",
+    "amenity": "fuel",
+    "building": "retail"
+  }
+},
+{
+  "type": "way",
+  "id": 508531718,
+  "center": {
+    "lat": 32.9149857,
+    "lon": -97.3231812
+  },
+  "tags": {
+    "addr:housenumber": "2441",
+    "addr:street": "Heritage Trace Parkway",
+    "amenity": "fuel",
+    "brand": "Exxon",
+    "brand:wikidata": "Q109675651",
+    "building": "roof",
+    "name": "Exxon",
+    "self_service": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 510575247,
+  "center": {
+    "lat": 32.8814047,
+    "lon": -97.3838661
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Murphy USA",
+    "brand:wikidata": "Q19604459",
+    "compressed_air": "yes",
+    "name": "Murphy USA"
+  }
+},
+{
+  "type": "way",
+  "id": 557713477,
+  "center": {
+    "lat": 32.8990341,
+    "lon": -97.3205011
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "8900",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Tehama Ridge Parkway",
+    "amenity": "fuel",
+    "branch": "N Fort Worth",
+    "brand": "Costco",
+    "brand:wikidata": "Q715583",
+    "building": "roof",
+    "fuel:octane_87": "yes",
+    "fuel:octane_93": "yes",
+    "membership": "required",
+    "name": "Costco Gasoline",
+    "opening_hours": "Mo-Fr 06:00-22:00; Sa 06:00-20:30; Su 06:00-19:30",
+    "operator": "Costco",
+    "payment:contactless": "yes",
+    "payment:debit_cards": "yes",
+    "payment:visa": "yes",
+    "ref": "1173",
+    "self_service": "yes",
+    "website": "https://www.costco.com/warehouse-locations/n-fort-worth-fort-worth-tx-1173.html"
+  }
+},
+{
+  "type": "way",
+  "id": 597088972,
+  "center": {
+    "lat": 32.8812343,
+    "lon": -97.3952920
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Kroger",
+    "brand:wikidata": "Q153417",
+    "building": "roof",
+    "compressed_air": "yes",
+    "name": "Kroger",
+    "website": "https://www.kroger.com/stores/grocery/tx/fort-worth/bailey-boswell/035/00576"
+  }
+},
+{
+  "type": "way",
+  "id": 655089223,
+  "center": {
+    "lat": 32.7859071,
+    "lon": -97.3844304
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "roof",
+    "compressed_air": "yes",
+    "name": "Quicktrip",
+    "opening_hours": "Mo-Su,PH 00:00-00:00"
+  }
+},
+{
+  "type": "way",
+  "id": 655443115,
+  "center": {
+    "lat": 32.7955620,
+    "lon": -97.3252768
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "roof",
+    "compressed_air": "yes",
+    "name": "Quicktrip",
+    "opening_hours": "Mo-Su,PH 00:00-00:00"
+  }
+},
+{
+  "type": "way",
+  "id": 667574504,
+  "center": {
+    "lat": 32.8055429,
+    "lon": -97.4146208
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Shell",
+    "brand:wikidata": "Q110716465",
+    "building": "roof",
+    "name": "Shell"
+  }
+},
+{
+  "type": "way",
+  "id": 667574505,
+  "center": {
+    "lat": 32.8036440,
+    "lon": -97.4129539
+  },
+  "tags": {
+    "addr:housenumber": "6005",
+    "addr:street": "Lake Worth Boulevard",
+    "amenity": "fuel",
+    "building": "retail",
+    "name": "RaceTrac"
+  }
+},
+{
+  "type": "way",
+  "id": 670574553,
+  "center": {
+    "lat": 32.8443168,
+    "lon": -97.2900830
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "QuikTrip",
+    "brand:short": "QT",
+    "brand:wikidata": "Q7271953",
+    "building": "roof",
+    "name": "QuikTrip",
+    "short_name": "QT"
+  }
+},
+{
+  "type": "way",
+  "id": 670750412,
+  "center": {
+    "lat": 32.8809325,
+    "lon": -97.2604687
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "QuikTrip",
+    "brand:wikidata": "Q7271953",
+    "building": "roof",
+    "name": "QuikTrip",
+    "short_name": "QT"
+  }
+},
+{
+  "type": "way",
+  "id": 670769222,
+  "center": {
+    "lat": 32.8645364,
+    "lon": -97.2633334
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Mobil",
+    "brand:wikidata": "Q109676002",
+    "name": "Mobil"
+  }
+},
+{
+  "type": "way",
+  "id": 670806674,
+  "center": {
+    "lat": 32.8601993,
+    "lon": -97.2637037
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "yes",
+    "name": "Valero"
+  }
+},
+{
+  "type": "way",
+  "id": 671604441,
+  "center": {
+    "lat": 32.8303487,
+    "lon": -97.2647163
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "roof",
+    "name": "QuikTrip"
+  }
+},
+{
+  "type": "way",
+  "id": 672421661,
+  "center": {
+    "lat": 32.8551110,
+    "lon": -97.3613575
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Valero",
+    "brand:wikidata": "Q1283291",
+    "building": "roof",
+    "name": "Valero",
+    "website": "https://locations.valero.com/en-us/LocationDetails/Index/500-S-SAGINAW-BLVD/0000024528"
+  }
+},
+{
+  "type": "way",
+  "id": 672421663,
+  "center": {
+    "lat": 32.8550740,
+    "lon": -97.3616670
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "roof"
+  }
+},
+{
+  "type": "way",
+  "id": 691719860,
+  "center": {
+    "lat": 32.8953833,
+    "lon": -97.2580640
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Exxon",
+    "brand:wikidata": "Q109675651",
+    "name": "Exxon"
+  }
+},
+{
+  "type": "way",
+  "id": 692002979,
+  "center": {
+    "lat": 32.7905095,
+    "lon": -97.2770453
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Conoco",
+    "brand:wikidata": "Q1126518",
+    "building": "roof",
+    "name": "Conoco"
+  }
+},
+{
+  "type": "way",
+  "id": 692036624,
+  "center": {
+    "lat": 32.8136066,
+    "lon": -97.4108535
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Shell",
+    "brand:wikidata": "Q110716465",
+    "building": "roof",
+    "name": "Shell"
+  }
+},
+{
+  "type": "way",
+  "id": 704650024,
+  "center": {
+    "lat": 32.8243074,
+    "lon": -97.3851307
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "QuikTrip",
+    "brand:short": "QT",
+    "brand:wikidata": "Q7271953",
+    "building": "roof",
+    "compressed_air": "yes",
+    "name": "QuikTrip",
+    "opening_hours": "24/7",
+    "short_name": "QT"
+  }
+},
+{
+  "type": "way",
+  "id": 707027970,
+  "center": {
+    "lat": 32.9142121,
+    "lon": -97.3482612
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Exxon",
+    "brand:wikidata": "Q109675651",
+    "building": "roof",
+    "name": "Exxon"
+  }
+},
+{
+  "type": "way",
+  "id": 733387729,
+  "center": {
+    "lat": 32.8732370,
+    "lon": -97.3191704
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "QuikTrip",
+    "brand:short": "QT",
+    "brand:wikidata": "Q7271953",
+    "building": "roof",
+    "name": "QuikTrip"
+  }
+},
+{
+  "type": "way",
+  "id": 733387731,
+  "center": {
+    "lat": 32.8720906,
+    "lon": -97.3188959
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "7-Eleven",
+    "brand:wikidata": "Q259340",
+    "building": "roof",
+    "name": "7-Eleven"
+  }
+},
+{
+  "type": "way",
+  "id": 733387741,
+  "center": {
+    "lat": 32.8615319,
+    "lon": -97.3176683
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "RaceTrac",
+    "brand:wikidata": "Q735942",
+    "building": "roof",
+    "name": "RaceTrac"
+  }
+},
+{
+  "type": "way",
+  "id": 733765777,
+  "center": {
+    "lat": 32.8954939,
+    "lon": -97.2721091
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Kroger",
+    "brand:wikidata": "Q153417",
+    "building": "roof",
+    "name": "Kroger"
+  }
+},
+{
+  "type": "way",
+  "id": 826319940,
+  "center": {
+    "lat": 32.8249453,
+    "lon": -97.3137761
+  },
+  "tags": {
+    "addr:housenumber": "2529",
+    "addr:street": "Meacham Boulevard",
+    "amenity": "fuel",
+    "brand": "Texaco",
+    "brand:wikidata": "Q775060",
+    "building": "roof",
+    "layer": "1",
+    "name": "Texaco"
+  }
+},
+{
+  "type": "way",
+  "id": 832965435,
+  "center": {
+    "lat": 32.7999163,
+    "lon": -97.3219700
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "roof",
+    "name": "Driver's"
+  }
+},
+{
+  "type": "way",
+  "id": 832965436,
+  "center": {
+    "lat": 32.8005661,
+    "lon": -97.3220687
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "roof",
+    "operator": "Driver's"
+  }
+},
+{
+  "type": "way",
+  "id": 882668065,
+  "center": {
+    "lat": 32.8811794,
+    "lon": -97.3905520
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "7-Eleven",
+    "brand:wikidata": "Q259340",
+    "building": "roof",
+    "name": "7-Eleven"
+  }
+},
+{
+  "type": "way",
+  "id": 1107461505,
+  "center": {
+    "lat": 32.9021877,
+    "lon": -97.3310561
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "7-Eleven",
+    "brand:wikidata": "Q259340",
+    "building": "yes",
+    "name": "7-Eleven",
+    "source": "microsoft/BuildingFootprints"
+  }
+},
+{
+  "type": "way",
+  "id": 1108808324,
+  "center": {
+    "lat": 32.8517451,
+    "lon": -97.4108341
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "retail",
+    "name": "7 Eleven Gas Station",
+    "not:brand:wikidata": "Q259340",
+    "source": "microsoft/BuildingFootprints"
+  }
+},
+{
+  "type": "way",
+  "id": 1110038917,
+  "center": {
+    "lat": 32.8484596,
+    "lon": -97.3435784
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "roof",
+    "hgv": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 1110038919,
+  "center": {
+    "lat": 32.8484803,
+    "lon": -97.3444254
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "roof",
+    "hgv": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1111634117,
+  "center": {
+    "lat": 32.9145303,
+    "lon": -97.2903486
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "7-Eleven",
+    "brand:wikidata": "Q259340",
+    "building": "roof",
+    "compressed_air": "yes",
+    "name": "7-Eleven"
+  }
+},
+{
+  "type": "way",
+  "id": 1133600743,
+  "center": {
+    "lat": 32.8099086,
+    "lon": -97.2735393
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "roof"
+  }
+},
+{
+  "type": "way",
+  "id": 1165233167,
+  "center": {
+    "lat": 32.7898262,
+    "lon": -97.2558490
+  },
+  "tags": {
+    "addr:city": "Haltom City",
+    "addr:housenumber": "6001",
+    "addr:postcode": "76117",
+    "addr:state": "TX",
+    "addr:street": "Airport Freeway",
+    "amenity": "fuel",
+    "brand": "7-Eleven",
+    "brand:wikidata": "Q259340",
+    "building": "roof",
+    "fuel:diesel": "yes",
+    "fuel:octane_87": "yes",
+    "fuel:octane_91": "yes",
+    "fuel:octane_93": "yes",
+    "name": "7-Eleven",
+    "self_service": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1199231684,
+  "center": {
+    "lat": 32.7828068,
+    "lon": -97.2736779
+  },
+  "tags": {
+    "amenity": "fuel",
+    "layer": "1",
+    "name": "Fuel City"
+  }
+},
+{
+  "type": "way",
+  "id": 1323001386,
+  "center": {
+    "lat": 32.9142493,
+    "lon": -97.2876209
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Walmart",
+    "brand:wikidata": "Q62606411",
+    "name": "Walmart",
+    "website": "https://www.walmart.com/store/3043/fort-worth-tx"
+  }
+},
+{
+  "type": "way",
+  "id": 1420253906,
+  "center": {
+    "lat": 32.8314674,
+    "lon": -97.3784627
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "QuikTrip",
+    "brand:short": "QT",
+    "brand:wikidata": "Q7271953",
+    "building": "yes",
+    "name": "QuikTrip"
+  }
+},
+{
+  "type": "way",
+  "id": 1469007781,
+  "center": {
+    "lat": 32.7810345,
+    "lon": -97.3903835
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "yes",
+    "layer": "1"
+  }
+}
+
+  ]
+}

@@ -1,0 +1,6943 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API via overpass-rust v.0.5.0",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-30T01:43:30Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 570270097,
+  "lat": 32.8602369,
+  "lon": -97.2927120,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "4310",
+    "addr:postcode": "76137",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "restaurant",
+    "cuisine": "asian",
+    "name": "Skillman Wok-Grill"
+  }
+},
+{
+  "type": "node",
+  "id": 570272186,
+  "lat": 32.8601108,
+  "lon": -97.2927145,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "4320",
+    "addr:postcode": "76137",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "restaurant",
+    "cuisine": "mexican",
+    "name": "Los Molcajetes"
+  }
+},
+{
+  "type": "node",
+  "id": 570277156,
+  "lat": 32.8596782,
+  "lon": -97.2927067,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "4352",
+    "addr:postcode": "76137",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "restaurant",
+    "cuisine": "pizza"
+  }
+},
+{
+  "type": "node",
+  "id": 570293213,
+  "lat": 32.8595475,
+  "lon": -97.2919473,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "4386",
+    "addr:postcode": "76137",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "restaurant",
+    "cuisine": "asian",
+    "name": "Wild Sushi"
+  }
+},
+{
+  "type": "node",
+  "id": 570297424,
+  "lat": 32.8595295,
+  "lon": -97.2909657,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6513",
+    "addr:postcode": "76137",
+    "addr:street": "North Beach Street",
+    "amenity": "restaurant",
+    "cuisine": "deli;mediterranean",
+    "name": "Boopa's Bagel and Deli"
+  }
+},
+{
+  "type": "node",
+  "id": 570355893,
+  "lat": 32.8595300,
+  "lon": -97.2905500,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6405 #28",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Beach Street",
+    "addr:unit": "28",
+    "amenity": "cafe",
+    "branch": "Beach & Western",
+    "brand": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "cuisine": "coffee_shop",
+    "internet_access:fee": "no",
+    "name": "Starbucks",
+    "official_name": "Starbucks Coffee",
+    "outdoor_seating": "yes",
+    "phone": "+1 817-306-7958",
+    "smoking": "no",
+    "takeaway": "yes",
+    "website": "https://www.starbucks.com/store-locator/store/12366/beach-western-6405-n-beach-st-ste-28-fort-worth-tx-761372625-us"
+  }
+},
+{
+  "type": "node",
+  "id": 570458798,
+  "lat": 32.8605979,
+  "lon": -97.3159732,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3030",
+    "addr:postcode": "76131",
+    "addr:state": "TX",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "cafe",
+    "branch": "I-35 & Western Center",
+    "brand": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "cuisine": "coffee_shop",
+    "name": "Starbucks",
+    "official_name": "Starbucks Coffee",
+    "phone": "+1 817-232-9527",
+    "takeaway": "yes",
+    "website": "https://www.starbucks.com/store-locator/store/14308/i-35-western-center-3030-western-center-blvd-fort-worth-tx-761311336-u"
+  }
+},
+{
+  "type": "node",
+  "id": 601124044,
+  "lat": 32.8627660,
+  "lon": -97.2897983,
+  "tags": {
+    "addr:housenumber": "6500",
+    "addr:street": "North Beach Street",
+    "amenity": "restaurant",
+    "name": "Pho King Way Noodles And Grill"
+  }
+},
+{
+  "type": "node",
+  "id": 601127615,
+  "lat": 32.8614994,
+  "lon": -97.2892022,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6650",
+    "addr:state": "TX",
+    "addr:street": "North Beach Street",
+    "amenity": "fast_food",
+    "cuisine": "pizza",
+    "name": "Pizza Patron",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 601131879,
+  "lat": 32.8615138,
+  "lon": -97.2877500,
+  "tags": {
+    "addr:housenumber": "4561",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "fast_food",
+    "brand": "Long John Silver's",
+    "brand:wikidata": "Q1535221",
+    "cuisine": "seafood",
+    "drive_through": "yes",
+    "name": "Long John Silver's",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 601804971,
+  "lat": 32.8616822,
+  "lon": -97.3133538,
+  "tags": {
+    "addr:housenumber": "6600",
+    "addr:street": "North Freeway",
+    "amenity": "fast_food",
+    "brand": "Genghis Grill",
+    "brand:website": "https://www.genghisgrill.com/",
+    "brand:wikidata": "Q29470710",
+    "cuisine": "mongolian_grill",
+    "name": "Genghis Grill",
+    "website": "https://locations.genghisgrill.com/tx/fortworth/genghis-grill-1008.html"
+  }
+},
+{
+  "type": "node",
+  "id": 601805038,
+  "lat": 32.8614724,
+  "lon": -97.3133159,
+  "tags": {
+    "addr:housenumber": "6600",
+    "addr:street": "North Freeway",
+    "amenity": "fast_food",
+    "brand": "Which Wich?",
+    "brand:wikidata": "Q7993556",
+    "cuisine": "sandwich",
+    "name": "Which Wich?",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 601805054,
+  "lat": 32.8613875,
+  "lon": -97.3128861,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6600",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "amenity": "restaurant",
+    "capacity": "100",
+    "cuisine": "burger",
+    "delivery": "yes",
+    "name": "Jakes Uptown",
+    "opening_hours": "11:00-21:00; Fr 11:00-22:00; Sa 09:00-22:00; Su 09:00-21:00",
+    "phone": "+1-817-737-5253",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 602752583,
+  "lat": 32.8598526,
+  "lon": -97.2894824,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6380",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Beach Street",
+    "addr:unit": "100",
+    "amenity": "fast_food",
+    "branch": "North Beach St",
+    "brand": "Papa John's",
+    "brand:wikidata": "Q2759586",
+    "cuisine": "pizza",
+    "delivery": "yes",
+    "name": "Papa John's",
+    "opening_hours": "Mo-Th 10:00-23:00; Fr-Sa 10:00-24:00; Su 10:00-23:00",
+    "phone": "+1 817-428-6373",
+    "takeaway": "yes",
+    "website": "https://locations.papajohns.com/united-states/tx/76137/fort-worth/6380-n-beach-st"
+  }
+},
+{
+  "type": "node",
+  "id": 602760343,
+  "lat": 32.8590415,
+  "lon": -97.2895038,
+  "tags": {
+    "addr:city": "Haltom City",
+    "addr:housenumber": "6360",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Beach Street",
+    "amenity": "fast_food",
+    "brand": "Schlotzsky's",
+    "brand:wikidata": "Q2244796",
+    "cuisine": "sandwich",
+    "drive_through": "yes",
+    "name": "Schlotzsky's",
+    "phone": "+1-817-428-6448",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 602761609,
+  "lat": 32.8583611,
+  "lon": -97.2894287,
+  "tags": {
+    "addr:housenumber": "6320",
+    "addr:street": "North Beach Street",
+    "amenity": "restaurant",
+    "cuisine": "texan;barbecue",
+    "drive_in": "no",
+    "name": "Lone Star Barbeque",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 606942535,
+  "lat": 32.8608619,
+  "lon": -97.3199844,
+  "tags": {
+    "addr:housenumber": "2740",
+    "addr:street": "Western Center Boulevard",
+    "alcohol": "no",
+    "amenity": "restaurant",
+    "capacity": "40",
+    "cuisine": "italian;pizza",
+    "delivery": "yes",
+    "name": "Bosses Pizza and Pasta",
+    "opening_hours": "11:00-21:00; Fr,Sa 11:00-22:00",
+    "smoking": "no",
+    "suite": "528",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 606943639,
+  "lat": 32.8605870,
+  "lon": -97.3199977,
+  "tags": {
+    "addr:housenumber": "2740",
+    "addr:street": "Western Center BLVD",
+    "amenity": "restaurant",
+    "cuisine": "asian",
+    "name": "An Zen Asian Dining",
+    "suite": "516"
+  }
+},
+{
+  "type": "node",
+  "id": 606946122,
+  "lat": 32.8601546,
+  "lon": -97.3205102,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2740",
+    "addr:postcode": "76131",
+    "addr:state": "TX",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "restaurant",
+    "capacity": "100",
+    "cuisine": "burger",
+    "delivery": "no",
+    "fixme": "Opening hours as tagged originally were ambugious (besides the syntax being completely wrong). Please verify.",
+    "name": "Fred's North",
+    "opening_hours": "Mo-We 10:30-22:00; Th-Su 10:30-24:00",
+    "phone": "+1-817-232-0111",
+    "suite": "410",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 606947743,
+  "lat": 32.8601522,
+  "lon": -97.3207407,
+  "tags": {
+    "addr:housenumber": "2740",
+    "addr:street": "Western Center BLVD",
+    "amenity": "fast_food",
+    "brand": "Subway",
+    "brand:wikidata": "Q244457",
+    "cuisine": "sandwich",
+    "fixme:atp": "no ATP match, check if still exists",
+    "name": "Subway",
+    "suite": "320",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 627164358,
+  "lat": 32.8965139,
+  "lon": -97.2902150,
+  "tags": {
+    "addr:housenumber": "8653",
+    "addr:street": "North Beach Street",
+    "amenity": "fast_food",
+    "brand": "Little Caesars",
+    "brand:wikidata": "Q1393809",
+    "cuisine": "pizza",
+    "name": "Little Caesars",
+    "takeaway": "yes",
+    "website": "https://littlecaesars.com/en-us/store/8204/"
+  }
+},
+{
+  "type": "node",
+  "id": 627164372,
+  "lat": 32.8967931,
+  "lon": -97.2902150,
+  "tags": {
+    "addr:housenumber": "8653",
+    "addr:street": "North Beach Street",
+    "amenity": "restaurant",
+    "name": "Tang's Pacific Bistro"
+  }
+},
+{
+  "type": "node",
+  "id": 660507018,
+  "lat": 32.8801665,
+  "lon": -97.3827035,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "wings;burger",
+    "name": "Wings 21"
+  }
+},
+{
+  "type": "node",
+  "id": 660508633,
+  "lat": 32.8801633,
+  "lon": -97.3830008,
+  "tags": {
+    "addr:housenumber": "1209 E",
+    "amenity": "fast_food",
+    "brand": "Quiznos",
+    "brand:wikidata": "Q1936229",
+    "cuisine": "sandwich",
+    "name": "Quiznos",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 660509876,
+  "lat": 32.8801659,
+  "lon": -97.3828541,
+  "tags": {
+    "addr:housenumber": "1209 C",
+    "amenity": "restaurant",
+    "name": "Joe's Pizza and Pasta"
+  }
+},
+{
+  "type": "node",
+  "id": 3259248608,
+  "lat": 32.7886378,
+  "lon": -97.3454444,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "american",
+    "indoor_seating": "yes",
+    "name": "Riscky's Bar-B-Q",
+    "outdoor_seating": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 3259248626,
+  "lat": 32.7886397,
+  "lon": -97.3456710,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "130",
+    "addr:postcode": "76164",
+    "addr:state": "TX",
+    "addr:street": "East Exchange Avenue",
+    "addr:unit": "100",
+    "amenity": "restaurant",
+    "cuisine": "burger",
+    "indoor_seating": "yes",
+    "name": "Trailboss Burgers",
+    "opening_hours": "Mo-Th 11:00-21:00; Fr 10:30-22:00; Sa 08:00-22:30; Su",
+    "outdoor_seating": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 3259248628,
+  "lat": 32.7886979,
+  "lon": -97.3448534,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Fat Tuesday"
+  }
+},
+{
+  "type": "node",
+  "id": 3345156893,
+  "lat": 32.8157972,
+  "lon": -97.4184419,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Firehouse Subs",
+    "brand:wikidata": "Q5451873",
+    "cuisine": "sandwich",
+    "name": "Firehouse Subs",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4291475528,
+  "lat": 32.9134226,
+  "lon": -97.3089863,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "amenity": "cafe",
+    "branch": "Heritage Trace & I 35",
+    "brand": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "cuisine": "coffee_shop",
+    "name": "Starbucks",
+    "official_name": "Starbucks Coffee",
+    "phone": "+1 817-750-0588",
+    "ref": "70130",
+    "takeaway": "yes",
+    "website": "https://www.starbucks.com/store-locator/store/70130/heritage-trace-i-35-3300-heritage-trace-pkwy-fort-worth-tx-761776513-u"
+  }
+},
+{
+  "type": "node",
+  "id": 4365352191,
+  "lat": 32.9171835,
+  "lon": -97.2543286,
+  "tags": {
+    "addr:city": "Keller",
+    "addr:housenumber": "1085",
+    "addr:postcode": "76248",
+    "addr:state": "TX",
+    "addr:street": "South Main Street",
+    "amenity": "fast_food",
+    "brand": "Schlotzsky's",
+    "brand:wikidata": "Q2244796",
+    "cuisine": "sandwich",
+    "name": "Schlotzsky's",
+    "phone": "+1-817-562-8825",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4557777423,
+  "lat": 32.8612696,
+  "lon": -97.3100748,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3349",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "restaurant",
+    "capacity": "50",
+    "cuisine": "regional",
+    "delivery": "yes",
+    "name": "Texas Pit Oyster Bar",
+    "opening_hours": "11:00-21:00; Th,Fr,Sa 11:00-23:00",
+    "phone": "+1-817-306-0700",
+    "smoking": "outside",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4557793028,
+  "lat": 32.8604156,
+  "lon": -97.3127832,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3300",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "Western Center Boulevard",
+    "addr:unit": "114A",
+    "amenity": "fast_food",
+    "branch": "Fort Worth Western Center",
+    "brand": "Wingstop",
+    "brand:wikidata": "Q8025339",
+    "capacity": "30",
+    "cuisine": "wings",
+    "delivery": "no",
+    "name": "Wingstop",
+    "opening_hours": "11:00-24:00",
+    "phone": "+1 817-232-9333",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4779168980,
+  "lat": 32.8939536,
+  "lon": -97.2729925,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "5124",
+    "addr:postcode": "76244",
+    "addr:state": "TX",
+    "addr:street": "North Tarrant Parkway",
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "cuisine": "burger",
+    "delivery": "no",
+    "drive_through": "yes",
+    "internet_access": "wlan",
+    "name": "McDonald's",
+    "opening_hours": "Mo-Sa 05:00-23:00; Su 06:00-23:00",
+    "outdoor_seating": "no",
+    "phone": "+1 817-428-4118",
+    "takeaway": "yes",
+    "website": "https://www.mcdonalds.com/us/en-us/location/37972.html"
+  }
+},
+{
+  "type": "node",
+  "id": 4924834527,
+  "lat": 32.9118857,
+  "lon": -97.3111933,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3124",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Texas Sage Trail",
+    "amenity": "fast_food",
+    "cuisine": "burger",
+    "drive_through": "no",
+    "name": "Kincaid's",
+    "opening_hours": "Mo-Sa 11:00-21:00; Su 11:00-19:00",
+    "phone": "+1-817-750-3200",
+    "website": "https://www.kincaidshamburgers.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 4924834528,
+  "lat": 32.9000128,
+  "lon": -97.3227581,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "8825",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Tehama Ridge Parkway",
+    "addr:unit": "Suite 321",
+    "amenity": "restaurant",
+    "cuisine": "mediterranean",
+    "name": "Luna Grill Alliance"
+  }
+},
+{
+  "type": "node",
+  "id": 4924834534,
+  "lat": 32.9048001,
+  "lon": -97.3146050,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "thai",
+    "name": "Thai & Fusion Ave",
+    "website": "https://thaiandfusionave.com"
+  }
+},
+{
+  "type": "node",
+  "id": 4924834535,
+  "lat": 32.9048820,
+  "lon": -97.3155160,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Fuzzy's Taco Shop",
+    "brand:wikidata": "Q85762348",
+    "cuisine": "mexican",
+    "name": "Fuzzy's Taco Shop",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4924834536,
+  "lat": 32.9119015,
+  "lon": -97.3140146,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Which Wich?",
+    "brand:wikidata": "Q7993556",
+    "cuisine": "sandwich",
+    "name": "Which Wich?",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4924834543,
+  "lat": 32.9107975,
+  "lon": -97.3160085,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Freebirds",
+    "brand:wikidata": "Q5500367",
+    "cuisine": "mexican",
+    "name": "Freebirds",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4924834546,
+  "lat": 32.9119491,
+  "lon": -97.3141849,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Zoës Kitchen",
+    "brand:wikidata": "Q8074747",
+    "cuisine": "mediterranean",
+    "name": "Zoës Kitchen",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4924834548,
+  "lat": 32.9048818,
+  "lon": -97.3160113,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Firehouse Subs",
+    "brand:wikidata": "Q5451873",
+    "cuisine": "sandwich",
+    "name": "Firehouse Subs",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4924834561,
+  "lat": 32.9118972,
+  "lon": -97.3125816,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "Pie Five",
+    "brand:wikidata": "Q7191325",
+    "cuisine": "pizza",
+    "name": "Pie Five Pizza Co",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4924834592,
+  "lat": 32.9048819,
+  "lon": -97.3161408,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "9180",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "amenity": "fast_food",
+    "branch": "Alliance Town Center",
+    "brand": "Five Guys",
+    "brand:wikidata": "Q1131810",
+    "cuisine": "burger",
+    "name": "Five Guys",
+    "official_name": "Five Guys Burgers and Fries",
+    "opening_hours": "11:00-21:30",
+    "phone": "+1 817-750-1030",
+    "takeaway": "yes",
+    "website": "https://restaurants.fiveguys.com/9180-north-freeway"
+  }
+},
+{
+  "type": "node",
+  "id": 4966838708,
+  "lat": 32.8616617,
+  "lon": -97.3041695,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3605",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "fast_food",
+    "brand": "Church's Chicken",
+    "brand:wikidata": "Q1089932",
+    "cuisine": "chicken",
+    "name": "Church's Chicken",
+    "phone": "+1 817-306-5555",
+    "takeaway": "yes",
+    "website": "https://locations.churchs.com/tx/fort-worth/3605-western-center-boulevard"
+  }
+},
+{
+  "type": "node",
+  "id": 5390871366,
+  "lat": 32.8616174,
+  "lon": -97.3181315,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2901",
+    "addr:postcode": "76131",
+    "addr:state": "TX",
+    "addr:street": "Western Center Boulevard",
+    "addr:unit": "145",
+    "amenity": "fast_food",
+    "brand": "Firehouse Subs",
+    "brand:wikidata": "Q5451873",
+    "capacity": "20",
+    "cuisine": "sandwich",
+    "delivery": "no",
+    "name": "Firehouse Subs",
+    "opening_hours": "Mo-Su 10:30-21:00",
+    "outdoor_seating": "no",
+    "smoking": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5791052207,
+  "lat": 32.8990052,
+  "lon": -97.3242499,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2317",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "North Tarrant Parkway",
+    "addr:unit": "425",
+    "amenity": "fast_food",
+    "branch": "Fort Worth North Tarrant Parkway",
+    "brand": "Wingstop",
+    "brand:wikidata": "Q8025339",
+    "cuisine": "wings",
+    "name": "Wingstop",
+    "opening_hours": "Mo-Su 10:00-25:00",
+    "phone": "+1-817-847-1100",
+    "takeaway": "yes",
+    "website": "https://www.wingstop.com/location/wingstop-1161-fort-worth-tx-76177/menu"
+  }
+},
+{
+  "type": "node",
+  "id": 6378888680,
+  "lat": 32.8614006,
+  "lon": -97.3131259,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6600",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "addr:unit": "108",
+    "amenity": "restaurant",
+    "cuisine": "turkish",
+    "name": "Simply Gyros",
+    "opening_hours": "Mo-Sa 11:00-21:00"
+  }
+},
+{
+  "type": "node",
+  "id": 6387950690,
+  "lat": 32.9005172,
+  "lon": -97.3190446,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Potbelly",
+    "brand:wikidata": "Q7234777",
+    "cuisine": "sandwich",
+    "drive_through": "yes",
+    "name": "Potbelly",
+    "official_name": "Potbelly Sandwich Works",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6387950697,
+  "lat": 32.9022101,
+  "lon": -97.3205910,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "sushi",
+    "name": "King Pho Sushi Bar"
+  }
+},
+{
+  "type": "node",
+  "id": 6403191624,
+  "lat": 32.7965740,
+  "lon": -97.3475911,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Yummy Buffet"
+  }
+},
+{
+  "type": "node",
+  "id": 6403191627,
+  "lat": 32.7955723,
+  "lon": -97.3476008,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "205",
+    "addr:postcode": "76164",
+    "addr:state": "TX",
+    "addr:street": "Northeast 28th Street",
+    "amenity": "fast_food",
+    "brand": "Subway",
+    "brand:wikidata": "Q244457",
+    "cuisine": "sandwich",
+    "name": "Subway",
+    "opening_hours": "09:00-22:00",
+    "phone": "+1 817-740-3221",
+    "takeaway": "yes",
+    "website": "https://restaurants.subway.com/united-states/tx/fort-worth/205-ne-28th-st"
+  }
+},
+{
+  "type": "node",
+  "id": 6477306030,
+  "lat": 32.7837357,
+  "lon": -97.2873124,
+  "tags": {
+    "addr:housenumber": "4045, Suite 1",
+    "addr:postcode": "76111",
+    "addr:street": "East Belknap Street",
+    "amenity": "restaurant",
+    "brand": "Phở Nam",
+    "check_date": "2026-10-02",
+    "check_date:opening_hours": "2026-10-02",
+    "cuisine": "vietnamese;noodle",
+    "name": "Phở Nam",
+    "name:vi": "Phở Nam",
+    "opening_hours": "Su-We 09:00-20:00; Fr-Sa 09:00-21:00",
+    "phone": "+1-817-834-0780"
+  }
+},
+{
+  "type": "node",
+  "id": 6477306035,
+  "lat": 32.7839258,
+  "lon": -97.2874856,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "cajun;vietnamese",
+    "disused:cuisine": "vietnamese",
+    "name": "Blue Cajun",
+    "old_name": "Phương Oriental Restaurant",
+    "old_name:en": "Phương Oriental Restaurant"
+  }
+},
+{
+  "type": "node",
+  "id": 6477306036,
+  "lat": 32.7839805,
+  "lon": -97.2875367,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "thai",
+    "name": "Thai Pakse",
+    "website": "https://www.thaipaksehaltomcity.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 6477306037,
+  "lat": 32.7840401,
+  "lon": -97.2875913,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "vietnamese;tofu",
+    "name": "Việt Tofu",
+    "name:vi": "Việt Tofu"
+  }
+},
+{
+  "type": "node",
+  "id": 6477306069,
+  "lat": 32.7849464,
+  "lon": -97.2858438,
+  "tags": {
+    "addr:city": "Haltom City",
+    "addr:housenumber": "4125",
+    "addr:postcode": "76111",
+    "addr:state": "TX",
+    "addr:street": "East Belknap Street",
+    "amenity": "restaurant",
+    "brand": "Pizza Hut",
+    "brand:wikidata": "Q191615",
+    "cuisine": "pizza",
+    "name": "Pizza Hut",
+    "phone": "+1 817-838-9999",
+    "takeaway": "only",
+    "website": "https://locations.pizzahut.com/tx/haltom-city/4125-e-belknap-st"
+  }
+},
+{
+  "type": "node",
+  "id": 6504471385,
+  "lat": 32.8719297,
+  "lon": -97.2912765,
+  "tags": {
+    "addr:postcode": "76137",
+    "amenity": "restaurant",
+    "cuisine": "asian;vietnamese",
+    "internet_access": "wlan",
+    "name": "Noodles @ Boba Tea House",
+    "opening_hours": "Mo-Th 10:30-21:00; Fr-Sa 10:30-22:00; Su 11:30-21:00",
+    "phone": "+1-817-234-9996",
+    "website": "https://noodlesbth.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 6783876485,
+  "lat": 32.7887449,
+  "lon": -97.3486498,
+  "tags": {
+    "addr:postcode": "76164",
+    "amenity": "restaurant",
+    "name": "Love Shack",
+    "phone": "+1-817-740-8812",
+    "website": "https://www.loveburgershack.com"
+  }
+},
+{
+  "type": "node",
+  "id": 6783892785,
+  "lat": 32.7846280,
+  "lon": -97.3481951,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Joe T Garcia's"
+  }
+},
+{
+  "type": "node",
+  "id": 6783908785,
+  "lat": 32.7883624,
+  "lon": -97.3489729,
+  "tags": {
+    "addr:housenumber": "2406",
+    "addr:street": "North Main Street",
+    "amenity": "restaurant",
+    "name": "Lonesome Dove Western Bistro"
+  }
+},
+{
+  "type": "node",
+  "id": 6923936456,
+  "lat": 32.8614783,
+  "lon": -97.2877811,
+  "tags": {
+    "addr:housenumber": "4561",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "fast_food",
+    "brand": "A&W",
+    "brand:wikidata": "Q277641",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "A&W",
+    "takeaway": "yes",
+    "website": "https://awrestaurants.com/locations/texas/fort-worth/4561-western-center-blvd/"
+  }
+},
+{
+  "type": "node",
+  "id": 6984074675,
+  "lat": 32.7832304,
+  "lon": -97.2899153,
+  "tags": {
+    "addr:city": "Haltom City",
+    "addr:housenumber": "4015",
+    "addr:postcode": "76111",
+    "addr:state": "TX",
+    "addr:street": "East Belknap Street",
+    "alt_name:vi": "Nhà hàng Mĩ Lan",
+    "amenity": "restaurant",
+    "cuisine": "vietnamese",
+    "name": "Nhà hàng Mỹ Lan",
+    "name:en": "Mỹ Lan Restaurant",
+    "name:vi": "Nhà hàng Mỹ Lan",
+    "outdoor_seating": "no",
+    "phone": "+1-817-222-1471",
+    "reservation": "no",
+    "takeaway": "yes",
+    "website": "http://www.my-lan-restaurant.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 6984074677,
+  "lat": 32.7832314,
+  "lon": -97.2898363,
+  "tags": {
+    "addr:city": "Haltom City",
+    "addr:housenumber": "4017",
+    "addr:postcode": "76111",
+    "addr:state": "TX",
+    "addr:street": "East Belknap Street",
+    "amenity": "fast_food",
+    "branch": "Haltom City Belknap St.",
+    "brand": "Wingstop",
+    "brand:wikidata": "Q8025339",
+    "cuisine": "wings",
+    "name": "Wingstop",
+    "outdoor_seating": "no",
+    "phone": "+1 817-831-9464",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6984074680,
+  "lat": 32.7832345,
+  "lon": -97.2895855,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "thai",
+    "name": "Thai Charm"
+  }
+},
+{
+  "type": "node",
+  "id": 6984074683,
+  "lat": 32.7832369,
+  "lon": -97.2893924,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "vietnamese;noodle",
+    "name": "Bún Đông Ba",
+    "name:vi": "Bún Đông Ba",
+    "opening_hours": "Tu closed",
+    "outdoor_seating": "no",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6984116795,
+  "lat": 32.7832922,
+  "lon": -97.2884272,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese;seafood;sushi",
+    "name": "A1 Super Buffet"
+  }
+},
+{
+  "type": "node",
+  "id": 6984116796,
+  "lat": 32.7832911,
+  "lon": -97.2886016,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Mojito’s"
+  }
+},
+{
+  "type": "node",
+  "id": 6984116797,
+  "lat": 32.7832376,
+  "lon": -97.2893312,
+  "tags": {
+    "amenity": "cafe",
+    "cuisine": "bubble_tea",
+    "name": "Boba Tea House"
+  }
+},
+{
+  "type": "node",
+  "id": 6984116804,
+  "lat": 32.7817346,
+  "lon": -97.2901228,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "donut"
+  }
+},
+{
+  "type": "node",
+  "id": 6984116807,
+  "lat": 32.7817387,
+  "lon": -97.2902786,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "vietnamese;chinese",
+    "name": "Tứ Hải",
+    "name:vi": "Tứ Hải"
+  }
+},
+{
+  "type": "node",
+  "id": 6986728432,
+  "lat": 32.8698706,
+  "lon": -97.3418420,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "7100",
+    "addr:postcode": "76131",
+    "addr:state": "TX",
+    "addr:street": "Blue Mound Road",
+    "amenity": "fast_food",
+    "brand": "Chipotle",
+    "brand:wikidata": "Q465751",
+    "cuisine": "mexican",
+    "name": "Chipotle",
+    "official_name": "Chipotle Mexican Grill",
+    "phone": "+1 682-235-1083",
+    "takeaway": "yes",
+    "website": "https://locations.chipotle.com/tx/fort-worth/7100-blue-mound-rd"
+  }
+},
+{
+  "type": "node",
+  "id": 6989374769,
+  "lat": 32.8405271,
+  "lon": -97.2913026,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:state": "TX",
+    "amenity": "fast_food",
+    "brand": "Jack in the Box",
+    "brand:wikidata": "Q1538507",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "Jack in the Box",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7054903877,
+  "lat": 32.8148023,
+  "lon": -97.4136139,
+  "tags": {
+    "addr:city": "Lake Worth",
+    "addr:housenumber": "6014",
+    "addr:postcode": "76135",
+    "addr:state": "TX",
+    "addr:street": "Azle Avenue",
+    "amenity": "restaurant",
+    "brand": "McAlister's Deli",
+    "brand:wikidata": "Q17020829",
+    "cuisine": "sandwich",
+    "name": "McAlister's Deli",
+    "opening_hours": "Mo-Su 10:00-22:00",
+    "phone": "+1-817-237-3345",
+    "website": "https://locations.mcalistersdeli.com/tx/lake-worth/6014-azle-ave"
+  }
+},
+{
+  "type": "node",
+  "id": 7435608018,
+  "lat": 32.8846434,
+  "lon": -97.2597217,
+  "tags": {
+    "addr:city": "Watauga",
+    "addr:state": "TX",
+    "addr:street": "Denton Highway",
+    "amenity": "fast_food",
+    "brand": "Jersey Mike's Subs",
+    "brand:wikidata": "Q6184897",
+    "cuisine": "sandwich",
+    "name": "Jersey Mike's Subs",
+    "short_name": "Jersey Mike's",
+    "takeaway": "yes",
+    "website": "https://www.jerseymikes.com/15019/watauga-tx"
+  }
+},
+{
+  "type": "node",
+  "id": 7435608021,
+  "lat": 32.8883378,
+  "lon": -97.2592006,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Which Wich?",
+    "brand:wikidata": "Q7993556",
+    "cuisine": "sandwich",
+    "name": "Which Wich?",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7435608030,
+  "lat": 32.8898170,
+  "lon": -97.2589610,
+  "tags": {
+    "addr:city": "Watauga",
+    "addr:housenumber": "8004",
+    "addr:postcode": "76148",
+    "addr:state": "TX",
+    "addr:street": "Denton Highway, Watauga Towne Crossing",
+    "addr:unit": "210",
+    "amenity": "cafe",
+    "branch": "377 & Bursey",
+    "brand": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "cuisine": "coffee_shop",
+    "name": "Starbucks",
+    "official_name": "Starbucks Coffee",
+    "phone": "+1 817-427-2100",
+    "ref": "11178",
+    "takeaway": "yes",
+    "website": "https://www.starbucks.com/store-locator/store/11178/377-bursey-8004-denton-hwy-ste-210-watauga-tx-761482467-us"
+  }
+},
+{
+  "type": "node",
+  "id": 7435608031,
+  "lat": 32.8897140,
+  "lon": -97.2589811,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "name": "Hashi Japanese Kitchen"
+  }
+},
+{
+  "type": "node",
+  "id": 7435608033,
+  "lat": 32.8943974,
+  "lon": -97.2581302,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Smoothie King",
+    "brand:wikidata": "Q5491421",
+    "cuisine": "juice",
+    "name": "Smoothie King",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7435608035,
+  "lat": 32.8994017,
+  "lon": -97.2573403,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Taco Bell",
+    "brand:wikidata": "Q752941",
+    "cuisine": "tex-mex",
+    "name": "Taco Bell",
+    "takeaway": "yes",
+    "website": "https://locations.tacobell.com/tx/keller/1941-s--main-st-.html"
+  }
+},
+{
+  "type": "node",
+  "id": 7596069936,
+  "lat": 32.8997938,
+  "lon": -97.3265092,
+  "tags": {
+    "alt_name": "HoneyBaked Ham",
+    "amenity": "fast_food",
+    "brand": "Honey Baked Ham",
+    "brand:wikidata": "Q5893363",
+    "contact:website": "https://www.honeybaked.com/stores/4335",
+    "cuisine": "american",
+    "name": "Honey Baked Ham",
+    "official_name": "The Honey Baked Ham Company",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7715106818,
+  "lat": 32.8239203,
+  "lon": -97.3164815,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2400",
+    "addr:postcode": "76106",
+    "addr:state": "TX",
+    "addr:street": "Meacham Boulevard",
+    "addr:unit": "D",
+    "amenity": "fast_food",
+    "brand": "Subway",
+    "brand:wikidata": "Q244457",
+    "cuisine": "sandwich",
+    "name": "Subway",
+    "opening_hours": "09:00-22:00",
+    "phone": "+1 817-624-3215",
+    "takeaway": "yes",
+    "website": "https://restaurants.subway.com/united-states/tx/fort-worth/2400-meacham-blvd"
+  }
+},
+{
+  "type": "node",
+  "id": 8169215384,
+  "lat": 32.8840058,
+  "lon": -97.3855729,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese;buffet",
+    "name": "China Flag Buffet"
+  }
+},
+{
+  "type": "node",
+  "id": 8208656105,
+  "lat": 32.8812589,
+  "lon": -97.3941712,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "4624",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "West Bailey Boswell Road",
+    "amenity": "restaurant",
+    "brand": "Pizza Hut",
+    "brand:wikidata": "Q191615",
+    "cuisine": "pizza",
+    "name": "Pizza Hut",
+    "phone": "+1 817-236-4440",
+    "website": "https://locations.pizzahut.com/tx/fort-worth/4624-w-bailey-boswell-rd"
+  }
+},
+{
+  "type": "node",
+  "id": 8208667551,
+  "lat": 32.8805361,
+  "lon": -97.3937222,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "4601",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "West Bailey Boswell Road",
+    "alt_name": "Dunkin' Donuts",
+    "amenity": "fast_food",
+    "brand": "Dunkin'",
+    "brand:wikidata": "Q847743",
+    "cuisine": "donut;coffee_shop",
+    "drive_through": "yes",
+    "name": "Dunkin'",
+    "opening_hours": "04:30-20:00",
+    "phone": "+1 817-237-2229",
+    "ref": "359296",
+    "takeaway": "yes",
+    "website": "https://locations.dunkindonuts.com/en/tx/fort-worth/4601-w-bailey-boswell-rd/359296"
+  }
+},
+{
+  "type": "node",
+  "id": 8422897871,
+  "lat": 32.8628017,
+  "lon": -97.2898735,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6650",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Beach Street",
+    "addr:unit": "Suite 108",
+    "amenity": "fast_food",
+    "brand": "BurgerFi",
+    "brand:wikidata": "Q39045496",
+    "cuisine": "burger",
+    "name": "BurgerFi",
+    "phone": "+1-817-717-4743",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 9217111363,
+  "lat": 32.9151306,
+  "lon": -97.3138205,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2901",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Heritage Trace Parkway",
+    "addr:unit": "101",
+    "amenity": "fast_food",
+    "brand": "Chipotle",
+    "brand:wikidata": "Q465751",
+    "cuisine": "mexican",
+    "drive_through": "no",
+    "name": "Chipotle",
+    "official_name": "Chipotle Mexican Grill",
+    "phone": "+1 817-741-6480",
+    "takeaway": "yes",
+    "website": "https://locations.chipotle.com/tx/fort-worth/2901-heritage-trace-pkwy"
+  }
+},
+{
+  "type": "node",
+  "id": 9217111364,
+  "lat": 32.9151301,
+  "lon": -97.3137218,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2901",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Heritage Trace Parkway",
+    "addr:unit": "105",
+    "amenity": "restaurant",
+    "brand": "Pei Wei",
+    "brand:wikidata": "Q7160898",
+    "cuisine": "asian",
+    "name": "Pei Wei"
+  }
+},
+{
+  "type": "node",
+  "id": 9217128837,
+  "lat": 32.9151911,
+  "lon": -97.3123326,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "First Watch",
+    "brand:wikidata": "Q5454064",
+    "cuisine": "american;breakfast",
+    "name": "First Watch",
+    "official_name": "First Watch The Daytime Cafe"
+  }
+},
+{
+  "type": "node",
+  "id": 9217128838,
+  "lat": 32.9151277,
+  "lon": -97.3120976,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "seafood",
+    "name": "Shell Shack"
+  }
+},
+{
+  "type": "node",
+  "id": 9217128839,
+  "lat": 32.9150595,
+  "lon": -97.3117088,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3101",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Heritage Trace Parkway",
+    "addr:unit": "150",
+    "amenity": "fast_food",
+    "brand": "Hopdoddy Burger Bar",
+    "brand:wikidata": "Q123689179",
+    "cuisine": "burger",
+    "name": "Hopdoddy Burger Bar",
+    "opening_hours": "Su-Th 11:00-22:00; Fr-Sa 11:00-23:00",
+    "phone": "+1-682-204-0111",
+    "takeaway": "yes",
+    "website": "https://www.hopdoddy.com/locations/alliance"
+  }
+},
+{
+  "type": "node",
+  "id": 9217128840,
+  "lat": 32.9150449,
+  "lon": -97.3115289,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3101",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Heritage Trace Parkway",
+    "amenity": "fast_food",
+    "branch": "Alliance",
+    "brand": "MOD Pizza",
+    "brand:wikidata": "Q19903469",
+    "cuisine": "pizza",
+    "name": "MOD Pizza",
+    "opening_hours": "Mo-We 10:30-22:00; Th-Sa 10:30-23:00; Su 10:30-22:00",
+    "phone": "+1 817-612-5440",
+    "takeaway": "yes",
+    "website": "https://locations.modpizza.com/usa/tx/fort-worth/3101-heritage-trace-pkwy"
+  }
+},
+{
+  "type": "node",
+  "id": 9217128864,
+  "lat": 32.9113278,
+  "lon": -97.3144649,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Smoothie King",
+    "brand:wikidata": "Q5491421",
+    "cuisine": "juice",
+    "name": "Smoothie King",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 9217128885,
+  "lat": 32.9110276,
+  "lon": -97.3160059,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "Jason's Deli",
+    "brand:wikidata": "Q16997641",
+    "cuisine": "sandwich",
+    "name": "Jason's Deli"
+  }
+},
+{
+  "type": "node",
+  "id": 9217128974,
+  "lat": 32.9119443,
+  "lon": -97.3103884,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Costa Vida",
+    "brand:wikidata": "Q108403192",
+    "cuisine": "mexican",
+    "name": "Costa Vida",
+    "official_name": "Costa Vida Fresh Mexican Grill",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 9217185698,
+  "lat": 32.9134244,
+  "lon": -97.3090654,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3300",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Heritage Trace Parkway",
+    "addr:unit": "110",
+    "amenity": "restaurant",
+    "brand": "Piada Italian Street Food",
+    "brand:wikidata": "Q7190020",
+    "cuisine": "italian",
+    "name": "Piada Italian Street Food",
+    "opening_hours": "Mo-Su 10:45-22:00",
+    "outdoor_seating": "yes",
+    "phone": "+1-817-741-6484",
+    "takeaway": "yes",
+    "website": "https://mypiada.com/menu/alliance"
+  }
+},
+{
+  "type": "node",
+  "id": 9217195927,
+  "lat": 32.9117936,
+  "lon": -97.3083408,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3400",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Texas Sage Trail",
+    "addr:unit": "116",
+    "amenity": "restaurant",
+    "cuisine": "asian",
+    "name": "Green Tea House",
+    "opening_hours": "Su-Th 11:00-21:30; Fr-Sa 11:00-22:00",
+    "phone": "+1-817-750-8888",
+    "website": "https://www.greenteahouseonline.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 9217195931,
+  "lat": 32.9115976,
+  "lon": -97.3080941,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Jersey Mike's Subs",
+    "brand:wikidata": "Q6184897",
+    "cuisine": "sandwich",
+    "name": "Jersey Mike's Subs",
+    "short_name": "Jersey Mike's",
+    "takeaway": "yes",
+    "website": "https://www.jerseymikes.com/15080/fort-worth-tx"
+  }
+},
+{
+  "type": "node",
+  "id": 9217303235,
+  "lat": 32.9036158,
+  "lon": -97.3156635,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "sushi",
+    "name": "Hanabi Hibachi and Sushi"
+  }
+},
+{
+  "type": "node",
+  "id": 9233392714,
+  "lat": 32.8805408,
+  "lon": -97.3940492,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "Jet's Pizza",
+    "brand:wikidata": "Q16997713",
+    "cuisine": "pizza",
+    "name": "Jet's Pizza",
+    "website": "https://www.jetspizza.com/stores/texas/fort-worth-saginaw/4621-w-bailey-boswell-rd/",
+    "website:orders": "https://order.jetspizza.com/tx017"
+  }
+},
+{
+  "type": "node",
+  "id": 9233415518,
+  "lat": 32.8812679,
+  "lon": -97.3930946,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "4540",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "West Bailey Boswell Road",
+    "amenity": "fast_food",
+    "branch": "Saginaw",
+    "brand": "MOD Pizza",
+    "brand:wikidata": "Q19903469",
+    "cuisine": "pizza",
+    "name": "MOD Pizza",
+    "opening_hours": "Mo-We 10:30-22:00; Th-Sa 10:30-23:00; Su 10:30-22:00",
+    "phone": "+1 214-972-1589",
+    "takeaway": "yes",
+    "website": "https://locations.modpizza.com/usa/tx/fort-worth/4540-w-bailey-boswell-rd"
+  }
+},
+{
+  "type": "node",
+  "id": 9966928021,
+  "lat": 32.9102359,
+  "lon": -97.2571903,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Zilla Wraps"
+  }
+},
+{
+  "type": "node",
+  "id": 9966928022,
+  "lat": 32.9118487,
+  "lon": -97.2720751,
+  "tags": {
+    "amenity": "cafe"
+  }
+},
+{
+  "type": "node",
+  "id": 9966928026,
+  "lat": 32.9120939,
+  "lon": -97.2717050,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "greek"
+  }
+},
+{
+  "type": "node",
+  "id": 9966928030,
+  "lat": 32.9120904,
+  "lon": -97.2715023,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "donut"
+  }
+},
+{
+  "type": "node",
+  "id": 10004417422,
+  "lat": 32.7870095,
+  "lon": -97.3475133,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "200",
+    "addr:postcode": "76164",
+    "addr:state": "TX",
+    "addr:street": "Mule Alley",
+    "amenity": "restaurant",
+    "name": "97 West Kitchen & Bar",
+    "opening_hours": "Mo-Fr 07:00-14:00,17:00-22:00; Sa,Su 08:00-14:00,17:00-22:00",
+    "phone": "+1-682-255-6497",
+    "website": "https://hoteldrover.com/dining/97-west-kitchen-and-bar/"
+  }
+},
+{
+  "type": "node",
+  "id": 10004434765,
+  "lat": 32.7887101,
+  "lon": -97.3477081,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "122",
+    "addr:postcode": "76164",
+    "addr:state": "TX",
+    "addr:street": "East Exchange Avenue",
+    "addr:unit": "Suite 160",
+    "amenity": "fast_food",
+    "brand": "Shake Shack",
+    "brand:wikidata": "Q1058722",
+    "cuisine": "burger",
+    "name": "Shake Shack",
+    "opening_hours": "Su-Th 11:00-22:00; Fr-Sa 11:00-23:00",
+    "phone": "+1-817-885-5420",
+    "takeaway": "yes",
+    "website": "https://shakeshack.com/location/stockyards-tx#/"
+  }
+},
+{
+  "type": "node",
+  "id": 10004434767,
+  "lat": 32.7887072,
+  "lon": -97.3468884,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "128",
+    "addr:postcode": "76164",
+    "addr:state": "TX",
+    "addr:street": "East Exchange Avenue",
+    "addr:unit": "Suite 560",
+    "amenity": "cafe",
+    "cuisine": "coffee_shop",
+    "name": "Avoca Coffee Roasters",
+    "website": "https://www.avocacoffee.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 10004434774,
+  "lat": 32.7887086,
+  "lon": -97.3480196,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "122",
+    "addr:postcode": "76164",
+    "addr:state": "TX",
+    "addr:street": "East Exchange Avenue",
+    "addr:unit": "Suite 110",
+    "amenity": "restaurant",
+    "name": "Provender Hall"
+  }
+},
+{
+  "type": "node",
+  "id": 10316833809,
+  "lat": 32.8492610,
+  "lon": -97.2634953,
+  "tags": {
+    "addr:street": "Denton Highway",
+    "amenity": "fast_food",
+    "brand": "Braum's",
+    "brand:wikidata": "Q4958263",
+    "cuisine": "ice_cream;burger",
+    "name": "Braum's",
+    "opening_hours": "Mo-Su 06:00-22:45",
+    "shop": "dairy",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 10543182672,
+  "lat": 32.8674858,
+  "lon": -97.3707350,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Little Caesars",
+    "brand:wikidata": "Q1393809",
+    "cuisine": "pizza",
+    "name": "Little Caesars",
+    "takeaway": "yes",
+    "website": "https://littlecaesars.com/en-us/store/8496/"
+  }
+},
+{
+  "type": "node",
+  "id": 10543182675,
+  "lat": 32.8673525,
+  "lon": -97.3706092,
+  "tags": {
+    "addr:city": "Saginaw",
+    "addr:housenumber": "601",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "North Saginaw Boulevard",
+    "addr:unit": "130",
+    "amenity": "fast_food",
+    "brand": "Subway",
+    "brand:wikidata": "Q244457",
+    "cuisine": "sandwich",
+    "name": "Subway",
+    "opening_hours": "09:00-22:00",
+    "phone": "+1 817-847-9119",
+    "takeaway": "yes",
+    "website": "https://restaurants.subway.com/united-states/tx/saginaw/601-n-saginaw-blvd"
+  }
+},
+{
+  "type": "node",
+  "id": 10653894859,
+  "lat": 32.8580285,
+  "lon": -97.3434536,
+  "tags": {
+    "addr:city": "Saginaw",
+    "addr:housenumber": "330",
+    "addr:postcode": "76131",
+    "addr:state": "TX",
+    "addr:street": "South Blue Mound Road",
+    "addr:unit": "336",
+    "amenity": "cafe",
+    "name": "DV's Homemade Donuts",
+    "opening_hours": "Mo-Su 04:30-12:00",
+    "phone": "+1-817-232-1056"
+  }
+},
+{
+  "type": "node",
+  "id": 10659298447,
+  "lat": 32.9151853,
+  "lon": -97.3194945,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2725",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Heritage Trace Parkway",
+    "amenity": "cafe",
+    "cuisine": "coffee_shop;breakfast;burger;sandwich;salad;tacos",
+    "name": "NATIVE Coffee + Kitchen",
+    "opening_hours": "Su-Sa 07:00-20:00",
+    "phone": "+1-817-953-4080",
+    "website": "https://nativeck.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 10659298448,
+  "lat": 32.9151416,
+  "lon": -97.3187744,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2825",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Heritage Trace Parkway",
+    "amenity": "restaurant",
+    "cuisine": "sushi;japanese",
+    "name": "Kyodai Handroll Bar",
+    "opening_hours": "Mo,We-Sa 11:00-14:30,17:00-22:00; Su 12:00-14:30,17:00-21:00",
+    "phone": "+1-682-708-3054",
+    "website": "https://www.kyodaihandroll.com/location/kyodai-handroll-bar-fort-worth"
+  }
+},
+{
+  "type": "node",
+  "id": 10659298449,
+  "lat": 32.9151422,
+  "lon": -97.3189958,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2805",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Heritage Trace Parkway",
+    "alt_name": "Jamba Juice",
+    "amenity": "fast_food",
+    "branch": "Heritage Trace",
+    "brand": "Jamba",
+    "brand:wikidata": "Q3088784",
+    "cuisine": "juice",
+    "drive_through": "yes",
+    "name": "Jamba",
+    "opening_hours": "Mo-Fr 07:00-20:00; Sa-Su 08:00-20:00",
+    "phone": "+1 817-928-4828",
+    "takeaway": "yes",
+    "website": "https://locations.jamba.com/tx/fort-worth/2805-heritage-trace-parkway"
+  }
+},
+{
+  "type": "node",
+  "id": 10659598959,
+  "lat": 32.8935346,
+  "lon": -97.2715546,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "8333",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "Sohi Drive",
+    "addr:unit": "100",
+    "amenity": "restaurant",
+    "cuisine": "indian;nepalese",
+    "name": "SWAD Indian & Nepal Cuisine",
+    "opening_hours": "Mo,We-Fr 11:00-14:30,16:30-21:00; Sa,Su 11:00-21:00",
+    "phone": "+1-817-587-1575",
+    "website": "https://swadindianfw.site/"
+  }
+},
+{
+  "type": "node",
+  "id": 10659598960,
+  "lat": 32.8935203,
+  "lon": -97.2739414,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "5040",
+    "addr:postcode": "76244",
+    "addr:state": "TX",
+    "addr:street": "North Tarrant Parkway",
+    "addr:unit": "136",
+    "amenity": "restaurant",
+    "bar": "yes",
+    "cuisine": "mexican;american",
+    "name": "JJ's Taco Shop",
+    "opening_hours": "Su-Mo 11:00-21:00; Tu-Sa 11:00-22:00",
+    "outdoor_seating": "yes",
+    "phone": "+1-817-479-6821",
+    "website": "https://www.jjstacoshop.com/fort-worth-location"
+  }
+},
+{
+  "type": "node",
+  "id": 10659686240,
+  "lat": 32.9148157,
+  "lon": -97.3052444,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3529",
+    "addr:postcode": "76244",
+    "addr:state": "TX",
+    "addr:street": "Heritage Trace Parkway",
+    "amenity": "cafe",
+    "brand": "Ding Tea",
+    "brand:wikidata": "Q112123475",
+    "cuisine": "bubble_tea",
+    "name": "Ding Tea",
+    "name:en": "Ding Tea",
+    "name:zh": "薡茶",
+    "outdoor_seating": "no",
+    "phone": "+1-682-288-9999",
+    "takeaway": "yes",
+    "website": "https://www.dingtea.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 10659686241,
+  "lat": 32.9152691,
+  "lon": -97.3064209,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3529",
+    "addr:postcode": "76244",
+    "addr:state": "TX",
+    "addr:street": "Heritage Trace Parkway",
+    "addr:unit": "101",
+    "amenity": "restaurant",
+    "bar": "yes",
+    "cuisine": "mexican",
+    "name": "Don Taco",
+    "opening_hours": "Mo-Th 11:00-21:30; Fr 11:00-22:00; Sa 08:00-22:00; Su 08:00-21:00",
+    "phone": "+1-817-741-6644",
+    "website": "https://dontacogrill.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 10659686242,
+  "lat": 32.9029309,
+  "lon": -97.3235602,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "8949",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Tehama Ridge Parkway",
+    "amenity": "cafe",
+    "brand": "Sharetea",
+    "brand:wikidata": "Q64827032",
+    "cuisine": "bubble_tea",
+    "name": "Sharetea",
+    "name:en": "Sharetea",
+    "name:zh": "歇腳亭",
+    "opening_hours": "Su-Th 11:00-21:00; Fr-Sa 11:00-22:00",
+    "phone": "+1-817-266-2307",
+    "takeaway": "yes",
+    "website": "https://www.shareteafw.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 10659686244,
+  "lat": 32.9026662,
+  "lon": -97.3235719,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "8933",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Tehama Ridge Parkway",
+    "air_conditioning": "yes",
+    "amenity": "restaurant",
+    "brewery": "various;Asahi",
+    "check_date": "2026-09-17",
+    "cuisine": "japanese;hibachi;sushi",
+    "name": "Kyushu",
+    "opening_hours": "Mo-Th 11:00-14:30,16:30-22:00; Fr 11:00-14:30,16:30-22:30; Sa 12:00-22:30; Su 12:00-21:00",
+    "outdoor_seating": "no",
+    "payment:cash": "yes",
+    "payment:mastercard": "yes",
+    "payment:visa": "yes",
+    "phone": "+1-817-232-8777",
+    "takeaway": "yes",
+    "toilets": "yes",
+    "website": "http://www.kyushuhibachi.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 10659686247,
+  "lat": 32.8684927,
+  "lon": -97.3419830,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "7004",
+    "addr:postcode": "76131",
+    "addr:state": "TX",
+    "addr:street": "North Blue Mound Road",
+    "amenity": "cafe",
+    "cuisine": "soda",
+    "drive_through": "yes",
+    "name": "Swig Drinks",
+    "opening_hours": "Mo-Th 08:00-21:00; Fr 08:00-22:00; Sa 09:00-22:00; Su 09:30-21:00",
+    "outdoor_seating": "no",
+    "website": "https://swigdrinks.com/locations/7004-n-blue-mound-rd/"
+  }
+},
+{
+  "type": "node",
+  "id": 10848461223,
+  "lat": 32.8681930,
+  "lon": -97.3417439,
+  "tags": {
+    "amenity": "fast_food",
+    "drive_through": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 11123447212,
+  "lat": 32.7829231,
+  "lon": -97.2740781,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "mexican"
+  }
+},
+{
+  "type": "node",
+  "id": 11585229124,
+  "lat": 32.8721626,
+  "lon": -97.3145303,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3008",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "Basswood Boulevard",
+    "amenity": "fast_food",
+    "brand": "Jack in the Box",
+    "brand:wikidata": "Q1538507",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "Jack in the Box",
+    "phone": "+1 817-306-6285",
+    "takeaway": "yes",
+    "website": "https://locations.jackinthebox.com/us/tx/fort-worth/3008-basswood-blvd"
+  }
+},
+{
+  "type": "node",
+  "id": 11773863369,
+  "lat": 32.8134991,
+  "lon": -97.3510220,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Heaven's Gate"
+  }
+},
+{
+  "type": "node",
+  "id": 11980538275,
+  "lat": 32.7863006,
+  "lon": -97.3850576,
+  "tags": {
+    "addr:city": "River Oaks",
+    "addr:housenumber": "2605",
+    "addr:postcode": "76114-2242",
+    "addr:state": "TX",
+    "addr:street": "Jacksboro Highway",
+    "amenity": "fast_food",
+    "brand": "Burger King",
+    "brand:wikidata": "Q177054",
+    "cuisine": "burger",
+    "delivery": "yes",
+    "drive_through": "yes",
+    "internet_access": "wlan",
+    "name": "Burger King",
+    "opening_hours": "06:00-22:00",
+    "phone": "+1 817-740-0305",
+    "ref": "19838",
+    "takeaway": "yes",
+    "website": "https://www.bk.com/store-locator/store/restaurant_13428"
+  }
+},
+{
+  "type": "node",
+  "id": 11980538276,
+  "lat": 32.7844640,
+  "lon": -97.3829354,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2251",
+    "addr:postcode": "76114",
+    "addr:state": "TX",
+    "addr:street": "Jacksboro Highway",
+    "alt_name": "Kentucky Fried Chicken",
+    "amenity": "fast_food",
+    "brand": "KFC",
+    "brand:wikidata": "Q524757",
+    "cuisine": "chicken",
+    "name": "KFC",
+    "opening_hours": "10:30-22:00",
+    "takeaway": "yes",
+    "website": "https://locations.kfc.com/tx/fort-worth/2251-jacksboro-highway"
+  }
+},
+{
+  "type": "node",
+  "id": 11980538277,
+  "lat": 32.7839772,
+  "lon": -97.3817211,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2247",
+    "addr:postcode": "76114",
+    "addr:state": "TX",
+    "addr:street": "Jacksboro Highway",
+    "amenity": "fast_food",
+    "branch": "Highway 199 & Jacksboro Highway FortWorth",
+    "brand": "Panda Express",
+    "brand:wikidata": "Q1358690",
+    "cuisine": "chinese",
+    "name": "Panda Express",
+    "opening_hours": "10:00-22:30",
+    "phone": "+1 817-310-8868",
+    "takeaway": "yes",
+    "website": "https://www.pandaexpress.com/locations/tx/fort-worth/3380"
+  }
+},
+{
+  "type": "node",
+  "id": 11980538278,
+  "lat": 32.7842640,
+  "lon": -97.3795719,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2220",
+    "addr:postcode": "76106",
+    "addr:state": "TX",
+    "addr:street": "Jacksboro Highway",
+    "amenity": "fast_food",
+    "brand": "Jack in the Box",
+    "brand:wikidata": "Q1538507",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "Jack in the Box",
+    "phone": "+1 817-378-0511",
+    "takeaway": "yes",
+    "website": "https://locations.jackinthebox.com/us/tx/ft-worth/2220-jacksboro-hwy"
+  }
+},
+{
+  "type": "node",
+  "id": 11980538279,
+  "lat": 32.7987075,
+  "lon": -97.3224619,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2542",
+    "addr:postcode": "76106",
+    "addr:state": "TX",
+    "addr:street": "Northeast 30th Street",
+    "amenity": "fast_food",
+    "brand": "Burger King",
+    "brand:wikidata": "Q177054",
+    "cuisine": "burger",
+    "delivery": "yes",
+    "drive_through": "yes",
+    "internet_access": "wlan",
+    "name": "Burger King",
+    "opening_hours": "06:00-22:00",
+    "phone": "+1 682-285-3030",
+    "ref": "27280",
+    "takeaway": "yes",
+    "website": "https://www.bk.com/store-locator/store/restaurant_235180"
+  }
+},
+{
+  "type": "node",
+  "id": 11980538280,
+  "lat": 32.7965287,
+  "lon": -97.3468840,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "237",
+    "addr:postcode": "76164",
+    "addr:state": "TX",
+    "addr:street": "Northeast 28th Street",
+    "amenity": "fast_food",
+    "branch": "Fort Worth Northeast 28th",
+    "brand": "Wingstop",
+    "brand:wikidata": "Q8025339",
+    "cuisine": "wings",
+    "name": "Wingstop",
+    "phone": "+1 817-624-9464",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 12146064459,
+  "lat": 32.8725373,
+  "lon": -97.2918146,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "7355",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Beach Street",
+    "amenity": "restaurant",
+    "country": "USA",
+    "cuisine": "grill",
+    "name": "Namaste Grill & Bar Fort Worth",
+    "opening_hours": "Mo-Su 11:00-23:00",
+    "payment:american_express": "yes",
+    "payment:cash": "yes",
+    "payment:discover_card": "yes",
+    "payment:maestro": "yes",
+    "payment:visa": "yes",
+    "phone": "+1-682-385-9091",
+    "year": "2021"
+  }
+},
+{
+  "type": "node",
+  "id": 12212543784,
+  "lat": 32.9151657,
+  "lon": -97.3158275,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2849",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Heritage Trace Parkway",
+    "amenity": "restaurant",
+    "name": "Whiskey Cake"
+  }
+},
+{
+  "type": "node",
+  "id": 12288678851,
+  "lat": 32.9145494,
+  "lon": -97.3494768,
+  "tags": {
+    "addr:country": "US",
+    "addr:housenumber": "9945",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "Blue Mound Road",
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "check_date": "2024-02-01",
+    "check_date:opening_hours": "2024-02-01",
+    "check_date:opening_hours:drive_through": "2024-02-01",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "indoor_seating": "yes",
+    "name": "McDonald's",
+    "opening_hours": "Mo-Su 06:00-22:00",
+    "opening_hours:drive_through": "Mo-Th 05:00-23:00; Fr-Sa 05:00-24:00; Su 05:00-23:00",
+    "phone": "+1 817-768-4655",
+    "takeaway": "yes",
+    "website": "https://www.mcdonalds.com/us/en-us/location/tx/fort-worth/9945-blue-mound-rd/38632.html"
+  }
+},
+{
+  "type": "node",
+  "id": 12342503629,
+  "lat": 32.8956949,
+  "lon": -97.2635913,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "5701",
+    "addr:postcode": "76244",
+    "addr:state": "TX",
+    "addr:street": "North Tarrant Parkway",
+    "addr:unit": "Suite 109",
+    "amenity": "fast_food",
+    "brand": "Jimmy John's",
+    "brand:wikidata": "Q1689380",
+    "cuisine": "sandwich",
+    "name": "Jimmy John's",
+    "official_name": "Jimmy John's Gourmet Sandwiches",
+    "opening_hours": "11:00-22:00",
+    "phone": "+1 817-562-8210",
+    "ref": "2410",
+    "takeaway": "yes",
+    "website": "https://locations.jimmyjohns.com/tx/fortworth/sandwiches-2410.html"
+  }
+},
+{
+  "type": "node",
+  "id": 13087737401,
+  "lat": 32.7954695,
+  "lon": -97.3499413,
+  "tags": {
+    "addr:housenumber": "108",
+    "addr:postcode": "76164",
+    "addr:street": "Northwest 28th Street",
+    "amenity": "cafe",
+    "brand": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "cuisine": "coffee_shop",
+    "internet_access": "wlan",
+    "name": "Starbucks",
+    "official_name": "Starbucks Coffee",
+    "opening_hours": "Mo-Sa 04:30-23:00; Su 05:00-23:00",
+    "phone": "+1 682-348-9714",
+    "takeaway": "yes",
+    "website:menu": "https://www.starbucks.com/menu"
+  }
+},
+{
+  "type": "node",
+  "id": 13094988630,
+  "lat": 32.9011764,
+  "lon": -97.3191644,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "My Cafe"
+  }
+},
+{
+  "type": "node",
+  "id": 13094988635,
+  "lat": 32.9080351,
+  "lon": -97.3182659,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "barbecue",
+    "name": "Lil JJ's Smokehouse"
+  }
+},
+{
+  "type": "node",
+  "id": 13094988638,
+  "lat": 32.9041846,
+  "lon": -97.3192881,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Tropical Smoothie Cafe",
+    "brand:wikidata": "Q7845817",
+    "cuisine": "juice",
+    "name": "Tropical Smoothie Cafe",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13098930982,
+  "lat": 32.9178697,
+  "lon": -97.3183244,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "Keke's Breakfast Cafe",
+    "brand:wikidata": "Q115930150",
+    "cuisine": "breakfast",
+    "name": "Keke's Breakfast Cafe"
+  }
+},
+{
+  "type": "node",
+  "id": 13110855480,
+  "lat": 32.7886911,
+  "lon": -97.3483648,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Riscky's Steakhouse"
+  }
+},
+{
+  "type": "node",
+  "id": 13110855482,
+  "lat": 32.7893210,
+  "lon": -97.3489824,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Cattleman's Steak House"
+  }
+},
+{
+  "type": "node",
+  "id": 13110855483,
+  "lat": 32.7883451,
+  "lon": -97.3473084,
+  "tags": {
+    "amenity": "restaurant",
+    "bar": "yes",
+    "name": "Caterina's"
+  }
+},
+{
+  "type": "node",
+  "id": 13122071467,
+  "lat": 32.9081424,
+  "lon": -97.3182635,
+  "tags": {
+    "alt_name": "Einstein Brothers Bagels",
+    "amenity": "fast_food",
+    "brand": "Einstein Bros. Bagels",
+    "brand:wikidata": "Q5349788",
+    "cuisine": "bagel",
+    "name": "Einstein Bros. Bagels",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13125475331,
+  "lat": 32.9001394,
+  "lon": -97.3187695,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "french",
+    "name": "La Madelleine"
+  }
+},
+{
+  "type": "node",
+  "id": 13125475332,
+  "lat": 32.8999760,
+  "lon": -97.3187708,
+  "tags": {
+    "amenity": "cafe",
+    "brand": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "cuisine": "coffee_shop",
+    "name": "Starbucks",
+    "official_name": "Starbucks Coffee",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13125540778,
+  "lat": 32.7982799,
+  "lon": -97.3227582,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Popeyes",
+    "brand:wikidata": "Q1330910",
+    "cuisine": "chicken",
+    "name": "Popeyes",
+    "official_name": "Popeyes Louisiana Kitchen",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13157212698,
+  "lat": 32.9168110,
+  "lon": -97.3183041,
+  "tags": {
+    "amenity": "cafe",
+    "cuisine": "coffee_shop",
+    "name": "Just Love Coffee Cafe"
+  }
+},
+{
+  "type": "node",
+  "id": 13185003863,
+  "lat": 32.9173889,
+  "lon": -97.2555070,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "sushi",
+    "name": "Sushi Street"
+  }
+},
+{
+  "type": "node",
+  "id": 13185013466,
+  "lat": 32.8684023,
+  "lon": -97.2626082,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "mexican",
+    "name": "Vaqueros Mexican Fastfood"
+  }
+},
+{
+  "type": "node",
+  "id": 13231892753,
+  "lat": 32.9165157,
+  "lon": -97.3183235,
+  "tags": {
+    "amenity": "fast_food",
+    "cuisine": "chicken",
+    "name": "Big Chick"
+  }
+},
+{
+  "type": "node",
+  "id": 13238004071,
+  "lat": 32.8909341,
+  "lon": -97.2558442,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese",
+    "name": "Asian Buffet"
+  }
+},
+{
+  "type": "node",
+  "id": 13242197530,
+  "lat": 32.9048219,
+  "lon": -97.3140095,
+  "tags": {
+    "amenity": "cafe",
+    "cuisine": "bubble_tea",
+    "name": "Boba Town"
+  }
+},
+{
+  "type": "node",
+  "id": 13242203337,
+  "lat": 32.8977514,
+  "lon": -97.3191044,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Urban Egg"
+  }
+},
+{
+  "type": "node",
+  "id": 13242203338,
+  "lat": 32.8977717,
+  "lon": -97.3189609,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "pizza"
+  }
+},
+{
+  "type": "node",
+  "id": 13243291001,
+  "lat": 32.8234873,
+  "lon": -97.2738448,
+  "tags": {
+    "addr:housenumber": "5020",
+    "addr:postcode": "76117",
+    "addr:street": "Stanley Keller Road",
+    "amenity": "restaurant",
+    "cuisine": "burger",
+    "name": "Clown Burger",
+    "opening_hours": "Mo-Th 11:00-17:00; Fr-Sa 11:00-19:00",
+    "phone": "+1-817-782-9961"
+  }
+},
+{
+  "type": "node",
+  "id": 13243291101,
+  "lat": 32.8092788,
+  "lon": -97.2728146,
+  "tags": {
+    "addr:housenumber": "5100",
+    "addr:postcode": "76117",
+    "addr:street": "West Broadway Avenue",
+    "amenity": "fast_food",
+    "cuisine": "chicken",
+    "name": "Lisa's Chicken and Seafood",
+    "opening_hours": "Mo-Su 08:00-22:00",
+    "phone": "+1-817-831-3333",
+    "website": "http://lisaschicken.com"
+  }
+},
+{
+  "type": "node",
+  "id": 13246905919,
+  "lat": 32.9154651,
+  "lon": -97.3185264,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "name": "Gong Cha"
+  }
+},
+{
+  "type": "node",
+  "id": 13246905920,
+  "lat": 32.9153411,
+  "lon": -97.3185351,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Salata"
+  }
+},
+{
+  "type": "node",
+  "id": 13265617345,
+  "lat": 32.9048011,
+  "lon": -97.3148987,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "american",
+    "name": "Eggtastic Brunch Cafe"
+  }
+},
+{
+  "type": "node",
+  "id": 13276494616,
+  "lat": 32.8612540,
+  "lon": -97.3114438,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Jimmy John's",
+    "brand:wikidata": "Q1689380",
+    "cuisine": "sandwich",
+    "name": "Jimmy John's",
+    "official_name": "Jimmy John's Gourmet Sandwiches",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13293194871,
+  "lat": 32.9152989,
+  "lon": -97.3099354,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "american",
+    "name": "Hash Kitchen"
+  }
+},
+{
+  "type": "node",
+  "id": 13293194872,
+  "lat": 32.9152882,
+  "lon": -97.3098015,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Dave's Hot Chicken",
+    "brand:wikidata": "Q108292298",
+    "cuisine": "chicken",
+    "name": "Dave's Hot Chicken",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13293194873,
+  "lat": 32.9160348,
+  "lon": -97.3104361,
+  "tags": {
+    "addr:housenumber": "3201 Suite 331",
+    "addr:postcode": "76177",
+    "addr:street": "Tracewood Way",
+    "amenity": "cafe",
+    "contact:facebook": "blackriflecoffeeco",
+    "contact:instagram": "blackriflecoffee",
+    "contact:twitter": "blckriflecoffee",
+    "cuisine": "coffee_shop",
+    "internet_access": "wlan",
+    "name": "Black Rifle Coffee Company",
+    "opening_hours": "Mo-Su 06:00-20:00",
+    "phone": "+1-682-394-1220",
+    "website": "https://www.blackriflecoffee.com/pages/fort-worth-retail",
+    "website:menu": "https://www.blackriflecoffee.com/collections/coffee"
+  }
+},
+{
+  "type": "node",
+  "id": 13293194874,
+  "lat": 32.9158487,
+  "lon": -97.3087557,
+  "tags": {
+    "addr:postcode": "76177",
+    "amenity": "restaurant",
+    "contact:facebook": "TrueTexasBBQ",
+    "contact:instagram": "truetexasbbq",
+    "cuisine": "american;barbecue;chicken;grill;sandwich;sausage",
+    "email": "truetexasbbq@heb.com",
+    "internet_access": "wlan",
+    "name": "True Texas BBQ",
+    "opening_hours": "Mo-Su 11:00-21:00",
+    "phone": "+1-682-708-1762",
+    "website": "https://www.truetxbbq.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 13293194875,
+  "lat": 32.9155881,
+  "lon": -97.3075691,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "JuiceLand",
+    "brand:wikidata": "Q123022671",
+    "cuisine": "juice;smoothie",
+    "name": "JuiceLand",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13293194877,
+  "lat": 32.9161780,
+  "lon": -97.3094531,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "hawaiian",
+    "name": "Mo'Bettas"
+  }
+},
+{
+  "type": "node",
+  "id": 13320442308,
+  "lat": 32.8475147,
+  "lon": -97.3611469,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "119",
+    "addr:state": "TX",
+    "addr:street": "Longhorn Road",
+    "amenity": "fast_food",
+    "cuisine": "donut",
+    "name": "Donut King",
+    "phone": "+1-817-306-8697",
+    "source": "esri/USA_NAD_Addresses"
+  }
+},
+{
+  "type": "node",
+  "id": 13362721001,
+  "lat": 32.8607007,
+  "lon": -97.3186472,
+  "tags": {
+    "addr:housenumber": "2900",
+    "addr:postcode": "76131",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "fast_food",
+    "cuisine": "chicken",
+    "name": "Chick-Fil-A",
+    "opening_hours": "Mo-Sa 06:00-22:00",
+    "phone": "+1-817-847-7384",
+    "website": "https://www.chick-fil-a.com/locations/tx/western-center-blvd"
+  }
+},
+{
+  "type": "node",
+  "id": 13370039801,
+  "lat": 32.8368022,
+  "lon": -97.2911198,
+  "tags": {
+    "addr:housenumber": "5111",
+    "addr:postcode": "76137",
+    "addr:street": "North Beach Street",
+    "amenity": "restaurant",
+    "cuisine": "thai",
+    "name": "Boun Bistro",
+    "opening_hours": "Mo-Sa 11:00-21:00",
+    "phone": "+1-682-207-3097",
+    "website": "https://bounbistro.site/"
+  }
+},
+{
+  "type": "node",
+  "id": 13423823401,
+  "lat": 32.8933626,
+  "lon": -97.2742813,
+  "tags": {
+    "addr:housenumber": "5040",
+    "addr:postcode": "76244",
+    "addr:street": "North Tarrant Parkway",
+    "amenity": "restaurant",
+    "brand": "Jet's Pizza",
+    "brand:wikidata": "Q16997713",
+    "cuisine": "pizza",
+    "name": "Jet's Pizza",
+    "opening_hours": "Su-Th 10:00-22:00; Fr-Sa 10:00-23:00",
+    "phone": "+1-817-281-8700",
+    "website": "https://www.jetspizza.com/stores/texas/fort-worth/5040-n-tarrant-pkwy/",
+    "website:orders": "https://order.jetspizza.com/tx001"
+  }
+},
+{
+  "type": "node",
+  "id": 13528386448,
+  "lat": 32.8373380,
+  "lon": -97.2900692,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "McDonald's",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13533116201,
+  "lat": 32.8721593,
+  "lon": -97.3125566,
+  "tags": {
+    "addr:housenumber": "3088",
+    "addr:street": "Basswood Boulevard",
+    "amenity": "restaurant",
+    "cuisine": "japanese",
+    "name": "Takara's Japanese Restaurant",
+    "opening_hours": "Su-Th 11:00-21:30; Fr-Sa 11:00-22:30",
+    "phone": "+1-682-214-2497",
+    "self_service": "partially",
+    "website": "https://takarabasswood.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 13819304774,
+  "lat": 32.8980644,
+  "lon": -97.3211867,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "name": "KPOT Korean BBQ & Hot Pot"
+  }
+},
+{
+  "type": "node",
+  "id": 13819304776,
+  "lat": 32.8980644,
+  "lon": -97.3204568,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Kura Sushi",
+    "brand:wikidata": "Q6445491",
+    "cuisine": "sushi",
+    "name": "Kura Sushi",
+    "official_name": "Kura Revolving Sushi Bar",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13819348445,
+  "lat": 32.9118174,
+  "lon": -97.3184308,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "Black Bear Diner",
+    "brand:wikidata": "Q4920343",
+    "cuisine": "american",
+    "name": "Black Bear Diner"
+  }
+},
+{
+  "type": "node",
+  "id": 13819364163,
+  "lat": 32.9152300,
+  "lon": -97.3093745,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Torchy's Tacos",
+    "brand:wikidata": "Q106769573",
+    "cuisine": "tex-mex",
+    "name": "Torchy's Tacos",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13819364164,
+  "lat": 32.9152559,
+  "lon": -97.3095448,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "CAVA",
+    "brand:wikidata": "Q85751038",
+    "cuisine": "mediterranean",
+    "name": "CAVA"
+  }
+},
+{
+  "type": "node",
+  "id": 13819364165,
+  "lat": 32.9154078,
+  "lon": -97.3102707,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "italian",
+    "name": "The Sicilian Butcher"
+  }
+},
+{
+  "type": "node",
+  "id": 13892483494,
+  "lat": 32.8703337,
+  "lon": -97.3403673,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "McDonald's",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 13946713701,
+  "lat": 32.7887825,
+  "lon": -97.3496951,
+  "tags": {
+    "addr:housenumber": "109",
+    "addr:street": "West Exchange Avenue",
+    "amenity": "restaurant",
+    "name": "Star’s Cafe"
+  }
+},
+{
+  "type": "node",
+  "id": 13998731402,
+  "lat": 32.8379875,
+  "lon": -97.2899452,
+  "tags": {
+    "addr:housenumber": "3490",
+    "addr:postcode": "76117",
+    "addr:street": "Northeast Loop 820",
+    "amenity": "restaurant",
+    "cuisine": "korean",
+    "name": "Cafe BomBom & XO Corndog",
+    "opening_hours": "Su-Th 11:00-20:30; Fr-Sa 11:00-21:00",
+    "phone": "+1-214-766-6390",
+    "website:menu": "https://cafe-bombom-xo-corndog-haltom-city.cloveronline.com/menu/all"
+  }
+},
+{
+  "type": "node",
+  "id": 14078035601,
+  "lat": 32.7928760,
+  "lon": -97.2737378,
+  "tags": {
+    "addr:housenumber": "5022",
+    "addr:postcode": "76117",
+    "addr:street": "East Belknap Street",
+    "amenity": "restaurant",
+    "name": "Pho Hop"
+  }
+},
+{
+  "type": "node",
+  "id": 14201026022,
+  "lat": 32.8002811,
+  "lon": -97.2901747,
+  "tags": {
+    "addr:city": "Haltom City",
+    "addr:housenumber": "2830",
+    "addr:postcode": "76111",
+    "addr:state": "TX",
+    "addr:street": "North Beach Street",
+    "addr:unit": "Ste B",
+    "amenity": "restaurant",
+    "cuisine": "asian",
+    "name": "Hongthong Kitchen",
+    "phone": "+1 817-834-4318",
+    "website": "https://hongthong-kitchen.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 14201026023,
+  "lat": 32.8003525,
+  "lon": -97.2901746,
+  "tags": {
+    "addr:city": "Haltom City",
+    "addr:housenumber": "2830",
+    "addr:postcode": "76111",
+    "addr:state": "TX",
+    "addr:street": "North Beach Street",
+    "addr:unit": "Ste C",
+    "amenity": "fast_food",
+    "cuisine": "donut",
+    "drive_through": "no",
+    "name": "Five Star Donuts",
+    "opening_hours": "Mo-Sa 05:00-12:00; Su 08:00-12:00",
+    "phone": "+1 817-882-6535"
+  }
+},
+{
+  "type": "node",
+  "id": 14365919801,
+  "lat": 32.8613916,
+  "lon": -97.3130067,
+  "tags": {
+    "addr:housenumber": "6600",
+    "addr:postcode": "76137",
+    "addr:street": "North Freeway",
+    "amenity": "restaurant",
+    "cuisine": "chicken",
+    "name": "HCK Hot Chicken",
+    "opening_hours": "Mo-Su 11:00-21:00"
+  }
+},
+{
+  "type": "node",
+  "id": 14458361972,
+  "lat": 32.8122136,
+  "lon": -97.4190876,
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3980",
+    "addr:postcode": "76135-3206",
+    "addr:state": "TX",
+    "addr:street": "Boat Club Road",
+    "amenity": "restaurant",
+    "cuisine": "chinese",
+    "name": "Panda Buffet",
+    "phone": "+18172381888",
+    "website": "http://www.pandabuffetfortworth.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 14458552367,
+  "lat": 32.7921272,
+  "lon": -97.2735632,
+  "tags": {
+    "addr:city": "Haltom City",
+    "addr:housenumber": "2223",
+    "addr:postcode": "76117",
+    "addr:state": "TX",
+    "addr:street": "Haltom Road",
+    "addr:unit": "A",
+    "amenity": "restaurant",
+    "contact:facebook": "https://www.facebook.com/252768781479737",
+    "contact:instagram": "https://www.instagram.com/bluebonnet_fwtx/",
+    "cuisine": "american",
+    "name": "Bluebonnet Cafe",
+    "phone": "+18178344988",
+    "website": "http://www.bluebonnet-cafe.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 14458552368,
+  "lat": 32.7923569,
+  "lon": -97.2733433,
+  "tags": {
+    "addr:city": "Haltom City",
+    "addr:housenumber": "2225",
+    "addr:postcode": "76117",
+    "addr:state": "TX",
+    "addr:street": "Haltom Road",
+    "amenity": "fast_food",
+    "cuisine": "donut",
+    "name": "Donuts",
+    "phone": "+12148171543"
+  }
+},
+{
+  "type": "way",
+  "id": 34714248,
+  "center": {
+    "lat": 32.8623454,
+    "lon": -97.3118531
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6621",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "Fossil Bluff Drive",
+    "amenity": "restaurant",
+    "building": "retail",
+    "name": "Landmark Bar & Kitchen"
+  }
+},
+{
+  "type": "way",
+  "id": 44972302,
+  "center": {
+    "lat": 32.8605900,
+    "lon": -97.2906411
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "4450",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "fast_food",
+    "brand": "Taco Cabana",
+    "brand:wikidata": "Q12070488",
+    "building": "yes",
+    "cuisine": "mexican",
+    "name": "Taco Cabana",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 44972571,
+  "center": {
+    "lat": 32.8605923,
+    "lon": -97.2911657
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "4420",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "building": "yes",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "internet_access": "wlan",
+    "name": "McDonald's",
+    "opening_hours": "Mo-Sa 05:00-22:00; Su 07:00-22:00",
+    "phone": "+1 817-847-5959",
+    "takeaway": "yes",
+    "website": "https://www.mcdonalds.com/us/en-us/location/14485.html"
+  }
+},
+{
+  "type": "way",
+  "id": 44997185,
+  "center": {
+    "lat": 32.8606535,
+    "lon": -97.3167542
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3000",
+    "addr:postcode": "76131",
+    "addr:state": "TX",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "fast_food",
+    "branch": "I35 & Western Center",
+    "brand": "Whataburger",
+    "brand:wikidata": "Q376627",
+    "building": "commercial",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "Whataburger",
+    "phone": "+1 817-232-1340",
+    "takeaway": "yes",
+    "website": "https://locations.whataburger.com/tx/fort-worth/3000-western-center-blvd.html"
+  }
+},
+{
+  "type": "way",
+  "id": 44997186,
+  "center": {
+    "lat": 32.8606269,
+    "lon": -97.3164944
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:country": "US",
+    "addr:housenumber": "3020",
+    "addr:postcode": "76131",
+    "addr:state": "TX",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "restaurant",
+    "brand": "Waffle House",
+    "brand:wikidata": "Q1701206",
+    "building": "commercial",
+    "check_date": "2024-09-24",
+    "check_date:opening_hours": "2024-09-24",
+    "cuisine": "american",
+    "name": "Waffle House",
+    "opening_hours": "24/7",
+    "phone": "+1 817-306-8006",
+    "website": "https://locations.wafflehouse.com/fortworth-tx-1421/"
+  }
+},
+{
+  "type": "way",
+  "id": 44997198,
+  "center": {
+    "lat": 32.8601977,
+    "lon": -97.3155600
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3040",
+    "addr:postcode": "76131",
+    "addr:state": "TX",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "restaurant",
+    "brand": "Joe's Crab Shack",
+    "brand:wikidata": "Q6208210",
+    "building": "yes",
+    "cuisine": "seafood",
+    "name": "Joe's Crab Shack"
+  }
+},
+{
+  "type": "way",
+  "id": 47235608,
+  "center": {
+    "lat": 32.8593064,
+    "lon": -97.3131504
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6450",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "amenity": "fast_food",
+    "brand": "Braum's",
+    "brand:wikidata": "Q4958263",
+    "building": "commercial",
+    "cuisine": "ice_cream;burger",
+    "drive_through": "yes",
+    "name": "Braum's",
+    "shop": "dairy",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 47235609,
+  "center": {
+    "lat": 32.8586962,
+    "lon": -97.3129680
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6440",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "amenity": "fast_food",
+    "building": "yes",
+    "cuisine": "chicken",
+    "drive_through": "yes",
+    "name": "Lisa's Chicken & Seafood"
+  }
+},
+{
+  "type": "way",
+  "id": 47235611,
+  "center": {
+    "lat": 32.8597571,
+    "lon": -97.3132094
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6480",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "amenity": "restaurant",
+    "brand": "Denny's",
+    "brand:wikidata": "Q1189695",
+    "building": "retail",
+    "cuisine": "american",
+    "name": "Denny's",
+    "opening_hours": "24/7"
+  }
+},
+{
+  "type": "way",
+  "id": 47244560,
+  "center": {
+    "lat": 32.8641814,
+    "lon": -97.3137884
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6770",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "Fossil Bluff Drive",
+    "amenity": "restaurant",
+    "brand": "Posado’s Café",
+    "building": "retail",
+    "contact:facebook": "sickiesfortworth",
+    "contact:instagram": "sickiesburgers",
+    "cuisine": "american;burger;grill",
+    "email": "toby@sickiesburgers.com",
+    "internet_access": "wlan",
+    "name": "Sickies Garage Burgers & Brews",
+    "official_name": "Posado’s Fossil Creek",
+    "opening_hours": "Sa 10:00-00:00; Su 10:00-22:00; Mo-Fr 11:00-22:00",
+    "phone": "+1-817-507-0132",
+    "website": "https://sickiesburgers.com/locations/fwtx/",
+    "website:menu": "https://sickiesburgers.com/menu/"
+  }
+},
+{
+  "type": "way",
+  "id": 47323756,
+  "center": {
+    "lat": 32.8606434,
+    "lon": -97.2894756
+  },
+  "tags": {
+    "addr:city": "Haltom City",
+    "addr:housenumber": "4500",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "fast_food",
+    "brand": "Taco Bell",
+    "brand:wikidata": "Q752941",
+    "building": "retail",
+    "cuisine": "tex-mex",
+    "drive_through": "yes",
+    "name": "Taco Bell",
+    "opening_hours": "08:00-04:00",
+    "phone": "+1 817-788-0694",
+    "takeaway": "yes",
+    "website": "https://locations.tacobell.com/tx/haltom-city/4500-western-center-blvd.html"
+  }
+},
+{
+  "type": "way",
+  "id": 48979110,
+  "center": {
+    "lat": 32.8970560,
+    "lon": -97.2902294
+  },
+  "tags": {
+    "addr:housenumber": "8657",
+    "addr:street": "North Beach Street",
+    "amenity": "fast_food",
+    "brand": "Chicken Express",
+    "brand:wikidata": "Q5096235",
+    "building": "yes",
+    "cuisine": "chicken",
+    "name": "Chicken Express",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 48979116,
+  "center": {
+    "lat": 32.8979329,
+    "lon": -97.2902593
+  },
+  "tags": {
+    "addr:housename": "Sonic",
+    "addr:housenumber": "8661",
+    "addr:street": "North Beach Street",
+    "amenity": "fast_food",
+    "brand": "Sonic",
+    "brand:wikidata": "Q7561808",
+    "building": "commercial",
+    "cuisine": "burger",
+    "drive_in": "yes",
+    "name": "Sonic",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 51999523,
+  "center": {
+    "lat": 32.8791348,
+    "lon": -97.3809701
+  },
+  "tags": {
+    "addr:city": "Saginaw",
+    "addr:housenumber": "1165",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "Saginaw Boulevard",
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "building": "retail",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "internet_access": "wlan",
+    "name": "McDonald's",
+    "opening_hours": "Mo-Sa 05:00-22:00; Su 06:00-22:00",
+    "phone": "+1 817-306-0660",
+    "takeaway": "yes",
+    "website": "https://www.mcdonalds.com/us/en-us/location/27184.html"
+  }
+},
+{
+  "type": "way",
+  "id": 146507455,
+  "center": {
+    "lat": 32.8409969,
+    "lon": -97.2911823
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "5351",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Beach Street",
+    "amenity": "fast_food",
+    "branch": "Loop 820 & Beach",
+    "brand": "Whataburger",
+    "brand:wikidata": "Q376627",
+    "building": "retail",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "Whataburger",
+    "opening_hours": "24/7",
+    "phone": "+1 817-306-9111",
+    "takeaway": "yes",
+    "website": "https://locations.whataburger.com/tx/fort-worth/5351-n-beach-st.html"
+  }
+},
+{
+  "type": "way",
+  "id": 146507467,
+  "center": {
+    "lat": 32.8403132,
+    "lon": -97.2895238
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3905",
+    "addr:postcode": "76137-2419",
+    "addr:state": "TX",
+    "addr:street": "Northeast Loop 820",
+    "amenity": "fast_food",
+    "brand": "Burger King",
+    "brand:wikidata": "Q177054",
+    "building": "retail",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "internet_access": "wlan",
+    "name": "Burger King",
+    "opening_hours": "06:00-22:00",
+    "phone": "+1 817-428-4297",
+    "ref": "11809",
+    "takeaway": "yes",
+    "website": "https://www.bk.com/store-locator/store/restaurant_6782"
+  }
+},
+{
+  "type": "way",
+  "id": 146507470,
+  "center": {
+    "lat": 32.8435349,
+    "lon": -97.2900737
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Taco Bueno",
+    "brand:wikidata": "Q7673958",
+    "building": "retail",
+    "cuisine": "mexican",
+    "drive_through": "yes",
+    "name": "Taco Bueno",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 146507471,
+  "center": {
+    "lat": 32.8406386,
+    "lon": -97.2924646
+  },
+  "tags": {
+    "addr:housenumber": "3801",
+    "addr:street": "Northeast Loop 820",
+    "amenity": "restaurant",
+    "brand": "Luby's",
+    "brand:wikidata": "Q6695701",
+    "building": "yes",
+    "cuisine": "american",
+    "drive_through": "yes",
+    "name": "Luby's"
+  }
+},
+{
+  "type": "way",
+  "id": 146507485,
+  "center": {
+    "lat": 32.8431104,
+    "lon": -97.2899417
+  },
+  "tags": {
+    "addr:city": "Haltom City",
+    "addr:housenumber": "5370",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Beach Street",
+    "amenity": "fast_food",
+    "brand": "Arby's",
+    "brand:wikidata": "Q630866",
+    "building": "retail",
+    "check_date": "2024-06-21",
+    "cuisine": "sandwich",
+    "drive_through": "yes",
+    "name": "Arby's",
+    "official_name": "Arby’s #7898",
+    "opening_hours": "10:00-23:00",
+    "phone": "+1 817-581-6844",
+    "ref": "7898",
+    "takeaway": "yes",
+    "website": "https://www.arbys.com/locations/us/tx/haltom-city/5370-n-beach-st/store-7898/"
+  }
+},
+{
+  "type": "way",
+  "id": 146507512,
+  "center": {
+    "lat": 32.8427215,
+    "lon": -97.2900523
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Panda Express",
+    "brand:wikidata": "Q1358690",
+    "building": "retail",
+    "cuisine": "chinese",
+    "drive_through": "yes",
+    "fixme:atp": "no ATP match, check if still exists",
+    "name": "Panda Express",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 263742946,
+  "center": {
+    "lat": 32.8420583,
+    "lon": -97.3436057
+  },
+  "tags": {
+    "addr:city": "Saginaw",
+    "addr:housenumber": "5455",
+    "addr:postcode": "76106",
+    "addr:state": "TX",
+    "addr:street": "South Blue Mound Road",
+    "amenity": "fast_food",
+    "branch": "Blue Mound & Loop 820",
+    "brand": "Whataburger",
+    "brand:wikidata": "Q376627",
+    "building": "retail",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "Whataburger",
+    "phone": "+1 817-626-4953",
+    "takeaway": "yes",
+    "website": "https://locations.whataburger.com/tx/fort-worth/5455-blue-mound-rd.html"
+  }
+},
+{
+  "type": "way",
+  "id": 263912749,
+  "center": {
+    "lat": 32.7956254,
+    "lon": -97.3483149
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "109",
+    "addr:postcode": "76164",
+    "addr:state": "TX",
+    "addr:street": "Northeast 28th Street",
+    "amenity": "fast_food",
+    "branch": "28th & Commerce",
+    "brand": "Whataburger",
+    "brand:wikidata": "Q376627",
+    "building": "commercial",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "Whataburger",
+    "phone": "+1 817-625-8586",
+    "takeaway": "yes",
+    "website": "https://locations.whataburger.com/tx/fort-worth/109-ne-28th-st.html"
+  }
+},
+{
+  "type": "way",
+  "id": 264858088,
+  "center": {
+    "lat": 32.8080490,
+    "lon": -97.4163041
+  },
+  "tags": {
+    "addr:city": "Lake Worth",
+    "addr:housenumber": "6120",
+    "addr:postcode": "76114",
+    "addr:state": "TX",
+    "addr:street": "Lake Worth Boulevard",
+    "amenity": "fast_food",
+    "branch": "Lake Worth & Loop 820",
+    "brand": "Whataburger",
+    "brand:wikidata": "Q376627",
+    "building": "retail",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "Whataburger",
+    "phone": "+1 817-237-8271",
+    "takeaway": "yes",
+    "website": "https://locations.whataburger.com/tx/lake-worth/6120-lake-worth-blvd.html"
+  }
+},
+{
+  "type": "way",
+  "id": 265247042,
+  "center": {
+    "lat": 32.8860960,
+    "lon": -97.2595373
+  },
+  "tags": {
+    "addr:city": "Watauga",
+    "addr:housenumber": "7826",
+    "addr:postcode": "76148",
+    "addr:state": "TX",
+    "addr:street": "Denton Highway",
+    "amenity": "fast_food",
+    "branch": "Highway 377 & Park",
+    "brand": "Whataburger",
+    "brand:wikidata": "Q376627",
+    "building": "yes",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "Whataburger",
+    "phone": "+1 817-514-7513",
+    "takeaway": "yes",
+    "website": "https://locations.whataburger.com/tx/watauga/7826-denton-hwy.html"
+  }
+},
+{
+  "type": "way",
+  "id": 323690916,
+  "center": {
+    "lat": 32.9139535,
+    "lon": -97.3145236
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2870",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Heritage Trace Parkway",
+    "amenity": "fast_food",
+    "branch": "Alliance Town Center",
+    "brand": "Chick-fil-A",
+    "brand:wikidata": "Q491516",
+    "building": "yes",
+    "cuisine": "chicken",
+    "delivery": "yes",
+    "drive_through": "yes",
+    "indoor_seating": "yes",
+    "internet_access": "wlan",
+    "name": "Chick-fil-A",
+    "opening_hours": "Mo-Sa 06:00-22:00; Su off",
+    "phone": "+1 817-750-2440",
+    "ref": "02715",
+    "takeaway": "yes",
+    "website": "https://www.chick-fil-a.com/locations/tx/alliance-town-center"
+  }
+},
+{
+  "type": "way",
+  "id": 325526595,
+  "center": {
+    "lat": 32.8912886,
+    "lon": -97.2586409
+  },
+  "tags": {
+    "addr:city": "Watauga",
+    "addr:housenumber": "8016",
+    "addr:postcode": "76148",
+    "addr:state": "TX",
+    "addr:street": "Denton Highway",
+    "amenity": "fast_food",
+    "branch": "Watauga",
+    "brand": "Chick-fil-A",
+    "brand:wikidata": "Q491516",
+    "building": "yes",
+    "cuisine": "chicken",
+    "delivery": "yes",
+    "drive_through": "yes",
+    "indoor_seating": "yes",
+    "internet_access": "wlan",
+    "name": "Chick-fil-A",
+    "opening_hours": "Mo-Th 06:00-21:00; Fr-Sa 06:00-22:00; Su off",
+    "phone": "+1 817-498-6886",
+    "ref": "01195",
+    "takeaway": "yes",
+    "website": "https://www.chick-fil-a.com/locations/tx/watauga"
+  }
+},
+{
+  "type": "way",
+  "id": 367505512,
+  "center": {
+    "lat": 32.8901743,
+    "lon": -97.2587803
+  },
+  "tags": {
+    "addr:city": "Watauga",
+    "addr:state": "TX",
+    "addr:street": "Denton Highway",
+    "amenity": "restaurant",
+    "brand": "Chili's",
+    "brand:wikidata": "Q1072948",
+    "building": "yes",
+    "cuisine": "tex-mex",
+    "name": "Chili's",
+    "official_name": "Chili's Grill & Bar"
+  }
+},
+{
+  "type": "way",
+  "id": 367505514,
+  "center": {
+    "lat": 32.8896595,
+    "lon": -97.2588767
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "american",
+    "name": "Cotton Patch"
+  }
+},
+{
+  "type": "way",
+  "id": 367505516,
+  "center": {
+    "lat": 32.8908013,
+    "lon": -97.2587032
+  },
+  "tags": {
+    "addr:city": "Watauga",
+    "addr:housenumber": "8012",
+    "addr:postcode": "76148-2464",
+    "addr:state": "TX",
+    "addr:street": "Denton Highway",
+    "amenity": "fast_food",
+    "brand": "Burger King",
+    "brand:wikidata": "Q177054",
+    "building": "yes",
+    "cuisine": "burger",
+    "delivery": "yes",
+    "drive_through": "yes",
+    "internet_access": "wlan",
+    "name": "Burger King",
+    "opening_hours": "06:00-22:00",
+    "phone": "+1 817-498-8329",
+    "ref": "13573",
+    "takeaway": "yes",
+    "website": "https://www.bk.com/store-locator/store/restaurant_7953"
+  }
+},
+{
+  "type": "way",
+  "id": 382181832,
+  "center": {
+    "lat": 32.8748288,
+    "lon": -97.3772188
+  },
+  "tags": {
+    "addr:city": "Saginaw",
+    "addr:housenumber": "1021",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "Saginaw Boulevard",
+    "amenity": "fast_food",
+    "branch": "Highway 287 - Saginaw",
+    "brand": "Whataburger",
+    "brand:wikidata": "Q376627",
+    "building": "retail",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "Whataburger",
+    "phone": "+1 817-847-8549",
+    "takeaway": "yes",
+    "website": "https://locations.whataburger.com/tx/saginaw/1021-n-saginaw-blvd.html"
+  }
+},
+{
+  "type": "way",
+  "id": 460105268,
+  "center": {
+    "lat": 32.8627791,
+    "lon": -97.3123380
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6651",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "Fossil Bluff Drive",
+    "amenity": "restaurant",
+    "building": "yes",
+    "capacity": "150",
+    "cuisine": "irish",
+    "delivery": "yes",
+    "name": "Dublin Square Pub",
+    "opening_hours": "Mo-Su 11:00-02:00",
+    "phone": "+1-817-306-7312",
+    "smoking": "outside",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 460107913,
+  "center": {
+    "lat": 32.8617747,
+    "lon": -97.3114489
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6613",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "Fossil Bluff Drive",
+    "amenity": "restaurant",
+    "building": "commercial",
+    "cuisine": "american",
+    "name": "Flips Tavern",
+    "sports_bar": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 460109246,
+  "center": {
+    "lat": 32.8629330,
+    "lon": -97.3130075
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6701",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "Fossil Bluff Drive",
+    "amenity": "restaurant",
+    "building": "yes",
+    "capacity": "150",
+    "cuisine": "burger",
+    "name": "BoomerJack's Grill and Bar",
+    "opening_hours": "10:30-02:00",
+    "phone": "+1 817-232-9627",
+    "smoking": "no",
+    "takeaway": "yes",
+    "website": "http://www.boomerjack.com"
+  }
+},
+{
+  "type": "way",
+  "id": 460109319,
+  "center": {
+    "lat": 32.8632232,
+    "lon": -97.3136344
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6650",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "amenity": "restaurant",
+    "brand": "Twin Peaks",
+    "brand:wikidata": "Q7858255",
+    "building": "yes",
+    "capacity": "200",
+    "cuisine": "american",
+    "delivery": "no",
+    "name": "Twin Peaks",
+    "opening_hours": "11:00-24:00; Fr,Sa 11:00-01:00",
+    "phone": "+1-817-766-7462",
+    "smoking": "isolated",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 460109727,
+  "center": {
+    "lat": 32.8606152,
+    "lon": -97.3177831
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6545",
+    "addr:postcode": "76131",
+    "addr:state": "TX",
+    "addr:street": "Old Denton Road",
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Rosa's Cafe"
+  }
+},
+{
+  "type": "way",
+  "id": 479203809,
+  "center": {
+    "lat": 32.8819139,
+    "lon": -97.3832487
+  },
+  "tags": {
+    "addr:city": "Saginaw",
+    "addr:housenumber": "1317",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "North Saginaw Boulevard",
+    "amenity": "fast_food",
+    "brand": "Wendy's",
+    "brand:wikidata": "Q550258",
+    "building": "yes",
+    "cuisine": "burger",
+    "name": "Wendy's",
+    "opening_hours": "Mo-Sa 07:00-22:00; Su 08:00-22:00",
+    "opening_hours:drive_through": "Mo-Sa 06:30-00:00; Su 08:00-00:00",
+    "phone": "+1 817-953-9450",
+    "takeaway": "yes",
+    "website": "https://locations.wendys.com/united-states/tx/saginaw/1317-n-saginaw-blvd"
+  }
+},
+{
+  "type": "way",
+  "id": 479203816,
+  "center": {
+    "lat": 32.8830329,
+    "lon": -97.3842861
+  },
+  "tags": {
+    "addr:city": "Saginaw",
+    "addr:housenumber": "1409",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "North Saginaw Boulevard",
+    "amenity": "cafe",
+    "branch": "Saginaw - 287 and Bailey Boswe",
+    "brand": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "building": "yes",
+    "cuisine": "coffee_shop",
+    "name": "Starbucks",
+    "official_name": "Starbucks Coffee",
+    "phone": "+1 817-232-3476",
+    "ref": "7979",
+    "takeaway": "yes",
+    "website": "https://www.starbucks.com/store-locator/store/7979/saginaw-287-and-bailey-boswe-1409-north-saginaw-blvd-saginaw-tx-761795096-us"
+  }
+},
+{
+  "type": "way",
+  "id": 497720893,
+  "center": {
+    "lat": 32.8386641,
+    "lon": -97.2916554
+  },
+  "tags": {
+    "addr:housenumber": "3860",
+    "addr:street": "Northeast Loop 820",
+    "amenity": "restaurant",
+    "brand": "IHOP",
+    "brand:wikidata": "Q1185675",
+    "building": "yes",
+    "cuisine": "breakfast;pancake",
+    "name": "IHOP"
+  }
+},
+{
+  "type": "way",
+  "id": 497720894,
+  "center": {
+    "lat": 32.8385830,
+    "lon": -97.2922963
+  },
+  "tags": {
+    "addr:housenumber": "3840",
+    "addr:street": "Northeast Loop 820",
+    "amenity": "restaurant",
+    "brand": "Redneck Heaven",
+    "building": "yes",
+    "name": "Redneck Heaven",
+    "website": "http://redneckheaven.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 497720895,
+  "center": {
+    "lat": 32.8386064,
+    "lon": -97.2928557
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "5250",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "Endicott Avenue",
+    "amenity": "restaurant",
+    "brand": "Texas Roadhouse",
+    "brand:wikidata": "Q7707945",
+    "building": "retail",
+    "cuisine": "steak_house",
+    "name": "Texas Roadhouse"
+  }
+},
+{
+  "type": "way",
+  "id": 497720904,
+  "center": {
+    "lat": 32.8359840,
+    "lon": -97.2909526
+  },
+  "tags": {
+    "addr:housenumber": "5045",
+    "addr:street": "North Beach Street",
+    "amenity": "restaurant",
+    "brand": "Waffle House",
+    "brand:wikidata": "Q1701206",
+    "building": "commercial",
+    "check_date": "2024-09-24",
+    "check_date:opening_hours": "2024-09-24",
+    "cuisine": "american",
+    "name": "Waffle House",
+    "opening_hours": "24/7",
+    "phone": "+1 817-381-1860",
+    "website": "https://locations.wafflehouse.com/fortworth-tx-1339/"
+  }
+},
+{
+  "type": "way",
+  "id": 497724903,
+  "center": {
+    "lat": 32.8402467,
+    "lon": -97.3436413
+  },
+  "tags": {
+    "addr:city": "Saginaw",
+    "addr:country": "US",
+    "addr:housenumber": "5321",
+    "addr:postcode": "76106",
+    "addr:state": "TX",
+    "addr:street": "Blue Mound Road",
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "building": "yes",
+    "check_date": "2024-02-01",
+    "check_date:opening_hours": "2024-02-01",
+    "check_date:opening_hours:drive_through": "2024-02-01",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "indoor_seating": "yes",
+    "internet_access": "wlan",
+    "name": "McDonald's",
+    "opening_hours": "Mo-Su 06:00-22:00",
+    "opening_hours:drive_through": "Mo-Th 05:00-23:00; Fr-Sa 05:00-24:00; Su 05:00-23:00",
+    "phone": "+1 817-625-6441",
+    "takeaway": "yes",
+    "website": "https://www.mcdonalds.com/us/en-us/location/6378.html"
+  }
+},
+{
+  "type": "way",
+  "id": 497724918,
+  "center": {
+    "lat": 32.8404155,
+    "lon": -97.3423219
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "5340",
+    "addr:postcode": "76106",
+    "addr:state": "TX",
+    "addr:street": "Blue Mound Road",
+    "amenity": "fast_food",
+    "brand": "KFC;Taco Bell",
+    "brand:wikidata": "Q752941",
+    "building": "yes",
+    "cuisine": "chicken;tex-mex",
+    "delivery": "yes",
+    "drive_through": "yes",
+    "name": "KFC/Taco Bell",
+    "opening_hours": "Mo-Th 09:00-01:00; Fr-Sa 09:00-02:00; Su 09:00-01:00",
+    "phone": "+1 817-740-1221",
+    "takeaway": "yes",
+    "website": "https://locations.tacobell.com/tx/fort-worth/5340-blue-mound-rd.html"
+  }
+},
+{
+  "type": "way",
+  "id": 497725063,
+  "center": {
+    "lat": 32.8271890,
+    "lon": -97.3143593
+  },
+  "tags": {
+    "addr:housenumber": "4691",
+    "addr:postcode": "76106",
+    "addr:street": "Gemini Place",
+    "amenity": "restaurant",
+    "brand": "Cracker Barrel",
+    "brand:wikidata": "Q4492609",
+    "building": "yes",
+    "cuisine": "american",
+    "name": "Cracker Barrel",
+    "official_name": "Cracker Barrel Old Country Store",
+    "opening_hours": "Mo-Su 07:00-22:00",
+    "phone": "+1-817-624-8050",
+    "website": "https://www.crackerbarrel.com/Locations/States/tx/fort-worth/205/"
+  }
+},
+{
+  "type": "way",
+  "id": 497725077,
+  "center": {
+    "lat": 32.8248558,
+    "lon": -97.3145383
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2525",
+    "addr:postcode": "76106",
+    "addr:state": "TX",
+    "addr:street": "Meacham Boulevard",
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "building": "retail",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "internet_access": "wlan",
+    "name": "McDonald's",
+    "opening_hours": "05:00-22:00",
+    "phone": "+1 817-625-8825",
+    "takeaway": "yes",
+    "website": "https://www.mcdonalds.com/us/en-us/location/14076.html"
+  }
+},
+{
+  "type": "way",
+  "id": 497732946,
+  "center": {
+    "lat": 32.7849920,
+    "lon": -97.3232186
+  },
+  "tags": {
+    "addr:housenumber": "1615",
+    "addr:street": "East Northside Drive",
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "mexican",
+    "name": "Mercado Juarez Cafe"
+  }
+},
+{
+  "type": "way",
+  "id": 499180380,
+  "center": {
+    "lat": 32.7941284,
+    "lon": -97.3487283
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2660",
+    "addr:postcode": "76106",
+    "addr:state": "TX",
+    "addr:street": "North Main Street",
+    "amenity": "fast_food",
+    "brand": "Domino's",
+    "brand:wikidata": "Q839466",
+    "building": "commercial",
+    "cuisine": "pizza",
+    "name": "Domino's",
+    "opening_hours": "Mo-Th 10:30-24:00; Fr-Sa 10:30-01:00; Su 10:30-24:00",
+    "phone": "+1 817-624-3535",
+    "ref": "6954",
+    "takeaway": "yes",
+    "website": "https://pizza.dominos.com/texas/fort-worth/2680-n-main"
+  }
+},
+{
+  "type": "way",
+  "id": 499180388,
+  "center": {
+    "lat": 32.7937455,
+    "lon": -97.3486565
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2660",
+    "addr:postcode": "76106",
+    "addr:state": "TX",
+    "addr:street": "North Main Street",
+    "amenity": "fast_food",
+    "brand": "Sonic",
+    "brand:wikidata": "Q7561808",
+    "building": "yes",
+    "cuisine": "burger",
+    "drive_in": "yes",
+    "name": "Sonic",
+    "opening_hours": "Mo-Th 06:00-23:00; Fr 06:00-24:00; Sa 07:00-24:00; Su 07:00-23:00",
+    "takeaway": "yes",
+    "website": "https://locations.sonicdrivein.com/tx/fortworth/2660-n-main.html"
+  }
+},
+{
+  "type": "way",
+  "id": 499180398,
+  "center": {
+    "lat": 32.7925329,
+    "lon": -97.3478760
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "301",
+    "addr:postcode": "76164",
+    "addr:state": "TX",
+    "addr:street": "Stockyards Boulevard",
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "barbecue",
+    "name": "Cooper’s Old Time Pit Bar-B-Que",
+    "opening_hours": "Su-Th 11:00-20:00; Fr-Sa 11:00-21:00",
+    "phone": "+1-817-626-6464",
+    "website": "https://coopersbbqfortworth.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 499375318,
+  "center": {
+    "lat": 32.8615199,
+    "lon": -97.3163004
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3021",
+    "addr:postcode": "76131",
+    "addr:state": "TX",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "fast_food",
+    "brand": "Popeyes",
+    "brand:wikidata": "Q1330910",
+    "building": "commercial",
+    "capacity": "40",
+    "cuisine": "chicken",
+    "delivery": "yes",
+    "drive_through": "yes",
+    "indoor_seating": "yes",
+    "name": "Popeyes",
+    "official_name": "Popeyes Louisiana Kitchen",
+    "opening_hours": "Su-Th 10:30-22:00; Fr,Sa 10:30-23:00",
+    "outdoor_seating": "no",
+    "phone": "+1 817-232-9688",
+    "smoking": "no",
+    "takeaway": "yes",
+    "website": "https://www.popeyes.com/store-locator/store/restaurant_84051"
+  }
+},
+{
+  "type": "way",
+  "id": 499375323,
+  "center": {
+    "lat": 32.8615312,
+    "lon": -97.3157236
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3041",
+    "addr:postcode": "76131",
+    "addr:state": "TX",
+    "addr:street": "Western Center Boulevard",
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "building": "yes",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "internet_access": "wlan",
+    "name": "McDonald's",
+    "opening_hours": "05:00-22:00",
+    "phone": "+1 817-232-8027",
+    "takeaway": "yes",
+    "website": "https://www.mcdonalds.com/us/en-us/location/33852.html"
+  }
+},
+{
+  "type": "way",
+  "id": 505351307,
+  "center": {
+    "lat": 32.7855763,
+    "lon": -97.3819893
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:country": "US",
+    "addr:housenumber": "2248",
+    "addr:postcode": "76106",
+    "addr:state": "TX",
+    "addr:street": "Jacksboro Highway",
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "building": "yes",
+    "check_date": "2024-02-01",
+    "check_date:opening_hours": "2024-02-01",
+    "check_date:opening_hours:drive_through": "2024-02-01",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "internet_access": "wlan",
+    "name": "McDonald's",
+    "opening_hours": "Mo-Su 08:00-22:00",
+    "opening_hours:drive_through": "Mo-Th 05:00-24:00; Fr-Sa 05:00-01:00; Su 06:00-24:00",
+    "phone": "+1 817-624-2976",
+    "takeaway": "yes",
+    "website": "https://www.mcdonalds.com/us/en-us/location/25452.html"
+  }
+},
+{
+  "type": "way",
+  "id": 505380991,
+  "center": {
+    "lat": 32.7972491,
+    "lon": -97.3492634
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2832",
+    "addr:postcode": "76106-7106",
+    "addr:state": "TX",
+    "addr:street": "North Main Street",
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "building": "retail",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "internet_access": "wlan",
+    "name": "McDonald's",
+    "opening_hours": "05:00-22:00",
+    "phone": "+1 817-625-4228",
+    "takeaway": "yes",
+    "website": "https://www.mcdonalds.com/us/en-us/location/6325.html"
+  }
+},
+{
+  "type": "way",
+  "id": 505381025,
+  "center": {
+    "lat": 32.7968592,
+    "lon": -97.3491582
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2824",
+    "addr:postcode": "76106",
+    "addr:state": "TX",
+    "addr:street": "North Main Street",
+    "amenity": "fast_food",
+    "brand": "Taco Bell",
+    "brand:wikidata": "Q752941",
+    "building": "yes",
+    "cuisine": "tex-mex",
+    "name": "Taco Bell",
+    "opening_hours": "Mo-Th 09:00-03:00; Fr-Sa 09:00-05:00; Su 09:00-03:00",
+    "phone": "+1 817-625-8313",
+    "takeaway": "yes",
+    "website": "https://locations.tacobell.com/tx/fort-worth/2824-n--main-st-.html"
+  }
+},
+{
+  "type": "way",
+  "id": 505381076,
+  "center": {
+    "lat": 32.7960852,
+    "lon": -97.3490178
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2808",
+    "addr:postcode": "76106",
+    "addr:state": "TX",
+    "addr:street": "North Main Street",
+    "amenity": "restaurant",
+    "brand": "Pizza Hut",
+    "brand:wikidata": "Q191615",
+    "building": "commercial",
+    "cuisine": "pizza",
+    "name": "Pizza Hut",
+    "phone": "+1 817-625-1685",
+    "website": "https://locations.pizzahut.com/tx/fort-worth/2808-n-main-st"
+  }
+},
+{
+  "type": "way",
+  "id": 505381089,
+  "center": {
+    "lat": 32.7956550,
+    "lon": -97.3488734
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2800",
+    "addr:postcode": "76164",
+    "addr:state": "TX",
+    "addr:street": "North Main Street",
+    "amenity": "fast_food",
+    "brand": "Jack in the Box",
+    "brand:wikidata": "Q1538507",
+    "building": "commercial",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "Jack in the Box",
+    "phone": "+1 817-624-2900",
+    "takeaway": "yes",
+    "website": "https://locations.jackinthebox.com/us/tx/fort-worth/2802-n-main-st"
+  }
+},
+{
+  "type": "way",
+  "id": 505885375,
+  "center": {
+    "lat": 32.8927990,
+    "lon": -97.2874626
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "4650",
+    "addr:postcode": "76244",
+    "addr:state": "TX",
+    "addr:street": "North Tarrant Parkway",
+    "amenity": "fast_food",
+    "brand": "Taco Bell",
+    "brand:wikidata": "Q752941",
+    "building": "yes",
+    "cuisine": "tex-mex",
+    "name": "Taco Bell",
+    "opening_hours": "07:00-05:00",
+    "phone": "+1 817-788-8304",
+    "takeaway": "yes",
+    "website": "https://locations.tacobell.com/tx/fort-worth/4650-n--tarrant-pkwy.html"
+  }
+},
+{
+  "type": "way",
+  "id": 505885512,
+  "center": {
+    "lat": 32.8722654,
+    "lon": -97.3132102
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3078",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "Basswood Boulevard",
+    "amenity": "fast_food",
+    "brand": "Sonic",
+    "brand:wikidata": "Q7561808",
+    "building": "yes",
+    "cuisine": "burger",
+    "drive_in": "yes",
+    "name": "Sonic",
+    "opening_hours": "Mo-Th 06:00-23:00; Fr-Sa 06:00-24:00; Su 08:00-23:00",
+    "phone": "+1 817-847-6656",
+    "takeaway": "yes",
+    "website": "https://locations.sonicdrivein.com/tx/fortworth/3078-basswood-blvd.html"
+  }
+},
+{
+  "type": "way",
+  "id": 507421796,
+  "center": {
+    "lat": 32.9171889,
+    "lon": -97.3160626
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "9700",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "air_conditioning": "yes",
+    "amenity": "restaurant",
+    "brand": "Chuy's",
+    "brand:wikidata": "Q5118415",
+    "building": "yes",
+    "changing_table": "yes",
+    "cuisine": "tex-mex",
+    "diet:vegan": "no",
+    "diet:vegetarian": "yes",
+    "name": "Chuy's",
+    "opening_hours": "Su-Th 11:00-21:30; Fr,Sa 11:00-22:00",
+    "outdoor_seating": "yes",
+    "phone": "+1-817-741-6090",
+    "website": "https://www.chuys.com/locations/north-fort-worth",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 507421798,
+  "center": {
+    "lat": 32.9150963,
+    "lon": -97.3131916
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2925",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Heritage Trace Parkway",
+    "amenity": "fast_food",
+    "brand": "Panera Bread",
+    "brand:wikidata": "Q7130852",
+    "building": "yes",
+    "cuisine": "sandwich;bakery",
+    "drive_through": "yes",
+    "name": "Panera Bread",
+    "opening_hours": "Mo-Th 07:00-21:00; Fr-Sa 07:00-22:00; Su 07:00-21:00",
+    "phone": "+1 817-898-6046",
+    "short_name": "Panera",
+    "takeaway": "yes",
+    "website": "https://locations.panerabread.com/tx/fort-worth/2925-heritage-trace-pkwy.html"
+  }
+},
+{
+  "type": "way",
+  "id": 507421802,
+  "center": {
+    "lat": 32.9098910,
+    "lon": -97.3161002
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "BJ's",
+    "brand:wikidata": "Q4835755",
+    "building": "yes",
+    "check_date": "2024-09-22",
+    "cuisine": "american",
+    "name": "BJ's",
+    "official_name": "BJ's Restaurant & Brewhouse",
+    "phone": "+1 817-750-0005",
+    "website": "https://www.bjsrestaurants.com/locations/tx/alliance"
+  }
+},
+{
+  "type": "way",
+  "id": 507421845,
+  "center": {
+    "lat": 32.9118903,
+    "lon": -97.3130092
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "american",
+    "name": "Razzoo's Cajun Cafe"
+  }
+},
+{
+  "type": "way",
+  "id": 507421900,
+  "center": {
+    "lat": 32.9135219,
+    "lon": -97.3097513
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3250",
+    "addr:postcode": "76248",
+    "addr:state": "TX",
+    "addr:street": "Heritage Trace Parkway",
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "building": "yes",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "internet_access": "wlan",
+    "name": "McDonald's",
+    "opening_hours": "06:00-22:00",
+    "phone": "+1 817-750-3250",
+    "takeaway": "yes",
+    "website": "https://www.mcdonalds.com/us/en-us/location/32528.html"
+  }
+},
+{
+  "type": "way",
+  "id": 507421977,
+  "center": {
+    "lat": 32.9132172,
+    "lon": -97.3154351
+  },
+  "tags": {
+    "addr:housenumber": "2801",
+    "addr:street": "Texas Sage Trail",
+    "amenity": "restaurant",
+    "brand": "Cheddar's",
+    "brand:wikidata": "Q5089187",
+    "building": "yes",
+    "cuisine": "american",
+    "name": "Cheddar's",
+    "official_name": "Cheddar's Scratch Kitchen"
+  }
+},
+{
+  "type": "way",
+  "id": 507421981,
+  "center": {
+    "lat": 32.9130167,
+    "lon": -97.3106140
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "9560",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Feather Grass Lane",
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "seafood",
+    "name": "Shuck Me",
+    "opening_hours": "Su-Th 11:00-21:00; Fr-Sa 11:00-22:00",
+    "phone": "+1-817-803-4300",
+    "website": "https://www.shuckme.net/fort-worth-landing/"
+  }
+},
+{
+  "type": "way",
+  "id": 507422215,
+  "center": {
+    "lat": 32.9092835,
+    "lon": -97.3155738
+  },
+  "tags": {
+    "addr:housenumber": "9401",
+    "addr:street": "Sage Meadow Trail",
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "american",
+    "name": "Towne Grill"
+  }
+},
+{
+  "type": "way",
+  "id": 507422216,
+  "center": {
+    "lat": 32.9092787,
+    "lon": -97.3161479
+  },
+  "tags": {
+    "addr:housenumber": "9369",
+    "addr:street": "Rain Lily Trail",
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "mexican",
+    "name": "Mi Cocina"
+  }
+},
+{
+  "type": "way",
+  "id": 507422277,
+  "center": {
+    "lat": 32.9081302,
+    "lon": -97.3160486
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "Olive Garden",
+    "brand:wikidata": "Q3045312",
+    "building": "yes",
+    "cuisine": "italian",
+    "name": "Olive Garden"
+  }
+},
+{
+  "type": "way",
+  "id": 557713475,
+  "center": {
+    "lat": 32.8992925,
+    "lon": -97.3188282
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "8801",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "amenity": "fast_food",
+    "brand": "Raising Cane's",
+    "brand:wikidata": "Q7285144",
+    "building": "yes",
+    "building:levels": "1",
+    "cuisine": "chicken",
+    "name": "Raising Cane's",
+    "official_name": "Raising Cane's Chicken Fingers",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 558235726,
+  "center": {
+    "lat": 32.9026316,
+    "lon": -97.3183166
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "9013",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "amenity": "fast_food",
+    "branch": "I-35 & North Tarrant",
+    "brand": "Panda Express",
+    "brand:wikidata": "Q1358690",
+    "building": "yes",
+    "cuisine": "chinese",
+    "name": "Panda Express",
+    "opening_hours": "Mo-Th 10:00-22:00; Fr-Sa 10:00-22:30; Su 10:00-22:00",
+    "phone": "+1 682-286-2617",
+    "takeaway": "yes",
+    "website": "https://www.pandaexpress.com/locations/tx/fort-worth/2772"
+  }
+},
+{
+  "type": "way",
+  "id": 558235728,
+  "center": {
+    "lat": 32.9035397,
+    "lon": -97.3183562
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Pollo Campero",
+    "brand:wikidata": "Q942741",
+    "building": "yes",
+    "cuisine": "chicken",
+    "name": "Pollo Campero",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 558235730,
+  "center": {
+    "lat": 32.9039282,
+    "lon": -97.3184390
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "9121",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "amenity": "restaurant",
+    "brand": "Chuck E. Cheese",
+    "brand:wikidata": "Q2438391",
+    "building": "retail",
+    "cuisine": "pizza",
+    "leisure": "amusement_arcade",
+    "name": "Chuck E. Cheese",
+    "opening_hours": "Su-Th 11:00-21:00; Fr 11:00-22:00; Sa 10:00-22:00",
+    "website": "https://locations.chuckecheese.com/us/tx/fortworth/9121-north-freeway"
+  }
+},
+{
+  "type": "way",
+  "id": 558235732,
+  "center": {
+    "lat": 32.9043240,
+    "lon": -97.3182709
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "9133",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "amenity": "fast_food",
+    "brand": "Jack in the Box",
+    "brand:wikidata": "Q1538507",
+    "building": "yes",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "Jack in the Box",
+    "phone": "+1 817-306-3630",
+    "takeaway": "yes",
+    "website": "https://locations.jackinthebox.com/us/tx/ft-worth/9133-north-freeway"
+  }
+},
+{
+  "type": "way",
+  "id": 558235733,
+  "center": {
+    "lat": 32.9051650,
+    "lon": -97.3185563
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "9201",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "mexican",
+    "name": "Uncle Julio's"
+  }
+},
+{
+  "type": "way",
+  "id": 558235738,
+  "center": {
+    "lat": 32.9045836,
+    "lon": -97.3218780
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "branch": "Gourmet Burgers and",
+    "brand": "Red Robin",
+    "brand:wikidata": "Q7304886",
+    "building": "retail",
+    "cuisine": "burger",
+    "name": "Red Robin",
+    "official_name": "Red Robin Gourmet Burgers and Brews"
+  }
+},
+{
+  "type": "way",
+  "id": 611690658,
+  "center": {
+    "lat": 32.9017009,
+    "lon": -97.3190142
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "Old Chicago",
+    "brand:wikidata": "Q64411347",
+    "building": "yes",
+    "building:levels": "1",
+    "cuisine": "pizza",
+    "name": "Old Chicago",
+    "official_name": "Old Chicago Pizza & Taproom"
+  }
+},
+{
+  "type": "way",
+  "id": 611690659,
+  "center": {
+    "lat": 32.9010920,
+    "lon": -97.3192291
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "building:levels": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 611690661,
+  "center": {
+    "lat": 32.9000255,
+    "lon": -97.3188412
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "building:levels": "1"
+  }
+},
+{
+  "type": "way",
+  "id": 611690662,
+  "center": {
+    "lat": 32.8996291,
+    "lon": -97.3188453
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "8817",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "amenity": "fast_food",
+    "brand": "El Pollo Loco",
+    "brand:wikidata": "Q2353849",
+    "building": "yes",
+    "building:levels": "1",
+    "cuisine": "mexican",
+    "drive_through": "yes",
+    "internet_access": "wlan",
+    "name": "El Pollo Loco",
+    "opening_hours": "Mo-Su 10:30-22:00",
+    "operator": "Henry Investment Group",
+    "phone": "+1-817-232-6080",
+    "ref": "3864",
+    "takeaway": "yes",
+    "website": "https://restaurants.elpolloloco.com/tx/fort-worth/8817-n-freeway"
+  }
+},
+{
+  "type": "way",
+  "id": 611690663,
+  "center": {
+    "lat": 32.8989691,
+    "lon": -97.3198663
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2801",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "North Tarrant Parkway",
+    "amenity": "fast_food",
+    "brand": "Wendy's",
+    "brand:wikidata": "Q550258",
+    "building": "yes",
+    "building:levels": "1",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "Wendy's",
+    "opening_hours": "Mo-Sa 07:00-22:00; Su 08:00-22:00",
+    "opening_hours:drive_through": "Mo-Th 06:30-00:00; Fr-Sa 06:30-01:00; Su 08:00-00:00",
+    "phone": "+1 817-349-3925",
+    "takeaway": "yes",
+    "website": "https://locations.wendys.com/united-states/tx/fort-worth/2801-n-tarrant-pkwy"
+  }
+},
+{
+  "type": "way",
+  "id": 611690665,
+  "center": {
+    "lat": 32.8990956,
+    "lon": -97.3222712
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2501",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "North Tarrant Parkway",
+    "amenity": "fast_food",
+    "brand": "In-N-Out Burger",
+    "brand:wikidata": "Q1205312",
+    "building": "yes",
+    "building:levels": "1",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "In-N-Out Burger",
+    "opening_hours": "Su-Th 10:30-01:00; Fr-Sa 10:30-01:30",
+    "ref": "301",
+    "start_date": "2015-02-06",
+    "takeaway": "yes",
+    "website": "https://locations.in-n-out.com/301"
+  }
+},
+{
+  "type": "way",
+  "id": 611690666,
+  "center": {
+    "lat": 32.8991366,
+    "lon": -97.3227646
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2401",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "North Tarrant Parkway",
+    "amenity": "fast_food",
+    "branch": "Presidio Towne Crossing",
+    "brand": "Chick-fil-A",
+    "brand:wikidata": "Q491516",
+    "building": "yes",
+    "building:levels": "1",
+    "cuisine": "chicken",
+    "delivery": "yes",
+    "drive_through": "yes",
+    "indoor_seating": "yes",
+    "internet_access": "wlan",
+    "name": "Chick-fil-A",
+    "opening_hours": "Mo-Sa 06:00-22:00; Su off",
+    "phone": "+1 817-232-7300",
+    "ref": "03583",
+    "takeaway": "yes",
+    "website": "https://www.chick-fil-a.com/locations/tx/presidio-towne-crossing"
+  }
+},
+{
+  "type": "way",
+  "id": 611690668,
+  "center": {
+    "lat": 32.8990908,
+    "lon": -97.3250290
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2301",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "North Tarrant Parkway",
+    "amenity": "restaurant",
+    "building": "yes",
+    "building:levels": "1",
+    "cuisine": "barbecue;regional",
+    "name": "Hawaiian Bros Island Grill",
+    "opening_hours": "Mo-Su 11:00-24:00",
+    "phone": "+18173459657",
+    "website": "https://hawaiianbros.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 611690669,
+  "center": {
+    "lat": 32.8991021,
+    "lon": -97.3265445
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2209",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "North Tarrant Parkway",
+    "amenity": "fast_food",
+    "branch": "Whataburger",
+    "brand": "Whataburger",
+    "brand:wikidata": "Q376627",
+    "building": "yes",
+    "building:levels": "1",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "Whataburger",
+    "phone": "+1 817-847-7105",
+    "takeaway": "yes",
+    "website": "https://locations.whataburger.com/tx/fort-worth/2209-n-tarrant-pkwy.html"
+  }
+},
+{
+  "type": "way",
+  "id": 611696067,
+  "center": {
+    "lat": 32.9060395,
+    "lon": -97.3155936
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "9229",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Rain Lily Trail",
+    "amenity": "restaurant",
+    "building": "yes",
+    "building:levels": "1",
+    "cuisine": "chicken;wings;american",
+    "name": "Pluckers Wing Bar",
+    "opening_hours": "Su-Th 11:00-23:00; Fr-Sa 11:00-24:00",
+    "phone": "+1-817-750-2473",
+    "website": "https://www.pluckers.com/location/alliance"
+  }
+},
+{
+  "type": "way",
+  "id": 611696068,
+  "center": {
+    "lat": 32.9064915,
+    "lon": -97.3161195
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "branch": "Restaurant & Drafthouse",
+    "brand": "54th Street Grill and Bar",
+    "brand:wikidata": "Q131290500",
+    "building": "yes",
+    "building:levels": "1",
+    "cuisine": "american;bar_and_grill",
+    "name": "54th Street Grill and Bar"
+  }
+},
+{
+  "type": "way",
+  "id": 667574517,
+  "center": {
+    "lat": 32.8062059,
+    "lon": -97.4142121
+  },
+  "tags": {
+    "addr:city": "Lake Worth",
+    "addr:housenumber": "6042",
+    "addr:postcode": "76135",
+    "addr:state": "TX",
+    "addr:street": "Lake Worth Boulevard",
+    "amenity": "fast_food",
+    "brand": "Long John Silver's",
+    "brand:wikidata": "Q1535221",
+    "building": "retail",
+    "cuisine": "seafood",
+    "name": "Long John Silver's",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 670750414,
+  "center": {
+    "lat": 32.8826028,
+    "lon": -97.2600130
+  },
+  "tags": {
+    "addr:city": "Watauga",
+    "addr:housenumber": "7604",
+    "addr:postcode": "76148",
+    "addr:state": "TX",
+    "addr:street": "Denton Highway",
+    "amenity": "fast_food",
+    "brand": "Chipotle",
+    "brand:wikidata": "Q465751",
+    "building": "yes",
+    "cuisine": "mexican",
+    "name": "Chipotle",
+    "official_name": "Chipotle Mexican Grill",
+    "phone": "+1 817-577-0208",
+    "takeaway": "yes",
+    "website": "https://locations.chipotle.com/tx/watauga/7604-denton-hwy"
+  }
+},
+{
+  "type": "way",
+  "id": 670750439,
+  "center": {
+    "lat": 32.8940370,
+    "lon": -97.2582362
+  },
+  "tags": {
+    "addr:city": "Watauga",
+    "addr:housenumber": "8440",
+    "addr:postcode": "76148",
+    "addr:state": "TX",
+    "addr:street": "Denton Highway",
+    "amenity": "fast_food",
+    "branch": "377 & Terrant",
+    "brand": "Panda Express",
+    "brand:wikidata": "Q1358690",
+    "building": "retail",
+    "cuisine": "chinese",
+    "name": "Panda Express",
+    "opening_hours": "Mo-Th 09:30-22:30; Fr 09:30-23:00; Sa-Su 09:30-22:30",
+    "phone": "+1 817-968-0961",
+    "takeaway": "yes",
+    "website": "https://www.pandaexpress.com/locations/tx/watauga/852"
+  }
+},
+{
+  "type": "way",
+  "id": 670750440,
+  "center": {
+    "lat": 32.8929270,
+    "lon": -97.2584167
+  },
+  "tags": {
+    "addr:city": "Watauga",
+    "addr:housenumber": "8424",
+    "addr:postcode": "76148",
+    "addr:state": "TX",
+    "addr:street": "Denton Highway",
+    "amenity": "fast_food",
+    "brand": "Wendy's",
+    "brand:wikidata": "Q550258",
+    "building": "retail",
+    "cuisine": "burger",
+    "name": "Wendy's",
+    "opening_hours": "Mo-Sa 07:00-22:00; Su 08:00-22:00",
+    "opening_hours:drive_through": "Mo-Th 06:30-00:00; Fr-Sa 06:30-01:00; Su 08:00-00:00",
+    "phone": "+1 817-479-9452",
+    "takeaway": "yes",
+    "website": "https://locations.wendys.com/united-states/tx/watauga/8424-denton-hwy"
+  }
+},
+{
+  "type": "way",
+  "id": 670750441,
+  "center": {
+    "lat": 32.8934174,
+    "lon": -97.2583655
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "building": "yes",
+    "cuisine": "mexican",
+    "name": "Rosa's Cafe"
+  }
+},
+{
+  "type": "way",
+  "id": 670750443,
+  "center": {
+    "lat": 32.8926080,
+    "lon": -97.2584187
+  },
+  "tags": {
+    "addr:city": "Watauga",
+    "addr:housenumber": "8416",
+    "addr:postcode": "76148",
+    "addr:state": "TX",
+    "addr:street": "Denton Highway",
+    "addr:unit": "100",
+    "amenity": "fast_food",
+    "brand": "Panera Bread",
+    "brand:wikidata": "Q7130852",
+    "building": "yes",
+    "cuisine": "sandwich;bakery",
+    "name": "Panera Bread",
+    "opening_hours": "07:00-21:30",
+    "phone": "+1 817-770-8806",
+    "short_name": "Panera",
+    "takeaway": "yes",
+    "website": "https://locations.panerabread.com/tx/watauga/8416-denton-hwy.html"
+  }
+},
+{
+  "type": "way",
+  "id": 670759627,
+  "center": {
+    "lat": 32.8776867,
+    "lon": -97.2608321
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building": "retail",
+    "cuisine": "seafood",
+    "name": "Coco Shrimp",
+    "not:brand:wikidata": "Q65084369",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 670759632,
+  "center": {
+    "lat": 32.8787913,
+    "lon": -97.2607719
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Taco Bueno",
+    "brand:wikidata": "Q7673958",
+    "building": "yes",
+    "cuisine": "mexican",
+    "name": "Taco Bueno",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 670759634,
+  "center": {
+    "lat": 32.8791967,
+    "lon": -97.2606396
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "mexican",
+    "name": "Frescos Cocina Mexicana"
+  }
+},
+{
+  "type": "way",
+  "id": 670769260,
+  "center": {
+    "lat": 32.8614205,
+    "lon": -97.2635479
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Shipley Do-Nuts",
+    "brand:wikidata": "Q7498017",
+    "building": "yes",
+    "cuisine": "donut",
+    "name": "Shipley Do-Nuts",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 670769771,
+  "center": {
+    "lat": 32.8732175,
+    "lon": -97.2615998
+  },
+  "tags": {
+    "addr:city": "Watauga",
+    "addr:housenumber": "7040",
+    "addr:postcode": "75116-1911",
+    "addr:state": "TX",
+    "addr:street": "Denton Highway",
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "building": "yes",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "internet_access": "wlan",
+    "name": "McDonald's",
+    "opening_hours": "05:00-23:00",
+    "phone": "+1 817-427-5743",
+    "takeaway": "yes",
+    "website": "https://www.mcdonalds.com/us/en-us/location/10415.html"
+  }
+},
+{
+  "type": "way",
+  "id": 670793602,
+  "center": {
+    "lat": 32.8443905,
+    "lon": -97.2637050
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "building": "yes",
+    "cuisine": "donut",
+    "drive_through": "yes",
+    "name": "USA Donuts and Croissants"
+  }
+},
+{
+  "type": "way",
+  "id": 670806656,
+  "center": {
+    "lat": 32.8577555,
+    "lon": -97.2634409
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "italian",
+    "name": "Joes Pasta And Pizza"
+  }
+},
+{
+  "type": "way",
+  "id": 672415173,
+  "center": {
+    "lat": 32.8602355,
+    "lon": -97.3646296
+  },
+  "tags": {
+    "addr:city": "Saginaw",
+    "addr:housenumber": "101",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "North Saginaw Boulevard",
+    "amenity": "fast_food",
+    "brand": "Jack in the Box",
+    "brand:wikidata": "Q1538507",
+    "building": "yes",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "Jack in the Box",
+    "phone": "+1 817-847-1984",
+    "takeaway": "yes",
+    "website": "https://locations.jackinthebox.com/us/tx/saginaw/101-n-saginaw-blvd"
+  }
+},
+{
+  "type": "way",
+  "id": 672415458,
+  "center": {
+    "lat": 32.8767720,
+    "lon": -97.3788792
+  },
+  "tags": {
+    "addr:city": "Saginaw",
+    "addr:housenumber": "1033",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "North Saginaw Boulevard",
+    "amenity": "fast_food",
+    "brand": "Arby's",
+    "brand:wikidata": "Q630866",
+    "building": "yes",
+    "check_date": "2024-06-21",
+    "cuisine": "sandwich",
+    "drive_through": "yes",
+    "name": "Arby's",
+    "opening_hours": "10:00-23:00",
+    "phone": "+1 817-306-0247",
+    "takeaway": "yes",
+    "website": "https://www.arbys.com/locations/us/tx/saginaw/1033-n--saginaw-blvd/store-8058/"
+  }
+},
+{
+  "type": "way",
+  "id": 672415476,
+  "center": {
+    "lat": 32.8733040,
+    "lon": -97.3759089
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "branch": "Saginaw",
+    "brand": "Applebee's Neighborhood Grill & Bar",
+    "brand:wikidata": "Q621532",
+    "building": "yes",
+    "cuisine": "american",
+    "name": "Applebee's",
+    "official_name": "Applebee's Neighborhood Grill & Bar",
+    "phone": "+1 817-306-3680",
+    "website": "https://restaurants.applebees.com/en-us/tx/saginaw/945-n.-saginaw-blvd-77004",
+    "website:menu": "https://www.applebees.com/en/menu?StoreNumber=77004&action=viewmenu"
+  }
+},
+{
+  "type": "way",
+  "id": 672415484,
+  "center": {
+    "lat": 32.8787593,
+    "lon": -97.3805639
+  },
+  "tags": {
+    "addr:city": "Saginaw",
+    "addr:housenumber": "1149",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "North Saginaw Boulevard",
+    "amenity": "fast_food",
+    "branch": "Boswell & 287",
+    "brand": "Panda Express",
+    "brand:wikidata": "Q1358690",
+    "building": "retail",
+    "cuisine": "chinese",
+    "name": "Panda Express",
+    "opening_hours": "10:00-22:30",
+    "phone": "+1 682-286-1392",
+    "takeaway": "yes",
+    "website": "https://www.pandaexpress.com/locations/tx/saginaw/1204"
+  }
+},
+{
+  "type": "way",
+  "id": 672415489,
+  "center": {
+    "lat": 32.8784122,
+    "lon": -97.3803878
+  },
+  "tags": {
+    "addr:city": "Saginaw",
+    "addr:housenumber": "1145",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "North Saginaw Boulevard",
+    "amenity": "fast_food",
+    "brand": "Sonic",
+    "brand:wikidata": "Q7561808",
+    "building": "retail",
+    "cuisine": "burger",
+    "drive_in": "yes",
+    "name": "Sonic",
+    "opening_hours": "Mo-Th 06:00-23:00; Fr-Sa 06:00-24:00; Su 08:00-23:00",
+    "phone": "+1 817-232-2752",
+    "takeaway": "yes",
+    "website": "https://locations.sonicdrivein.com/tx/saginaw/1145-n.-saginaw-boulevard.html"
+  }
+},
+{
+  "type": "way",
+  "id": 672415496,
+  "center": {
+    "lat": 32.8775570,
+    "lon": -97.3794712
+  },
+  "tags": {
+    "addr:city": "Saginaw",
+    "addr:housenumber": "1117",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "North Saginaw Boulevard",
+    "amenity": "fast_food",
+    "brand": "Taco Bell",
+    "brand:wikidata": "Q752941",
+    "building": "retail",
+    "cuisine": "tex-mex",
+    "name": "Taco Bell",
+    "opening_hours": "Mo-Th 08:00-03:00; Fr-Sa 08:00-04:00; Su 08:00-03:00",
+    "phone": "+1 682-286-9269",
+    "takeaway": "yes",
+    "website": "https://locations.tacobell.com/tx/saginaw/1117-north-saginaw-blvd.html"
+  }
+},
+{
+  "type": "way",
+  "id": 672416711,
+  "center": {
+    "lat": 32.8683035,
+    "lon": -97.3712860
+  },
+  "tags": {
+    "addr:city": "Saginaw",
+    "addr:housenumber": "653",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "North Saginaw Boulevard",
+    "amenity": "fast_food",
+    "brand": "Domino's",
+    "brand:wikidata": "Q839466",
+    "building": "yes",
+    "cuisine": "pizza",
+    "name": "Domino's",
+    "opening_hours": "Mo-Th 10:30-24:00; Fr-Sa 10:30-01:00; Su 10:30-24:00",
+    "phone": "+1 817-847-4444",
+    "ref": "6442",
+    "takeaway": "yes",
+    "website": "https://pizza.dominos.com/texas/saginaw/653-n-saginaw-blvd"
+  }
+},
+{
+  "type": "way",
+  "id": 672421654,
+  "center": {
+    "lat": 32.8527543,
+    "lon": -97.3612148
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Church's Chicken",
+    "brand:wikidata": "Q1089932",
+    "building": "yes",
+    "cuisine": "chicken",
+    "fixme:atp": "no ATP match, check if still exists",
+    "name": "Church's Chicken",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 672421655,
+  "center": {
+    "lat": 32.8523017,
+    "lon": -97.3611485
+  },
+  "tags": {
+    "addr:city": "Saginaw",
+    "addr:housenumber": "616",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "South Saginaw Boulevard",
+    "amenity": "restaurant",
+    "brand": "Pizza Hut",
+    "brand:wikidata": "Q191615",
+    "building": "yes",
+    "cuisine": "pizza",
+    "name": "Pizza Hut",
+    "phone": "+1 817-232-1571",
+    "website": "https://locations.pizzahut.com/tx/saginaw/616-s-saginaw-blvd"
+  }
+},
+{
+  "type": "way",
+  "id": 672421659,
+  "center": {
+    "lat": 32.8537852,
+    "lon": -97.3613444
+  },
+  "tags": {
+    "addr:city": "Saginaw",
+    "addr:housenumber": "560",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "South Saginaw Boulevard",
+    "amenity": "restaurant",
+    "brand": "Taco Casa",
+    "building": "yes",
+    "cuisine": "mexican",
+    "name": "Taco Casa",
+    "phone": "+1 817-232-1528",
+    "smoking": "no",
+    "website": "https://tacocasatexas.com/location/8-saginaw/"
+  }
+},
+{
+  "type": "way",
+  "id": 691719854,
+  "center": {
+    "lat": 32.8994005,
+    "lon": -97.2572930
+  },
+  "tags": {
+    "alt_name": "Kentucky Fried Chicken",
+    "amenity": "fast_food",
+    "brand": "KFC",
+    "brand:wikidata": "Q524757",
+    "building": "yes",
+    "cuisine": "chicken",
+    "name": "KFC",
+    "takeaway": "yes",
+    "website": "https://locations.kfc.com/tx/keller/1941-s-main-st"
+  }
+},
+{
+  "type": "way",
+  "id": 691719861,
+  "center": {
+    "lat": 32.8964828,
+    "lon": -97.2578010
+  },
+  "tags": {
+    "addr:city": "Keller",
+    "addr:housenumber": "2009",
+    "addr:postcode": "76248",
+    "addr:state": "TX",
+    "addr:street": "South Main Street",
+    "amenity": "fast_food",
+    "brand": "Sonic",
+    "brand:wikidata": "Q7561808",
+    "building": "yes",
+    "cuisine": "burger",
+    "drive_in": "yes",
+    "name": "Sonic",
+    "opening_hours": "Mo-Sa 06:00-24:00; Su 08:00-24:00",
+    "phone": "+1 817-741-6878",
+    "takeaway": "yes",
+    "website": "https://locations.sonicdrivein.com/tx/keller/2009-s-main-street.html"
+  }
+},
+{
+  "type": "way",
+  "id": 691719867,
+  "center": {
+    "lat": 32.8958643,
+    "lon": -97.2579434
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "Buffalo Wild Wings",
+    "brand:wikidata": "Q509255",
+    "building": "yes",
+    "cuisine": "wings",
+    "name": "Buffalo Wild Wings"
+  }
+},
+{
+  "type": "way",
+  "id": 691722468,
+  "center": {
+    "lat": 32.9016850,
+    "lon": -97.2567371
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Horizon 76 American Grill House"
+  }
+},
+{
+  "type": "way",
+  "id": 691722469,
+  "center": {
+    "lat": 32.9024177,
+    "lon": -97.2565648
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "barbecue",
+    "name": "Outpost 36 BBQ",
+    "not:brand:wikidata": "Q4039560",
+    "opening_hours": "Su 11:00-16:00; We-Sa 11:00-19:00",
+    "website": "https://www.outpost36togo.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 691722702,
+  "center": {
+    "lat": 32.9162983,
+    "lon": -97.2545309
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Arby's",
+    "brand:wikidata": "Q630866",
+    "building": "yes",
+    "cuisine": "sandwich",
+    "drive_through": "yes",
+    "name": "Arby's",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 691985187,
+  "center": {
+    "lat": 32.8707702,
+    "lon": -97.3147927
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "7150",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "alt_name": "Dairy Queen",
+    "amenity": "fast_food",
+    "brand": "DQ Grill & Chill",
+    "brand:wikidata": "Q1141226",
+    "building": "retail",
+    "cuisine": "ice_cream;burger",
+    "name": "DQ Grill & Chill",
+    "phone": "+1 817-378-4424",
+    "takeaway": "yes",
+    "website": "https://www.dairyqueen.com/locations/tx/fort-worth/7150-north-fwy/15713"
+  }
+},
+{
+  "type": "way",
+  "id": 691994259,
+  "center": {
+    "lat": 32.8021660,
+    "lon": -97.2639410
+  },
+  "tags": {
+    "addr:city": "Haltom City",
+    "addr:country": "US",
+    "addr:housenumber": "5641",
+    "addr:postcode": "76117",
+    "addr:state": "TX",
+    "addr:street": "East Belknap Street",
+    "amenity": "fast_food",
+    "brand": "McDonald's",
+    "brand:wikidata": "Q38076",
+    "building": "yes",
+    "check_date": "2024-02-01",
+    "check_date:opening_hours": "2024-02-01",
+    "check_date:opening_hours:drive_through": "2024-02-01",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "indoor_seating": "yes",
+    "internet_access": "wlan",
+    "name": "McDonald's",
+    "opening_hours": "24/7",
+    "opening_hours:drive_through": "24/7",
+    "phone": "+1 817-222-9009",
+    "takeaway": "yes",
+    "website": "https://www.mcdonalds.com/us/en-us/location/13021.html"
+  }
+},
+{
+  "type": "way",
+  "id": 691994268,
+  "center": {
+    "lat": 32.8034455,
+    "lon": -97.2650590
+  },
+  "tags": {
+    "addr:city": "Haltom City",
+    "addr:housenumber": "3143",
+    "addr:postcode": "76117",
+    "addr:state": "TX",
+    "addr:street": "Denton Highway",
+    "amenity": "restaurant",
+    "brand": "Pizza Hut",
+    "brand:wikidata": "Q191615",
+    "building": "yes",
+    "cuisine": "pizza",
+    "name": "Pizza Hut",
+    "phone": "+1 817-838-3535",
+    "website": "https://locations.pizzahut.com/tx/haltom-city/3143-denton-hwy"
+  }
+},
+{
+  "type": "way",
+  "id": 691994295,
+  "center": {
+    "lat": 32.7953488,
+    "lon": -97.2719905
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "Chuy's",
+    "brand:wikidata": "Q5118415",
+    "building": "yes",
+    "cuisine": "tex-mex",
+    "name": "Chuy's"
+  }
+},
+{
+  "type": "way",
+  "id": 691994570,
+  "center": {
+    "lat": 32.8125304,
+    "lon": -97.2638340
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "building": "retail",
+    "name": "Sonic"
+  }
+},
+{
+  "type": "way",
+  "id": 692011139,
+  "center": {
+    "lat": 32.7823540,
+    "lon": -97.2892447
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "american",
+    "name": "A&D Buffalo’s"
+  }
+},
+{
+  "type": "way",
+  "id": 692028713,
+  "center": {
+    "lat": 32.7950825,
+    "lon": -97.2706228
+  },
+  "tags": {
+    "addr:city": "Haltom City",
+    "addr:housenumber": "5200",
+    "addr:postcode": "76117",
+    "addr:state": "TX",
+    "addr:street": "Belknap Street",
+    "amenity": "fast_food",
+    "brand": "Jack in the Box",
+    "brand:wikidata": "Q1538507",
+    "building": "yes",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "Jack in the Box",
+    "phone": "+1 817-831-8378",
+    "takeaway": "yes",
+    "website": "https://locations.jackinthebox.com/us/tx/haltom-city/5200-e-belknap-st"
+  }
+},
+{
+  "type": "way",
+  "id": 692036620,
+  "center": {
+    "lat": 32.8137249,
+    "lon": -97.4103189
+  },
+  "tags": {
+    "addr:city": "Lake Worth",
+    "addr:housenumber": "3543",
+    "addr:postcode": "76135",
+    "addr:state": "TX",
+    "addr:street": "Jim Wright Freeway",
+    "amenity": "restaurant",
+    "brand": "Denny's",
+    "brand:wikidata": "Q1189695",
+    "building": "yes",
+    "cuisine": "american",
+    "name": "Denny's"
+  }
+},
+{
+  "type": "way",
+  "id": 707085849,
+  "center": {
+    "lat": 32.8526576,
+    "lon": -97.3115451
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "5845",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "Sandshell Drive",
+    "amenity": "restaurant",
+    "brand": "Saltgrass Steak House",
+    "brand:wikidata": "Q7406113",
+    "building": "yes",
+    "cuisine": "steak_house",
+    "name": "Saltgrass Steak House"
+  }
+},
+{
+  "type": "way",
+  "id": 707085850,
+  "center": {
+    "lat": 32.8566821,
+    "lon": -97.3121115
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6250",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "amenity": "restaurant",
+    "brand": "On The Border",
+    "brand:wikidata": "Q7091305",
+    "building": "yes",
+    "cuisine": "tex-mex",
+    "name": "On The Border",
+    "official_name": "On The Border Mexican Grill & Cantina"
+  }
+},
+{
+  "type": "way",
+  "id": 707085851,
+  "center": {
+    "lat": 32.8572822,
+    "lon": -97.3122249
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6300",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Seven Mile Cafe"
+  }
+},
+{
+  "type": "way",
+  "id": 707085852,
+  "center": {
+    "lat": 32.8577503,
+    "lon": -97.3123683
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6350",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "amenity": "restaurant",
+    "brand": "Chili's",
+    "brand:wikidata": "Q1072948",
+    "building": "yes",
+    "cuisine": "tex-mex",
+    "name": "Chili's",
+    "official_name": "Chili's Grill & Bar"
+  }
+},
+{
+  "type": "way",
+  "id": 707085853,
+  "center": {
+    "lat": 32.8584517,
+    "lon": -97.3121748
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6364",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "Sandshell Drive",
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Shady Oak Barbeque"
+  }
+},
+{
+  "type": "way",
+  "id": 709179888,
+  "center": {
+    "lat": 32.9130585,
+    "lon": -97.3083252
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "3351",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Texas Sage Trail",
+    "amenity": "restaurant",
+    "building": "yes",
+    "contact:facebook": "hgsplyco",
+    "contact:instagram": "hg_alliance",
+    "cuisine": "american;burger;chicken;grill;sandwich;sausage",
+    "email": "infodallas@hgsplyco.com",
+    "name": "HG Sply Co. - Alliance",
+    "opening_hours": "Fr-Sa 10:00-22:00; Mo-Th 10:00-21:00; Su 10:00-21:00",
+    "phone": "+1-817-518-3399",
+    "website": "https://www.hgsplyco.com/alliance",
+    "website:menu": "https://www.hgsplyco.com/_files/ugd/e1f50c_d7eeb5ee2f554dddb2e3932af4d2f045.pdf"
+  }
+},
+{
+  "type": "way",
+  "id": 709572688,
+  "center": {
+    "lat": 32.8991342,
+    "lon": -97.3260602
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building": "retail",
+    "name": "Newk's Eatery"
+  }
+},
+{
+  "type": "way",
+  "id": 713308930,
+  "center": {
+    "lat": 32.8607080,
+    "lon": -97.2878209
+  },
+  "tags": {
+    "addr:city": "Haltom City",
+    "addr:housenumber": "4540",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "Western Center Boulevard",
+    "alt_name": "Kentucky Fried Chicken",
+    "amenity": "fast_food",
+    "brand": "KFC",
+    "brand:wikidata": "Q524757",
+    "building": "yes",
+    "cuisine": "chicken",
+    "name": "KFC",
+    "takeaway": "yes",
+    "website": "https://locations.kfc.com/tx/haltom-city/4540-western-center-blvd"
+  }
+},
+{
+  "type": "way",
+  "id": 713308937,
+  "center": {
+    "lat": 32.8598555,
+    "lon": -97.2889233
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "indian",
+    "name": "Indian Kitchen",
+    "name:zh": "印度餐廳"
+  }
+},
+{
+  "type": "way",
+  "id": 713901697,
+  "center": {
+    "lat": 32.8970129,
+    "lon": -97.2889264
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "8620",
+    "addr:postcode": "76244-4920",
+    "addr:state": "TX",
+    "addr:street": "North Beach Street",
+    "alt_name": "Dairy Queen",
+    "amenity": "fast_food",
+    "brand": "DQ Grill & Chill",
+    "brand:wikidata": "Q1141226",
+    "building": "yes",
+    "cuisine": "ice_cream;burger",
+    "name": "DQ Grill & Chill",
+    "phone": "+1 817-479-3191",
+    "takeaway": "yes",
+    "website": "https://www.dairyqueen.com/locations/tx/fort-worth/8620-n-beach-st/15902"
+  }
+},
+{
+  "type": "way",
+  "id": 713901708,
+  "center": {
+    "lat": 32.8974034,
+    "lon": -97.2890394
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "building": "yes",
+    "cuisine": "mexican",
+    "name": "Tacovilla"
+  }
+},
+{
+  "type": "way",
+  "id": 746582460,
+  "center": {
+    "lat": 32.8652230,
+    "lon": -97.3138175
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "6800",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Freeway Service Road East",
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "barbecue",
+    "name": "Rudy’s Country Store & Bar-B-Q",
+    "phone": "+1-682-703-7043"
+  }
+},
+{
+  "type": "way",
+  "id": 791582441,
+  "center": {
+    "lat": 32.7883766,
+    "lon": -97.3489255
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Lonesome Dove Fort Worth"
+  }
+},
+{
+  "type": "way",
+  "id": 858333434,
+  "center": {
+    "lat": 32.7846116,
+    "lon": -97.3809381
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2236",
+    "addr:postcode": "76114",
+    "addr:state": "TX",
+    "addr:street": "Jacksboro Highway",
+    "amenity": "fast_food",
+    "branch": "Fm 199 & Fm 183",
+    "brand": "Whataburger",
+    "brand:wikidata": "Q376627",
+    "building": "yes",
+    "cuisine": "burger",
+    "drive_through": "yes",
+    "name": "Whataburger",
+    "phone": "+1 817-740-8307",
+    "takeaway": "yes",
+    "website": "https://locations.whataburger.com/tx/fort-worth/2236-jacksboro-hwy.html"
+  }
+},
+{
+  "type": "way",
+  "id": 882668066,
+  "center": {
+    "lat": 32.8813421,
+    "lon": -97.3917880
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "4500",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "West Bailey Boswell Road",
+    "amenity": "fast_food",
+    "branch": "Saginaw",
+    "brand": "Chick-fil-A",
+    "brand:wikidata": "Q491516",
+    "building": "yes",
+    "cuisine": "chicken",
+    "delivery": "yes",
+    "drive_through": "yes",
+    "indoor_seating": "yes",
+    "internet_access": "wlan",
+    "name": "Chick-fil-A",
+    "opening_hours": "Mo-Sa 06:00-22:00; Su off",
+    "phone": "+1 817-236-0130",
+    "ref": "03925",
+    "takeaway": "yes",
+    "website": "https://www.chick-fil-a.com/locations/tx/saginaw"
+  }
+},
+{
+  "type": "way",
+  "id": 906080061,
+  "center": {
+    "lat": 32.9074302,
+    "lon": -97.3182013
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "9301",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "amenity": "cafe",
+    "building": "yes",
+    "cuisine": "coffee_shop",
+    "drive_through": "yes",
+    "name": "151 Coffee",
+    "outdoor_seating": "yes",
+    "website": "https://www.151coffee.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 932975893,
+  "center": {
+    "lat": 32.7846326,
+    "lon": -97.3482425
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building:part": "yes",
+    "name": "Joe T Garcia Restaurant"
+  }
+},
+{
+  "type": "way",
+  "id": 998266827,
+  "center": {
+    "lat": 32.9055847,
+    "lon": -97.3150466
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "Chili's",
+    "brand:wikidata": "Q1072948",
+    "building": "yes",
+    "cuisine": "tex-mex",
+    "name": "Chili's",
+    "official_name": "Chili's Grill & Bar"
+  }
+},
+{
+  "type": "way",
+  "id": 1000310224,
+  "center": {
+    "lat": 32.8813244,
+    "lon": -97.3935217
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "IHOP",
+    "brand:wikidata": "Q1185675",
+    "building": "yes",
+    "cuisine": "breakfast;pancake",
+    "name": "IHOP"
+  }
+},
+{
+  "type": "way",
+  "id": 1000310226,
+  "center": {
+    "lat": 32.8803683,
+    "lon": -97.3913098
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Raising Cane's",
+    "brand:wikidata": "Q7285144",
+    "building": "yes",
+    "cuisine": "chicken",
+    "name": "Raising Cane's",
+    "official_name": "Raising Cane's Chicken Fingers",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1000310227,
+  "center": {
+    "lat": 32.8804478,
+    "lon": -97.3928704
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "4541",
+    "addr:postcode": "76179",
+    "addr:state": "TX",
+    "addr:street": "West Bailey Boswell Road",
+    "amenity": "fast_food",
+    "brand": "Burger King",
+    "brand:wikidata": "Q177054",
+    "building": "yes",
+    "cuisine": "burger",
+    "delivery": "yes",
+    "drive_through": "yes",
+    "internet_access": "wlan",
+    "name": "Burger King",
+    "opening_hours": "Mo-Th 07:00-23:00; Fr-Sa 07:00-24:00; Su 07:00-23:00",
+    "phone": "+1 817-230-4982",
+    "ref": "28626",
+    "takeaway": "yes",
+    "website": "https://www.bk.com/store-locator/store/restaurant_239073"
+  }
+},
+{
+  "type": "way",
+  "id": 1110889546,
+  "center": {
+    "lat": 32.8702485,
+    "lon": -97.2622294
+  },
+  "tags": {
+    "addr:city": "Watauga",
+    "addr:housenumber": "6850",
+    "addr:postcode": "76148",
+    "addr:state": "TX",
+    "addr:street": "Denton Highway",
+    "amenity": "fast_food",
+    "brand": "Subway",
+    "brand:wikidata": "Q244457",
+    "building": "yes",
+    "cuisine": "sandwich",
+    "name": "Subway",
+    "opening_hours": "09:00-22:00",
+    "phone": "+1 817-428-5477",
+    "takeaway": "yes",
+    "website": "https://restaurants.subway.com/united-states/tx/watauga/6850-denton-hwy"
+  }
+},
+{
+  "type": "way",
+  "id": 1131060037,
+  "center": {
+    "lat": 32.9088308,
+    "lon": -97.3183464
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "LongHorn Steakhouse",
+    "brand:wikidata": "Q3259007",
+    "building": "yes",
+    "cuisine": "steak_house",
+    "name": "LongHorn Steakhouse",
+    "source": "microsoft/BuildingFootprints"
+  }
+},
+{
+  "type": "way",
+  "id": 1131060038,
+  "center": {
+    "lat": 32.9095851,
+    "lon": -97.3183796
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "Lupe Tortilla",
+    "brand:wikidata": "Q126346007",
+    "building": "yes",
+    "cuisine": "tex-mex",
+    "name": "Lupe Tortilla",
+    "source": "microsoft/BuildingFootprints"
+  }
+},
+{
+  "type": "way",
+  "id": 1131060065,
+  "center": {
+    "lat": 32.9154640,
+    "lon": -97.3223356
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "9628",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Tehama Ridge Parkway",
+    "amenity": "fast_food",
+    "brand": "Sonic",
+    "brand:wikidata": "Q7561808",
+    "building": "yes",
+    "cuisine": "burger",
+    "drive_in": "yes",
+    "name": "Sonic",
+    "opening_hours": "Mo-Th 06:00-23:00; Fr-Sa 06:00-24:00; Su 08:00-23:00",
+    "phone": "+1 817-847-8990",
+    "source": "microsoft/BuildingFootprints",
+    "takeaway": "yes",
+    "website": "https://locations.sonicdrivein.com/tx/fortworth/9628-tehama-ridge-parkway.html"
+  }
+},
+{
+  "type": "way",
+  "id": 1145456825,
+  "center": {
+    "lat": 32.9162812,
+    "lon": -97.3159634
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2900",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Amador Drive",
+    "amenity": "restaurant",
+    "building": "yes",
+    "check_date:opening_hours": "2024-05-15",
+    "cuisine": "steak_house;salad;american",
+    "name": "Firebirds",
+    "opening_hours": "Su-Th 11:00-22:00; Fr-Sa 11:00-23:00",
+    "phone": "+1-817-770-0771",
+    "website": "https://fort-worth-alliance.firebirdsrestaurants.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 1145456826,
+  "center": {
+    "lat": 32.9155710,
+    "lon": -97.3158902
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "P.F. Chang's",
+    "brand:wikidata": "Q5360181",
+    "building": "yes",
+    "cuisine": "asian",
+    "name": "P.F. Chang's",
+    "official_name": "P.F. Chang's China Bistro"
+  }
+},
+{
+  "type": "way",
+  "id": 1246164985,
+  "center": {
+    "lat": 32.8704733,
+    "lon": -97.3147711
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "mexican",
+    "name": "Pollo Regio"
+  }
+},
+{
+  "type": "way",
+  "id": 1246164986,
+  "center": {
+    "lat": 32.8712254,
+    "lon": -97.3149378
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "7200",
+    "addr:postcode": "76137",
+    "addr:state": "TX",
+    "addr:street": "North Freeway",
+    "amenity": "fast_food",
+    "brand": "Taco Bell",
+    "brand:wikidata": "Q752941",
+    "building": "yes",
+    "cuisine": "tex-mex",
+    "name": "Taco Bell",
+    "opening_hours": "Mo-Th 09:00-03:00; Fr-Sa 09:00-04:00; Su 09:00-02:00",
+    "phone": "+1 817-306-3533",
+    "takeaway": "yes",
+    "website": "https://locations.tacobell.com/tx/fort-worth/7200-n--freeway.html"
+  }
+},
+{
+  "type": "way",
+  "id": 1262829963,
+  "center": {
+    "lat": 32.8146907,
+    "lon": -97.4143406
+  },
+  "tags": {
+    "addr:housenumber": "6010",
+    "addr:postcode": "76135",
+    "addr:street": "Azle Avenue",
+    "amenity": "fast_food",
+    "brand": "Fuzzy's Taco Shop",
+    "brand:wikidata": "Q85762348",
+    "building": "yes",
+    "cuisine": "mexican",
+    "name": "Fuzzy's Taco Shop",
+    "opening_hours": "Mo-Su 07:00-23:00",
+    "source": "microsoft/BuildingFootprints",
+    "takeaway": "yes",
+    "website": "https://www.fuzzystacoshop.com/locations/texas/lake-worth"
+  }
+},
+{
+  "type": "way",
+  "id": 1268543258,
+  "center": {
+    "lat": 32.7878850,
+    "lon": -97.3478272
+  },
+  "tags": {
+    "addr:housenumber": "122",
+    "addr:postcode": "76164",
+    "addr:street": "East Exchange Avenue",
+    "air_conditioning": "no",
+    "amenity": "restaurant",
+    "building": "commercial",
+    "craft": "brewery",
+    "indoor_seating": "yes",
+    "internet_access": "wlan",
+    "microbrewery": "yes",
+    "name": "Second Rodeo Brewery",
+    "outdoor_seating": "yes",
+    "payment:credit_cards": "yes",
+    "payment:debit_cards": "yes",
+    "phone": "+1-877-517-7548",
+    "roof:shape": "gabled",
+    "website": "https://secondrodeobrewing.com/"
+  }
+},
+{
+  "type": "way",
+  "id": 1292331680,
+  "center": {
+    "lat": 32.7959273,
+    "lon": -97.3499321
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2811",
+    "addr:postcode": "76164",
+    "addr:state": "TX",
+    "addr:street": "North Main Street",
+    "amenity": "fast_food",
+    "branch": "Stockyards",
+    "brand": "Chick-fil-A",
+    "brand:wikidata": "Q491516",
+    "building": "yes",
+    "cuisine": "chicken",
+    "delivery": "yes",
+    "drive_through": "yes",
+    "indoor_seating": "no",
+    "internet_access": "wlan",
+    "name": "Chick-fil-A",
+    "opening_hours": "Mo-Th 05:30-22:00; Fr-Sa 05:30-23:30; Su off",
+    "phone": "+1 817-945-3956",
+    "ref": "04648",
+    "takeaway": "yes",
+    "website": "https://www.chick-fil-a.com/locations/tx/stockyards"
+  }
+},
+{
+  "type": "way",
+  "id": 1315546221,
+  "center": {
+    "lat": 32.9159747,
+    "lon": -97.2546148
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Popeyes",
+    "brand:wikidata": "Q1330910",
+    "building": "yes",
+    "cuisine": "chicken",
+    "drive_through": "yes",
+    "name": "Popeyes",
+    "official_name": "Popeyes Louisiana Kitchen",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1315546222,
+  "center": {
+    "lat": 32.8870795,
+    "lon": -97.2594907
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "El Pollo Loco",
+    "brand:wikidata": "Q2353849",
+    "building": "yes",
+    "cuisine": "mexican",
+    "name": "El Pollo Loco",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1334640495,
+  "center": {
+    "lat": 32.9162048,
+    "lon": -97.3184549
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "Outback Steakhouse",
+    "brand:wikidata": "Q1064893",
+    "building": "yes",
+    "cuisine": "american;steak",
+    "name": "Outback Steakhouse",
+    "source": "microsoft/BuildingFootprints"
+  }
+},
+{
+  "type": "way",
+  "id": 1334640769,
+  "center": {
+    "lat": 32.8716789,
+    "lon": -97.3187482
+  },
+  "tags": {
+    "alt_name": "Einstein Brothers Bagels",
+    "amenity": "fast_food",
+    "brand": "Einstein Bros. Bagels",
+    "brand:wikidata": "Q5349788",
+    "building": "yes",
+    "cuisine": "bagel",
+    "name": "Einstein Bros. Bagels",
+    "source": "microsoft/BuildingFootprints",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1339601908,
+  "center": {
+    "lat": 32.8980176,
+    "lon": -97.3223556
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Portillo's",
+    "brand:wikidata": "Q3399307",
+    "building": "retail",
+    "cuisine": "hot_dog;burger",
+    "name": "Portillo's",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1341370316,
+  "center": {
+    "lat": 32.8375701,
+    "lon": -97.3239280
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Union Square",
+    "source": "microsoft/BuildingFootprints"
+  }
+},
+{
+  "type": "way",
+  "id": 1346084741,
+  "center": {
+    "lat": 32.8462732,
+    "lon": -97.2633375
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Chicken Express",
+    "brand:wikidata": "Q5096235",
+    "building": "yes",
+    "cuisine": "chicken",
+    "drive_through": "yes",
+    "name": "Chicken Express",
+    "source": "microsoft/BuildingFootprints",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1347378481,
+  "center": {
+    "lat": 32.9008918,
+    "lon": -97.3308840
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "8945",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Lower Sonoma Lane",
+    "amenity": "fast_food",
+    "brand": "Taco Bell",
+    "brand:wikidata": "Q752941",
+    "building": "yes",
+    "cuisine": "tex-mex",
+    "drive_through": "yes",
+    "name": "Taco Bell",
+    "phone": "+1 682-747-2490",
+    "source": "microsoft/BuildingFootprints",
+    "takeaway": "yes",
+    "website": "https://locations.tacobell.com/tx/fort-worth/8945-lower-sonoma-lane.html"
+  }
+},
+{
+  "type": "way",
+  "id": 1349108994,
+  "center": {
+    "lat": 32.7948865,
+    "lon": -97.3276290
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "name": "Tres Betos",
+    "source": "microsoft/BuildingFootprints"
+  }
+},
+{
+  "type": "way",
+  "id": 1424665897,
+  "center": {
+    "lat": 32.8976972,
+    "lon": -97.3184720
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Velvet Taco",
+    "brand:wikidata": "Q136400358",
+    "building": "yes",
+    "cuisine": "mexican",
+    "name": "Velvet Taco",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1444811274,
+  "center": {
+    "lat": 32.9184817,
+    "lon": -97.3160170
+  },
+  "tags": {
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "pizza",
+    "name": "Hide-Away Pizza"
+  }
+},
+{
+  "type": "way",
+  "id": 1444811408,
+  "center": {
+    "lat": 32.9151743,
+    "lon": -97.3146043
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "9649",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Sage Meadow Trail",
+    "amenity": "restaurant",
+    "building": "yes",
+    "cuisine": "burger",
+    "name": "Son of a Butcher Slider Bar"
+  }
+},
+{
+  "type": "way",
+  "id": 1444811409,
+  "center": {
+    "lat": 32.9151643,
+    "lon": -97.3148201
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2865",
+    "addr:postcode": "76177",
+    "addr:state": "TX",
+    "addr:street": "Heritage Trace Parkway",
+    "amenity": "restaurant",
+    "building": "yes",
+    "diet:healthy": "yes",
+    "name": "Original ChopShop"
+  }
+},
+{
+  "type": "way",
+  "id": 1497713339,
+  "center": {
+    "lat": 32.8250927,
+    "lon": -97.3839770
+  },
+  "tags": {
+    "addr:city": "Fort Worth",
+    "addr:housenumber": "2453",
+    "addr:postcode": "76106",
+    "addr:state": "TX",
+    "addr:street": "Northwest Loop 820",
+    "amenity": "cafe",
+    "brand": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "building": "yes",
+    "cuisine": "coffee_shop",
+    "name": "Starbucks",
+    "official_name": "Starbucks Coffee",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1568904351,
+  "center": {
+    "lat": 32.8947212,
+    "lon": -97.2747665
+  },
+  "tags": {
+    "amenity": "cafe",
+    "brand": "HTeaO",
+    "brand:wikidata": "Q129814206",
+    "building": "yes",
+    "cuisine": "coffee_shop;tea",
+    "name": "HTeaO",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 1568904355,
+  "center": {
+    "lat": 32.8948948,
+    "lon": -97.2740892
+  },
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Jack in the Box",
+    "brand:wikidata": "Q1538507",
+    "building": "yes",
+    "cuisine": "burger",
+    "name": "Jack in the Box",
+    "takeaway": "yes"
+  }
+}
+
+  ]
+}

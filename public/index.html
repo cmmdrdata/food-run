@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neighborhood Food Run - Fleet & Drone Empire</title>
+  <style>
+    html, body { height: 100%; margin: 0; padding: 0; font-family: Arial, sans-serif; overflow: hidden; }
+    #map { display: block; height: 100%; width: 100%; cursor: pointer; touch-action: none; }
+    
+    #hud {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.55);
+      padding: 15px 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      min-width: 290px;
+    }
+    #hud h3 { margin: 0 0 8px 0; font-size: 16px; }
+    #hud div { margin-bottom: 6px; font-size: 14px; }
+
+    .cash-text { color: #15803d; font-size: 16px; font-weight: bold; }
+    .networth-text { color: #0f766e; font-size: 15px; font-weight: bold; }
+    .fleet-text { color: #1d4ed8; font-weight: bold; }
+    .drone-text { color: #9333ea; font-weight: bold; }
+    .fuel-text { color: #d97706; font-weight: bold; font-size: 13px; }
+    .charging-text { color: #d97706; font-weight: bold; font-size: 12px; }
+
+    .hire-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      margin-bottom: 4px;
+    }
+
+    .btn-hud {
+      background: #22c55e;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      display: none;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .btn-hud:hover { background: #16a34a; }
+    .btn-drone { background: #a855f7; }
+    .btn-drone:hover { background: #9333ea; }
+    .btn-base { background: #0284c7; }
+    .btn-base:hover { background: #0369a1; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    .status-driving { background: #dcfce7; color: #166534; }
+    .status-idle { background: #fef08a; color: #854d0e; }
+    .status-refuel { background: #ffedd5; color: #c2410c; }
+    .status-error { background: #fee2e2; color: #991b1b; }
+
+    .speed-control {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #ddd;
+    }
+    .speed-control label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+    .speed-control input[type=range] { width: 100%; cursor: pointer; }
+
+    #controls {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: rgba(0, 0, 0, 0.85);
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    #offscreen-arrow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 80px;
+      height: 80px;
+      margin-top: -40px;
+      margin-left: -40px;
+      z-index: 9;
+      pointer-events: none;
+      display: none;
+      opacity: 0.7;
+      transition: transform 0.1s linear;
+    }
+
+    #hud { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); transition: background 0.15s; }
+    #hud:hover { background: rgba(255, 255, 255, 0.85); }
+    #hud h3 { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    #btn-min, #btn-settings, #btn-report { width: 26px; height: 26px; border: none; border-radius: 4px; background: rgba(0,0,0,0.1); font-size: 16px; line-height: 1; cursor: pointer; }
+    #hud.minimized { min-width: 0; padding: 8px 12px; }
+    #hud.minimized > :not(h3):not(#cash-line):not(#advice) { display: none; }
+    #hud.minimized > * { margin-bottom: 0; }
+    #advice { display: block; width: 100%; max-width: 290px; box-sizing: border-box; margin-top: 8px; padding: 6px 9px; border: 1px solid #fcd34d; border-radius: 6px; background: #fffbeb; color: #78350f; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+    #advice[hidden], #report[hidden] { display: none; }
+    #report { position: absolute; top: 88px; right: 15px; z-index: 11; width: 330px; max-width: calc(100vw - 30px); max-height: calc(100vh - 103px); overflow-y: auto; box-sizing: border-box; padding: 14px 16px; border-radius: 8px; background: rgba(255,255,255,0.96); box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 13px; }
+    #report h3 { display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; font-size: 16px; }
+    #report button { border: none; border-radius: 4px; background: rgba(0,0,0,0.1); padding: 5px 10px; font-size: 13px; cursor: pointer; }
+    #report button:disabled { opacity: 0.5; cursor: default; }
+    #report table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+    #report th, #report td { padding: 4px 2px; border-bottom: 1px solid #e5e5e5; text-align: right; }
+    #report th[scope=row] { text-align: left; font-weight: normal; }
+    #report td { font-weight: bold; }
+    #report tr.main > * { background: #fef9c3; }
+    #report-advice { margin: 0; font-weight: bold; }
+    #report-period { margin: 0 0 8px; color: #555; }
+    #report .sell-row { display: flex; gap: 6px; }
+    #report .sell-row button:nth-child(2) { flex: 1; }
+    #report button.sure { background: #b91c1c; color: #fff; }
+    #replace-taxis { width: 100%; }
+    #replace-row[hidden] { display: none; }
+    #report .who { margin: 3px 0 9px; color: #555; font-size: 12px; }
+    #review { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.35); }
+    #review [hidden], #review[hidden], #report-bench[hidden] { display: none !important; }
+    #review-card { width: 300px; max-width: calc(100vw - 30px); max-height: calc(100vh - 30px); overflow-y: auto; box-sizing: border-box; padding: 16px 18px; border-radius: 10px; background: #111827; color: #fff; font-size: 13px; box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
+    #review-step { color: #94a3b8; margin-bottom: 3px; }
+    #review-name { font-size: 17px; }
+    #review-rows { display: grid; grid-template-columns: auto auto; gap: 4px 10px; margin: 11px 0; }
+    #review-rows dt { color: #94a3b8; }
+    #review-rows dd { margin: 0; text-align: right; font-weight: bold; }
+    #review-note { margin: 0 0 11px; color: #cbd5e1; }
+    #review .pair { display: flex; gap: 8px; margin-bottom: 8px; }
+    #review button { flex: 1; width: 100%; padding: 8px 6px; border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; background: rgba(255,255,255,0.08); color: #fff; font: inherit; cursor: pointer; }
+    #review button:hover, #review button:focus-visible { background: rgba(255,255,255,0.22); }
+    #review-choices button { font-weight: bold; }
+    #review #review-keep { background: #15803d; }
+    #review #review-drop, #review #review-confirm { background: #b91c1c; }
+    #review button.chosen { outline: 2px solid #fff; }
+    #review #review-confirm { margin-bottom: 8px; font-weight: bold; }
+    .hud-buttons { white-space: nowrap; }
+    #settings { position: absolute; top: 88px; right: 15px; z-index: 11; width: 300px; max-width: calc(100vw - 30px); max-height: calc(100vh - 103px); overflow-y: auto; box-sizing: border-box; padding: 14px 16px; border-radius: 8px; background: rgba(255,255,255,0.94); box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 13px; }
+    #settings[hidden] { display: none; }
+    #settings h3 { display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; font-size: 16px; }
+    #settings button { border: none; border-radius: 4px; background: rgba(0,0,0,0.1); padding: 5px 10px; font-size: 13px; cursor: pointer; }
+    #settings fieldset { margin: 0 0 10px; padding: 6px 10px 8px; border: 1px solid #d4d4d4; border-radius: 6px; }
+    #settings legend { font-weight: bold; padding: 0 4px; }
+    #settings label { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: 4px; }
+    #settings input { width: 100%; margin: 3px 0; cursor: pointer; }
+    #settings input[type=checkbox] { width: 18px; height: 18px; margin: 0 0 0 8px; order: 1; }
+    #settings label:has([type=checkbox]) { justify-content: flex-start; }
+    #settings label:has([type=checkbox]) strong { margin-left: auto; }
+    #weather { position: absolute; top: 15px; right: 15px; z-index: 10; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; width: 215px; }
+    #wind { display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 100%; height: 62px; padding: 8px 12px; border-radius: 8px; background: rgba(255,255,255,0.75); box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 14px; }
+    #tip { position: absolute; top: 0; left: 0; z-index: 12; width: 230px; box-sizing: border-box; padding: 9px 12px; border-radius: 8px; background: rgba(17,24,39,0.92); color: #fff; font-size: 12px; pointer-events: none; box-shadow: 0 3px 10px rgba(0,0,0,0.4); }
+    #tip[hidden], #tip [hidden] { display: none; }
+    #tip.touchable { pointer-events: auto; }
+    #tip-driver { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; color: #94a3b8; }
+    #tip-name { min-width: 0; padding: 2px 6px; border: 1px solid rgba(255,255,255,0.25); border-radius: 5px; background: rgba(255,255,255,0.08); color: #fff; font-family: inherit; font-size: 12px; font-weight: bold; text-align: right; overflow-wrap: anywhere; cursor: pointer; }
+    #tip-name:hover, #tip-name:focus-visible { background: rgba(255,255,255,0.22); }
+    #tip-name-input { width: 150px; box-sizing: border-box; padding: 2px 6px; border: 1px solid #60a5fa; border-radius: 5px; background: #fff; color: #111827; font-family: inherit; font-size: 12px; font-weight: bold; }
+    #tip-buttons { display: flex; gap: 6px; margin-top: 9px; }
+    #tip-buttons button { flex: 1; padding: 4px 3px; border: 1px solid rgba(255,255,255,0.25); border-radius: 5px; background: rgba(255,255,255,0.08); color: #fff; font-family: inherit; font-size: 12px; cursor: pointer; }
+    #tip-buttons button:hover, #tip-buttons button:focus-visible { background: rgba(255,255,255,0.22); }
+    #tip-buttons button.sure { background: #b91c1c; font-weight: bold; }
+    #tip-buttons button:disabled { opacity: 0.6; cursor: default; }
+    #tip-title { font-size: 14px; }
+    #tip-status { margin: 2px 0 7px; color: #cbd5e1; }
+    #tip-gauge { height: 7px; margin-top: 3px; border-radius: 4px; background: rgba(255,255,255,0.2); overflow: hidden; }
+    #tip-level { height: 100%; border-radius: 4px; }
+    #tip-rows { display: grid; grid-template-columns: auto auto; gap: 3px 8px; margin: 8px 0 0; }
+    #tip-rows dt { color: #94a3b8; }
+    #tip-rows dd { margin: 0; text-align: right; font-weight: bold; }
+    #clock { box-sizing: border-box; width: 100%; padding: 6px 12px; border-radius: 8px; background: rgba(255,255,255,0.8); box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 12px; color: #444; }
+    #clock-time { font-size: 15px; color: #111; margin-right: 4px; }
+    #clock.busy #clock-demand { color: #c2410c; font-weight: bold; }
+    #need-vehicles { box-sizing: border-box; width: 100%; padding: 8px 12px; border-radius: 8px; background: rgba(185,28,28,0.93); color: #fff; font-size: 13px; font-weight: bold; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+    #need-vehicles[hidden], #news[hidden] { display: none; }
+    #news { box-sizing: border-box; width: 100%; padding: 8px 12px; border-radius: 8px; background: rgba(30,41,59,0.93); color: #fff; font-size: 13px; font-weight: bold; white-space: pre-line; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+    #ice { box-sizing: border-box; width: 100%; padding: 9px 12px; border-radius: 8px; background: rgba(224,242,254,0.95); color: #0c4a6e; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+    #ice[hidden] { display: none; }
+    #ice-count { margin: 3px 0 7px; }
+    #ice-choices { display: flex; flex-direction: column; gap: 4px; }
+    #ice button { padding: 5px 8px; border: 1px solid #7dd3fc; border-radius: 5px; background: #fff; color: #0c4a6e; font: inherit; cursor: pointer; }
+    #ice button:hover { background: #e0f2fe; }
+    #ice button[aria-pressed=true] { background: #0369a1; border-color: #0369a1; color: #fff; font-weight: bold; }
+    #map-choices { display: flex; gap: 6px; margin: 4px 0; }
+    #map-choices button { flex: 1; }
+    #map-choices button[aria-pressed=true] { background: #0369a1; color: #fff; font-weight: bold; }
+    #maps .who { color: #555; font-size: 12px; }
+    #ice-now { margin-bottom: 4px; }
+    #news > * { display: block; }
+    #news button { width: 100%; margin: 0 0 4px; padding: 0; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    #news button:hover, #news button:focus-visible { text-decoration: underline; }
+    #rain { padding: 5px 12px; border-radius: 14px; background: rgba(30,41,59,0.85); color: #fff; font-size: 13px; font-weight: bold; }
+    #rain[hidden] { display: none; }
+    #wind[hidden] { display: none; }
+    #wind svg { flex: none; width: 40px; height: 40px; }
+    #wind-info { flex: 1; }
+    #wind-gauge { height: 8px; margin: 5px 0 2px; border-radius: 4px; background: rgba(0,0,0,0.15); overflow: hidden; }
+    #wind-level { height: 100%; width: 0; border-radius: 4px; }
+    #wind-scale { display: flex; justify-content: space-between; font-size: 10px; color: #555; }
+    @media (max-width: 600px) { #weather { top: auto; right: auto; left: 15px; bottom: 90px; align-items: flex-start; } #settings, #report { top: 15px; max-height: calc(100vh - 30px); } }
+    #settings p { margin: 0 0 10px; color: #555; }
+    #map-buttons { position: absolute; right: 15px; bottom: 40px; z-index: 10; display: flex; flex-direction: column; gap: 6px; }
+    #map-buttons button { width: 38px; height: 38px; border: none; border-radius: 6px; background: #fff; font-size: 20px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
+    #attribution { position: absolute; right: 0; bottom: 0; z-index: 10; background: rgba(255,255,255,0.8); padding: 2px 6px; font-size: 11px; }
+  </style>
+</head>
+<body>
+
+  <div id="hud">
+    <h3>🚗 Food Run Express <span class="hud-buttons"><button id="btn-mute" title="Mute sound" aria-label="Mute sound" aria-pressed="false">🔊</button> <button id="btn-report" title="Fleet report" aria-label="Fleet report" aria-expanded="false">📊</button> <button id="btn-settings" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button> <button id="btn-min" title="Minimize scoreboard" aria-label="Minimize scoreboard" aria-expanded="true">−</button></span></h3>
+    <div id="cash-line">Available Cash: <span class="cash-text">$<span id="available-cash">0</span></span></div>
+    <div>Net Worth: <span class="networth-text">$<span id="net-worth">0</span></span></div>
+
+    <div>Your Fuel Tank: <span class="fuel-text">⛽ <span id="player-fuel">5</span>/<span id="player-fuel-max">5</span> Runs</span></div>
+    
+    <div class="hire-container">
+      <div>
+        Active Cars: <span class="fleet-text"><span id="driver-count">1</span></span>
+        <span class="charging-text">(Servicing: <span id="refueling-car-count">0</span>)</span>
+      </div>
+      <button id="btn-hire" class="btn-hud" title="Hire AI Driver ($50)">+ Car ($50)</button>
+    </div>
+
+    <div class="hire-container">
+      <div>Car Garages: <strong id="garage-count">0</strong></div>
+    </div>
+
+    <div class="hire-container">
+      <div>
+        Active Drones: <span class="drone-text"><span id="drone-count">0</span></span>
+        <span class="charging-text">(Charging: <span id="charging-drone-count">0</span>)</span>
+      </div>
+      <button id="btn-drone" class="btn-hud btn-drone" title="Hire Drone ($100)">+ Drone ($100)</button>
+    </div>
+
+    <div class="hire-container">
+      <div>Drone Bases: <strong id="base-count">1</strong></div>
+      <button id="btn-base" class="btn-hud btn-base" title="Place Drone Base ($250)">+ Add Base ($250)</button>
+    </div>
+
+    <div>In for Repairs: <strong id="repair-count">0</strong></div>
+    <div>Deliveries Completed: <strong id="score">0</strong></div>
+    <div>Current Goal: <span id="target">Locating road...</span></div>
+    <div>Distance to Goal: <strong id="goal-dist">0.0</strong> mi</div>
+    <div>State: <span id="status" class="status-badge status-idle">Click target or map to navigate!</span></div>
+
+    <button id="advice" title="Open the fleet report" hidden></button>
+
+    <div class="speed-control">
+      <label for="speedSlider">Game Speed: <span id="speedVal">1.0</span>x</label>
+      <input type="range" id="speedSlider" min="0.1" max="3.0" value="1.0" step="0.1" autocomplete="off">
+    </div>
+  </div>
+
+  <svg id="offscreen-arrow" viewBox="0 0 100 100">
+    <polygon points="50,5 90,85 50,68 10,85" fill="#ef4444" stroke="#ffffff" stroke-width="4"/>
+  </svg>
+
+  <div id="controls">
+    <strong id="controls-text">👉 Click on the food or the glowing house to route directly!</strong>
+  </div>
+
+  <canvas id="map"></canvas>
+
+  <div id="tip" hidden>
+    <strong id="tip-title"></strong>
+    <div id="tip-status"></div>
+    <div id="tip-fuel"></div>
+    <div id="tip-gauge"><div id="tip-level"></div></div>
+    <div id="tip-driver" hidden><span>Driver</span><button id="tip-name" title="Change this driver's name"></button><input id="tip-name-input" maxlength="24" aria-label="Driver's name" autocomplete="off" spellcheck="false" hidden></div>
+    <dl id="tip-rows"></dl>
+    <div id="tip-buttons" hidden><button id="tip-warn" title="One in four warnings improves their driving style"></button><button id="tip-fire"></button></div>
+  </div>
+
+  <div id="weather">
+  <div id="wind" role="img" aria-label="Wind meter" title="The arrow shows which way the wind is blowing">
+    <svg viewBox="0 0 40 40">
+      <circle cx="20" cy="20" r="18.5" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+      <text x="20" y="8.5" text-anchor="middle" font-size="7" fill="#64748b">N</text>
+      <g id="wind-arrow" style="transform-origin: 20px 20px"><path d="M20 9 L26 20 L21.8 18.5 L21.8 31 L18.2 31 L18.2 18.5 L14 20 Z" fill="#0284c7"/></g>
+    </svg>
+    <div id="wind-info">
+      <strong id="wind-text">0 mph</strong>
+      <div id="wind-gauge"><div id="wind-level"></div></div>
+      <div id="wind-scale"><span>0</span><span>max <span id="wind-max">30</span></span></div>
+    </div>
+  </div>
+  <div id="clock">
+    <strong id="clock-time"></strong> <span id="clock-demand"></span>
+    <div id="clock-orders"></div>
+  </div>
+  <div id="rain" role="status" hidden></div>
+  <div id="ice" hidden>
+    <strong id="ice-text" role="status"></strong>
+    <div id="ice-count"></div>
+    <div id="ice-choices" role="group" aria-label="Which taxis drive on the ice"><button id="ice-park"></button><button id="ice-careful"></button><button id="ice-all"></button></div>
+  </div>
+  <div id="news" role="status" hidden></div>
+  <div id="need-vehicles" role="status" hidden>🚨 <span id="need-text"></span></div>
+  </div>
+
+  <div id="settings" role="region" aria-label="Game settings" hidden>
+    <h3>⚙ Settings <button class="settings-close" aria-label="Close settings">✕</button></h3>
+    <fieldset id="maps"><legend>🗺️ Map</legend><div id="map-choices"></div><div class="who">Each map is its own game, saved separately.</div></fieldset>
+    <div class="settings-body"></div>
+    <button id="ice-now">🧊 Start an ice storm now</button>
+    <p>Range changes apply from the next order.</p>
+    <button class="settings-reset">Reset to defaults</button>
+  </div>
+
+  <div id="report" role="region" aria-label="Fleet report" hidden>
+    <h3>📊 Fleet report <button id="report-close" aria-label="Close fleet report">✕</button></h3>
+    <p id="report-advice"></p>
+    <table>
+      <tr><th scope="row">Share of time</th><th scope="col">Taxis</th><th scope="col">Drones</th></tr>
+      <tr class="main"><th scope="row">Waiting for an order</th><td id="report-car-idle"></td><td id="report-drone-idle"></td></tr>
+      <tr><th scope="row">Delivering</th><td id="report-car-work"></td><td id="report-drone-work"></td></tr>
+      <tr><th scope="row">Charging or getting gas</th><td id="report-car-service"></td><td id="report-drone-service"></td></tr>
+      <tr><th scope="row">Repairs</th><td id="report-car-repair"></td><td id="report-drone-repair"></td></tr>
+      <tr><th scope="row">Grounded by rain</th><td id="report-car-rain"></td><td id="report-drone-rain"></td></tr>
+      <tr><th scope="row">Each earns a day</th><td id="report-car-pay"></td><td id="report-drone-pay"></td></tr>
+      <tr><th scope="row">Each costs a day</th><td id="report-car-costs"></td><td id="report-drone-costs"></td></tr>
+    </table>
+    <p id="report-period"></p>
+    <div id="replace-row" hidden><button id="replace-taxis"></button><div class="who">Trades in the old taxis. Drivers keep their jobs.</div></div>
+    <p id="report-bench" hidden></p>
+    <div class="sell"><div class="sell-row"><button id="less-car" aria-label="Sell one fewer">−</button><button id="sell-car"></button><button id="more-car" aria-label="Sell one more">+</button></div>
+      <div class="who" id="who-car"></div><div class="sell-row"><button id="less-drone" aria-label="Sell one fewer">−</button><button id="sell-drone"></button><button id="more-drone" aria-label="Sell one more">+</button></div>
+      <div class="who" id="who-drone"></div></div>
+  </div>
+
+  <div id="review" role="dialog" aria-modal="true" aria-labelledby="review-step" hidden>
+    <div id="review-card">
+      <div id="review-step"></div>
+      <strong id="review-name"></strong>
+      <dl id="review-rows"></dl>
+      <p id="review-note"></p>
+      <div id="review-choices" class="pair"><button id="review-keep">Keep driver</button><button id="review-drop">Let go</button></div>
+      <div id="review-rest" class="pair"><button id="review-keep-rest"></button><button id="review-drop-rest"></button></div>
+      <button id="review-confirm"></button>
+      <button id="review-back"></button>
+    </div>
+  </div>
+
+  <div id="map-buttons">
+    <button id="btn-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+    <button id="btn-zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+    <button id="btn-follow" title="Follow my car" aria-label="Follow my car">◎</button>
+  </div>
+  <div id="attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div>
+
+  <script>
+    /* Which map to play: each has its own data files and its own saved game */
+    const MAPS = { fortworth: { name: "Fort Worth", folder: "", extra: ["places"] }, island: { name: "Lake island", folder: "island/" } };
+    let MAP_ID = "fortworth";
+    try { if (MAPS[localStorage.getItem("food_run_map")]) MAP_ID = localStorage.getItem("food_run_map"); } catch (e) { /* first map */ }
+    for (const file of ["mapdata", "homes", "addresses", ...(MAPS[MAP_ID].extra || [])]) document.write(`<script src="${MAPS[MAP_ID].folder}${file}.js"><\/script>`);
+  </script>
+  <script src="map.js"></script>
+  <script src="island.js"></script>
+  <script src="houses.js"></script>
+  <script src="art.js"></script>
+  <script src="stations.js"></script>
+  <script src="buildings.js"></script>
+  <script src="drivers.js"></script>
+  <script src="settings.js"></script>
+  <script src="wind.js"></script>
+  <script src="rain.js"></script>
+  <script src="ice.js"></script>
+  <script src="maintenance.js"></script>
+  <script src="orders.js"></script>
+  <script src="stats.js"></script>
+  <script src="review.js"></script>
+  <script src="sky.js"></script>
+  <script src="tooltip.js"></script>
+  <script src="traffic.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
