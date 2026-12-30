@@ -86,18 +86,15 @@ const CarWashes = {
     if (hired) hired.work.utilities += washBill(gallons, kwh);
     if (hired) hired.work[ours ? "mine" : "customers"] += cars;
     for (const k in SUPPLIES) {
-      const before = w.supplies[k], after = before - cars / SUPPLIES[k].washes, name = SUPPLIES[k].name.toLowerCase();
+      const before = w.supplies[k], after = before - cars / SUPPLIES[k].washes;
       w.supplies[k] = after < 1e-6 ? 0 : after;
-      if (before > 0 && !w.supplies[k]) {
-        if (hired) hired.work.ranOut++;
-        news.add(`🚫 ${w.name} is out of ${name} and had to close. Click here to refill it.`, w);
-      } else if (!hired && before > SUPPLY_LOW && after <= SUPPLY_LOW) news.add(`${SUPPLIES[k].icon} ${w.name} is running low on ${name}. Click here to refill it.`, w);
+      if (before > 0 && !w.supplies[k] && hired) hired.work.ranOut++;
     }
   },
   refillCost: (w, what = Object.keys(SUPPLIES)) => Math.ceil(what.reduce((sum, k) => sum + (1 - w.supplies[k]) * SUPPLIES[k].price, 0) - 1e-6),
   /* Returns what it cost: 0 if there was nothing to do, or not enough cash */
-  refill(w, what) {
-    const cost = this.refillCost(w, what);
+  refill(w, what, price = 1) {
+    const cost = Math.ceil(this.refillCost(w, what) * price);
     if (!w.owned || !cost || cash < cost) return 0;
     payExpense(cost);
     w.earned -= cost;
@@ -117,13 +114,35 @@ const CarWashes = {
     return most ? `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}, with ${commas(most)} car${most === 1 ? "" : "s"}` : null;
   },
   needing: () => businesses.list.filter(b => b.kind === "wash" && (CarWashes.closed(b) || !washManager.hired && Object.values(b.supplies).some(level => level <= SUPPLY_LOW))),
+  /* The warning at the right stays until it is closed or there is nothing left to warn about. It comes back for another wash, or when one that was
+     running low has to close. hush: what the player closed it for */
+  warnings() {
+    const need = this.needing();
+    for (const w of this.list) if (w.hush && !need.includes(w)) w.hush = null;
+    return need.filter(w => w.hush !== "closed" && !(w.hush === "low" && !this.closed(w)));
+  },
+  drawWarning() {
+    const list = this.warnings(), low = w => Object.keys(SUPPLIES).filter(k => w.supplies[k] <= SUPPLY_LOW).map(k => `${SUPPLIES[k].name.toLowerCase()} ${supplyPercent(w.supplies[k])}%`).join(", ");
+    $("supplies").hidden = !list.length;
+    if (!list.length) return;
+    const shut = list.filter(this.closed).length, cost = list.reduce((sum, w) => sum + this.refillCost(w), 0);
+    setText("supplies-text", shut ? `🚫 ${shut === 1 ? "A car wash of yours has" : `${shut} of your car washes have`} closed: out of supplies` : `🧴 ${list.length === 1 ? "A car wash of yours is" : `${list.length} of your car washes are`} low on supplies`);
+    fillRows("supplies-rows", list.map(w => [`${w.name}, ${streetOf(w)}`, low(w)]));
+    setText("supplies-refill", cash < cost ? `You need $${commas(cost)}` : `Refill for $${commas(cost)}`);
+    $("supplies-refill").disabled = cash < cost;
+  },
+  listen() {
+    $("supplies-refill").onclick = () => { for (const w of this.warnings()) this.refill(w); this.drawWarning(); save(); };
+    $("supplies-close").onclick = () => { for (const w of this.warnings()) w.hush = this.closed(w) ? "closed" : "low"; this.drawWarning(); save(); };
+  },
   drawNeed() {
+    this.drawWarning();
     const need = this.needing(), shut = need.filter(this.closed).length, n = shut || need.length;
     $("btn-supplies").hidden = !n;
     setText("btn-supplies", `🧴 ${n} car wash${n === 1 ? "" : "es"} ${shut ? "closed: no supplies" : `need${n === 1 ? "s" : ""} supplies`}`);
   },
   bookToSave() {
-    return { hour: this.hour, since: this.since, washes: this.list.map(w => ({ ...World.toLatLng(w), supplies: w.supplies, book: w.book, customers: w.customers, taxis: w.taxis, gallons: w.gallons, kwh: w.kwh, owed: w.owed })) };
+    return { hour: this.hour, since: this.since, washes: this.list.map(w => ({ ...World.toLatLng(w), supplies: w.supplies, book: w.book, customers: w.customers, taxis: w.taxis, gallons: w.gallons, kwh: w.kwh, owed: w.owed, hush: w.hush || undefined })) };
   },
   restoreBook(s) {
     if (!s || !Array.isArray(s.washes)) return;
@@ -136,6 +155,7 @@ const CarWashes = {
       if (Array.isArray(saved.book) && saved.book.length === 24 && saved.book.every(h => Array.isArray(h) && [4, 6].includes(h.length) && h.every(Number.isFinite))) w.book = saved.book.map(h => h.length === 4 ? [...h, 0, 0] : h);
       for (const k of ["customers", "gallons", "kwh", "owed"]) w[k] = +saved[k] || 0;
       w.taxis = +saved.taxis || 0;
+      if (["low", "closed"].includes(saved.hush)) w.hush = saved.hush;
     }
   },
   price: wash => wash.owned ? WASH_PRICE.own : WASH_PRICE.other,

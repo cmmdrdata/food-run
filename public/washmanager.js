@@ -1,18 +1,17 @@
-/* A manager for all of the player's car washes, hired on the Car washes tab of the report. They buy supplies before a wash runs out. */
+/* A manager for all of the player's car washes, hired on the Managers tab of the report. They buy supplies before a wash runs out. */
 
-const WASH_MANAGER_LEVEL = 0.15;                     // refills whatever is down to this share of a full stock
 const WASH_REPORT_REFILLS = 8;                       // the latest ones, listed in their report
 /* What they have done. ranOut: how often a wash had to close for lack of supplies */
 const newWashWork = () => ({ from: day.elapsed, mine: 0, customers: 0, refills: 0, spent: 0, utilities: 0, ranOut: 0, income: 0, list: [] });
 
 const washManager = {
-  hired: null, sureUntil: 0,                         // hired: { name, since, cost, work }, cost: what they have been paid so far
+  hired: null, sureUntil: 0,                         // hired: { name, stars, since, cost, work }, cost: what they have been paid so far
   mine: () => businesses.list.filter(b => b.kind === "wash"),
-  share(b) { return this.hired && b.kind === "wash" ? MANAGER_SHARE : 0; },
-  hire() {
+  share(b) { return this.hired && b.kind === "wash" ? skillOf(this.hired, "share") : 0; },
+  hire(who) {
     if (this.hired || !this.mine().length) return;
-    this.hired = { name: chefs.newName(), since: day.elapsed, cost: 0, work: newWashWork() };
-    news.add(`🧑‍💼 ${this.hired.name} now manages your car washes, and will keep them stocked.`);
+    this.hired = { ...newManager(who), since: day.elapsed, cost: 0, work: newWashWork() };
+    news.add(`🧑‍💼 ${this.hired.name} now manages your car washes ${starText(this.hired.stars)}, and will keep them stocked.`);
     save();
   },
   /* After a second click */
@@ -26,9 +25,9 @@ const washManager = {
   update() {
     if (!this.hired) return;
     for (const w of this.mine()) {
-      const low = Object.keys(SUPPLIES).filter(k => w.supplies[k] <= WASH_MANAGER_LEVEL);
+      const low = Object.keys(SUPPLIES).filter(k => w.supplies[k] <= skillOf(this.hired, "refill"));
       if (!low.length) continue;
-      const cost = CarWashes.refill(w, low), { work } = this.hired;
+      const cost = CarWashes.refill(w, low, skillOf(this.hired, "price")), { work } = this.hired;
       if (!cost) continue;                           // not enough cash yet
       work.refills++; work.spent += cost;
       work.list.unshift({ at: day.elapsed, name: w.name, what: low.map(k => SUPPLIES[k].name).join(", "), cost });
@@ -53,18 +52,18 @@ const washManager = {
     ];
   },
   draw(on) {
-    const { hired } = this, mine = this.mine(), part = `${MANAGER_SHARE * 100}%`, sure = performance.now() < this.sureUntil;
+    const { hired } = this, mine = this.mine(), part = managerCut(hired), sure = performance.now() < this.sureUntil;
     $("wash-manager").hidden = !on;
     $("wash-manager-report").hidden = !on || !hired;
     if (!on) return;
-    const daily = `about $${commas(Math.round(mine.reduce((sum, b) => sum + businesses.perDay(b), 0) * MANAGER_SHARE))} a day`;
+    const daily = `about $${commas(Math.round(mine.reduce((sum, b) => sum + businesses.perDay(b), 0) * payOf(hired)))} a day`;
     setText("wash-manager-text", hired ? `🧑‍💼 ${hired.name} manages your car washes for ${part} of their income: ${daily}, $${commas(Math.floor(hired.cost))} so far. You pay for supplies, water and electricity.`
-      : `🧑‍💼 No manager. One takes ${part} of the income of all your car washes${mine.length ? ` (${daily})` : ""}, and buys supplies for you before they run out.`);
-    setText("wash-manager-button", hired ? sure ? "Click again" : "Let go" : "Hire a manager");
+      : `🧽 No car wash manager. One takes ${part} of the income of all your car washes${mine.length ? ` (${daily} for 3 stars)` : ""}, and buys supplies for you before they run out.`);
+    setText("wash-manager-button", hired ? sure ? "Click again" : "Let go" : "Hire a random car wash manager");
     $("wash-manager-button").disabled = !hired && !mine.length;
     $("wash-manager-button").classList.toggle("sure", !!hired && sure);
     if (!hired) return;
-    setText("wash-manager-title", `📋 How ${hired.name} is doing`);
+    setText("wash-manager-title", `📋 How ${hired.name} is doing ${starText(hired.stars)}`);
     setText("wash-manager-from", `Managing for ${manager.time(hired.since)}.`);
     fillRows("wash-manager-rows", this.rows());
     fillRows("wash-manager-refills", hired.work.list.map(r => [timeAgo(r.at), r.name, r.what, `$${commas(r.cost)}`]));
@@ -77,7 +76,7 @@ const washManager = {
     const work = newWashWork();
     for (const k in work) if (k !== "list" && s.work && Number.isFinite(s.work[k])) work[k] = s.work[k];
     if (s.work && Array.isArray(s.work.list)) work.list = s.work.list.filter(r => r && r.name && r.what && Number.isFinite(r.cost)).slice(0, WASH_REPORT_REFILLS);
-    this.hired = { name: s.name, since: +s.since || 0, cost: +s.cost || 0, work };
+    this.hired = { name: s.name, stars: starsOf(s.stars), since: +s.since || 0, cost: +s.cost || 0, work };
   }
 };
 /* Who gets a share of what a business takes in */

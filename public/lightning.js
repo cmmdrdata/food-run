@@ -19,7 +19,7 @@ const lightning = {
   strike(d) {
     this.add({ ...d.pos }, true);
     this.thunder();
-    d.crash("after being struck by lightning", `⚡ Drone ${d.number} was struck by lightning and can't be repaired.`);
+    d.crash("after being struck by lightning", `⚡ ${droneName(d.number)} was struck by lightning and can't be repaired.`);
   },
 
   /* `pos` is on the map; the shape is in pixels above it, so that it looks the same at any zoom */

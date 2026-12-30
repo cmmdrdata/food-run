@@ -115,7 +115,7 @@ const packages = {
 
   info(o) {
     const d = drones.find(d => d.chargedFor === o);
-    return { title: `${o.dish.emoji} ${o.dish.name}`, status: d ? `Drone ${d.number} is charging up for it` : `Needs a v${PACKAGE_VERSION} or v${DRONE_VERSIONS} drone`,
+    return { title: `${o.dish.emoji} ${o.dish.name}`, status: d ? `${droneName(d.number)} is charging up for it` : `Needs a v${PACKAGE_VERSION} or v${DRONE_VERSIONS} drone`,
       rows: [["Pick up at", o.place.name], ["Goes to", this.goesTo(o)], ["Distance", `${(dist(o.place, o.dest.home) / 1609.34).toFixed(1)} mi`], ["Fee", `$${o.dish.fee}`], ["Waits for", minutes(Math.max(0, o.left))]] };
   },
   /* The hospital or airport a package is on its way to */

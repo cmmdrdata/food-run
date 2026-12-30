@@ -18,6 +18,7 @@ const hangar = {
   addCrash(d, cause) {
     this.crashed.unshift({ number: d.number, version: d.version, cause, place: this.placeOf(d.pos), at: day.elapsed, deliveries: d.done });
     this.crashed.length = Math.min(this.crashed.length, MOST_CRASHED);
+    droneManager.crashed(cause);
   },
   /* Roughly where: the closest street with a name */
   placeOf(p) {
@@ -27,10 +28,10 @@ const hangar = {
   },
   restore(saved) {
     this.crashed = !Array.isArray(saved) ? [] : saved.filter(c => c && Number.isFinite(c.number) && dronePrice(c.version) > 0 && c.version <= DRONE_VERSIONS)
-      .map(c => ({ number: c.number, version: c.version, cause: String(c.cause), place: String(c.place), at: +c.at || 0, deliveries: +c.deliveries || 0 })).slice(0, MOST_CRASHED);
+      .map(c => ({ number: c.number, version: c.version, cause: String(c.cause), place: String(c.place), at: +c.at || 0, deliveries: +c.deliveries || 0, ...(typeof c.missed === "boolean" && { missed: c.missed }) })).slice(0, MOST_CRASHED);
   },
   forget(list) { this.crashed = this.crashed.filter(c => !list.includes(c)); save(); },
-  /* Buys a new one of the same version for each, as far as the money and the room at the bases go */
+  /* Buys a new one of the same version for each, as far as the money and the room at the bases go. Returns the ones it replaced. */
   rebuy(list) {
     const done = [];
     spreadDrones();
@@ -41,11 +42,12 @@ const hangar = {
       drones.push(new Drone(base, { version: c.version }));
       done.push(c);
     }
-    if (!done.length) return;
+    if (!done.length) return done;
     sortDrones();
     stats.drawn = 0;
-    news.add(done.length === 1 ? `🚁 Drone ${done[0].number} was replaced with a new v${done[0].version}.` : `🚁 Replaced ${done.length} crashed drones.`);
+    news.add(done.length === 1 ? `🚁 ${droneName(done[0].number)} was replaced with a new v${done[0].version}: say hello to ${droneName(Math.max(...drones.map(d => d.number)))}.` : `🚁 Replaced ${done.length} crashed drones.`);
     this.forget(done);
+    return done;
   },
   agoText(c) { const h = Math.max(0, day.elapsed - c.at); return h < 1 ? "Just now" : h < 24 ? `${Math.floor(h)}h ago` : `${Math.floor(h / 24)} day${h < 48 ? "" : "s"} ago`; },
   drawCrashed(on) {
@@ -74,7 +76,7 @@ const hangar = {
       td.append(text, little);
       return little;
     };
-    cell(`Drone ${c.number}`, `${c.deliveries} deliver${c.deliveries === 1 ? "y" : "ies"}`);
+    cell(droneName(c.number), `${c.deliveries} deliver${c.deliveries === 1 ? "y" : "ies"}`);
     cell(`v${c.version}`, "");
     const ago = cell(c.cause.includes("lightning") ? "Struck by lightning" : `Crashed ${c.cause}`, "");
     cell(c.place, "");
@@ -95,7 +97,7 @@ const hangar = {
     const lost = list.reduce((sum, d) => sum + this.risk(d, "wind"), 0) / 100;
     return `${list.length} drone${list.length === 1 ? "" : "s"}, ${this.average(list, d => d.ageDays).toFixed(1)} days old on average. With all of them in the air, a spell of high wind would bring down about ${lost.toFixed(1)}.`;
   },
-  note: () => `When orders pile up, v${SMART_CHARGING} and newer drones charge to ${CHARGE_LIMIT * 100}% before they leave; otherwise a drone leaves with just enough. Max speed is in knots, in still air: a tailwind adds to it and a headwind slows a drone down. Crash risk is for each shower or spell of high wind (${HIGH_WIND_MPH} mph) that catches a drone in the air. It grows with age, up to ${STORM_RISK.most / STORM_RISK.start} times that of a new one. v4 flies through the rain, where only lightning (${percent(settings.rain.lightning)} a shower at any age) and sleet can bring it down. Lightning can also strike the others on their way to shelter.`,
+  note: () => `Today is ${firmware.today}. The latest firmware is ${firmware.name(firmware.latest)}: a new one comes out every ${RELEASE_HOURS / 24} days, and a drone more than ${MOST_SKIPPED} behind has to update, for ${UPDATE_SECONDS / 60} minutes at a base, before it takes more orders. When orders pile up, v${SMART_CHARGING} and newer drones charge to ${CHARGE_LIMIT * 100}% before they leave; otherwise a drone leaves with just enough. Max speed is in knots, in still air: a tailwind adds to it and a headwind slows a drone down. Crash risk is for each shower or spell of high wind (${HIGH_WIND_MPH} mph) that catches a drone in the air. It grows with age, up to ${STORM_RISK.most / STORM_RISK.start} times that of a new one. v4 flies through the rain, where only lightning (${percent(settings.rain.lightning)} a shower at any age) and sleet can bring it down. Lightning can also strike the others on their way to shelter.`,
 
   pick(list, on) {
     for (const d of list) if (on) this.picked.add(d); else this.picked.delete(d);
@@ -162,7 +164,7 @@ const hangar = {
   /* A tick box in front of a drone's name */
   tickBox(d) {
     const box = document.createElement("input");
-    box.type = "checkbox"; box.ariaLabel = `Drone ${d.number}`;
+    box.type = "checkbox"; box.ariaLabel = droneName(d.number);
     box.onchange = () => this.pick([d], box.checked);
     return box;
   },

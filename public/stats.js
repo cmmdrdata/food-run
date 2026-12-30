@@ -38,7 +38,7 @@ const stats = {
   /* What a vehicle is doing: exactly one of USES */
   doing(c) {
     if (["REPAIR", "TO_SHOP", "TOWED", "UPGRADE"].includes(c.state)) return "repair";
-    if (c.service > 0 || ["HOME", "TO_WASH", "WASH"].includes(c.state) || (c instanceof Drone && c.marker.parked && c.marker.battery === "charging")) return "service";
+    if (c.service > 0 || ["HOME", "TO_WASH", "WASH", "TO_UPDATE", "UPDATE"].includes(c.state) || firmware.installing(c) || (c instanceof Drone && c.marker.parked && c.marker.battery === "charging")) return "service";
     return c.state === "SHELTER" || c instanceof Drone && (c.down > 0 || c.tooWindy || c.tooDark && c.state === "IDLE") ? "rain" : c.state === "IDLE" ? "idle" : "work";
   },
   add(c, what, amount) {
@@ -217,6 +217,7 @@ const stats = {
       const have = drone ? drones.length : cars.filter(c => typeOf(c) === col).length;
       for (const cell of $("report").querySelectorAll(`[data-col=${col}]`)) cell.hidden = !drone && !have && !all;
       setText(`report-${col}-have`, commas(have));
+      if (col !== "gas") setText(`report-${col}-firmware`, firmware.share(drone ? drones : cars.filter(c => c.tier === (col === "auto" ? 2 : 1))));
       for (const u of USES) setText(`report-${col}-${u}`, all && (drone || u !== "rain") ? `${Math.round(t[u] / all * 100)}%` : "–");
       const each = v => all ? v / all * this.daySeconds : 0, cash = v => !all ? "–" : `${Math.round(v) < 0 ? "−" : ""}$${commas(Math.abs(Math.round(v)))}`;
       const costs = t.energy + t.repairs + t.washing + t.fines + t.crashed * KINDS[drone ? "drone" : "car"].price();
@@ -244,7 +245,7 @@ const stats = {
       $(`more-${kind}`).disabled = n >= list.length;
       setText(`sell-${kind}`, !list.length ? `No ${many} to sell` : `${asking ? "Click again to sell" : "Sell"} ${mixed ? n === 1 ? one : `${n} ${many}` : n === 1 ? `oldest ${one}` : `${n} oldest ${many}`} for $${commas(going.reduce((sum, c) => sum + c.resale, 0))}`);
       $(`sell-${kind}`).classList.toggle("sure", !!asking);
-      const names = going.slice(0, 3).map(c => kind === "car" ? `Taxi ${c.number} (${c.auto ? "self-driving" : c.empty ? "no driver" : c.driver}${c.tier === 1 ? ", electric" : ""})` : `Drone ${c.number}${mixed ? ` v${c.version}` : ""}`);
+      const names = going.slice(0, 3).map(c => kind === "car" ? `Taxi ${c.number} (${c.auto ? "self-driving" : c.empty ? "no driver" : c.driver}${c.tier === 1 ? ", electric" : ""})` : `${droneName(c.number)}${mixed ? ` v${c.version}` : ""}`);
       setText(`who-${kind}`, (mixed ? kind === "car" ? "Gas first: " : "Lowest version first: " : "") + names.join(", ") + (n > 3 ? ` and ${n - 3} more` : ""));
     }
   },

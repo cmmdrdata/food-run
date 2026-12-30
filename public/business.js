@@ -73,6 +73,23 @@ const chefs = {
     news.add(`👨‍🍳 ${who} quit as chef at ${r.name} after ${stayed}! It dropped from ${before} to ${Popularity.count(r)} stars. ${manager.hired ? `${manager.hired.name} is looking for a new one.` : "Click here to hire a new one."}`, r);
     save();
   },
+  /* The warning at the right stays until it is closed, or every restaurant has a chef again. A manager sees to it without one. */
+  warnings() {
+    const mine = businesses.list.filter(b => b.kind === "restaurant");
+    for (const b of mine) if (!b.chefGone) b.hush = null;
+    return manager.hired ? [] : mine.filter(b => b.chefGone && !b.hush);
+  },
+  drawWarning() {
+    const list = this.warnings(), n = list.length;
+    $("no-chef").hidden = !n;
+    if (!n) return;
+    setText("no-chef-text", `👨‍🍳 ${n === 1 ? "A restaurant of yours has" : `${n} of your restaurants have`} no chef`);
+    fillRows("no-chef-rows", list.map(b => [`${b.name}, ${streetOf(b)}`, `down to ${Popularity.count(b)}★`]));
+  },
+  listen() {
+    $("no-chef-find").onclick = () => { poach.target = this.warnings()[0] || null; showReport(true); staff.show("restaurants"); };
+    $("no-chef-close").onclick = () => { for (const b of this.warnings()) b.hush = "no chef"; this.drawWarning(); save(); };
+  },
   /* Hours until the new chef can be fired */
   trial: r => r.chefShare > 0 && Number.isFinite(r.chefSince) ? Math.max(0, r.chefSince + CHEF_TRIAL_HOURS - day.elapsed) : 0,
   canReplace(r) { return r.owned && r.kind === "restaurant" && (r.chefGone || Popularity.count(r) <= 3); },
@@ -102,7 +119,7 @@ const chefs = {
   rows: r => r.chefGone ? [["Chef", "None: the last one quit"]] : [["Chef", chefs.name(r)], ["Time there", chefs.tenure(r)],
     ...(r.owned ? [["Chef's cut", r.chefShare > 0 ? `${Math.round(chefs.share(r) * 100)}% of its income` : "None"]] : [])],
   /* The game's restaurants that have changed; the player's are saved with the businesses */
-  toSave: () => Restaurants.list.flatMap((r, i) => r.chefChanged && !r.owned ? [[i, +r.popularity.toFixed(3), r.chefGone ? 1 : 0, r.chefName || null, r.chefSince ?? null]] : []),
+  toSave: () => Restaurants.list.flatMap((r, i) => r.chefChanged && !r.owned && !r.opened ? [[i, +r.popularity.toFixed(3), r.chefGone ? 1 : 0, r.chefName || null, r.chefSince ?? null]] : []),
   restore(saved) {
     if (!Array.isArray(saved)) return;
     for (const [i, popularity, gone, name, since] of saved) {
@@ -139,7 +156,7 @@ const businesses = {
   chains(kind) {
     const byName = new Map();
     for (const p of TRADES[kind].list()) {
-      if (!p.name || p.owned) continue;
+      if (!p.name || p.owned || p.nameless) continue;       // nameless: the map had no name for it
       const key = p.name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""), c = byName.get(key) || { name: p.name, foods: p.foods, branches: 0 };
       c.branches++;
       byName.set(key, c);
@@ -158,11 +175,17 @@ const businesses = {
       this.list.push(lot);
       return lot;
     }
+    const lot = this.build(kind, name, foods, pos, saved);
+    Object.assign(lot, { owned: true, earned: saved.earned || 0, till: 0, level: this.levelOf(saved), paid: saved.paid ?? COST.business });
+    this.list.push(lot);
+    return lot;
+  },
+  /* A new restaurant or gas station, nobody's yet */
+  build(kind, name, foods, pos, saved) {
     const lot = claimLot(map, pos, kind === "station" ? drawStation : drawRestaurant, kind === "station" ? stationInfo : restaurantInfo);
     const list = (kind === "station" ? Stations : Restaurants).list;
-    Object.assign(lot, { kind, name, foods, address: "", id: list.length, scale: 1, owned: true, earned: saved.earned || 0, till: 0, popularity: saved.popularity, level: this.levelOf(saved), paid: saved.paid ?? COST.business, ...chefInfo(saved) });
+    Object.assign(lot, { kind, name, foods, address: "", id: list.length, scale: 1, opened: true, popularity: saved.popularity, ...chefInfo(saved) });
     list.push(lot);
-    this.list.push(lot);
     return lot;
   },
   /* How many of the player's are within a mile, counting itself once it is theirs */
@@ -170,7 +193,7 @@ const businesses = {
   perDay(b) {
     if (b.kind === "wash" && CarWashes.closed(b)) return 0;
     const sharing = this.close(b);
-    return (b.bought ? this.walkIn(b) : WALK_IN[b.kind] * starPay(b) * this.incomeOf(b)) / sharing;
+    return (b.bought ? this.walkIn(b) : WALK_IN[b.kind] * starPay(b) * this.incomeOf(b)) * attendants.draws(b) / sharing;
   },
   between: ([least, most], b) => least + (most - least) * (businessKind(b) === "restaurant" ? Popularity.of(b) : locationOf(b)),
   /* What opening one at `p` (which has its `stop`) would add to the player's income a day. `draw` settles ties: more customers around. */
@@ -178,7 +201,7 @@ const businesses = {
     const near = this.list.filter(o => o.kind === kind && dist(o, p) < CROWDED_METERS), place = { ...p, name };
     const stars = kind === "restaurant" ? Popularity.count(place) : 0;
     const own = WALK_IN[kind] * NEW_PRICE_INCOME * (stars ? STAR_PAY[stars - 1] : 1) / (near.length + 1);
-    const lost = near.reduce((sum, o) => sum + this.perDay(o) * (1 - chefs.share(o)) / (this.close(o) + 1), 0);
+    const lost = near.reduce((sum, o) => sum + this.perDay(o) * (1 - chefs.share(o) - attendants.share(o)) / (this.close(o) + 1), 0);
     return { stars, gain: (own - lost) * (kind === "wash" ? 1 - CarWashes.costShare : 1), draw: stars ? Popularity.of(place) : Popularity.homesNear(place) };
   },
   incomeOf: b => b.owned && b.paid < BUY_PRICE[0] ? 1 : NEW_PRICE_INCOME,
@@ -200,6 +223,7 @@ const businesses = {
     if (saved.popularity >= 0) Object.assign(place, { popularity: saved.popularity, ...chefInfo(saved) });
     const kind = businessKind(place);
     if (kind === "restaurant") Popularity.of(place); else locationOf(place);        // while it has its first name
+    if (kind !== "wash" && !place.opened) place.mapName = place.name;
     Object.assign(place, { kind, name: name || place.name || TRADES[kind].mine, owned: true, bought: true, earned: saved.earned || 0, till: 0, level: this.levelOf(saved) });
     place.paid = Number.isFinite(saved.paid) ? saved.paid : this.priceOf(place);
     this.list.push(place);
@@ -207,6 +231,19 @@ const businesses = {
   },
   /* Hours until an owner who said no can be asked again */
   refused: b => Number.isFinite(b.refusedAt) ? Math.max(0, b.refusedAt + BUY_ASK_HOURS - day.elapsed) : 0,
+  /* What the button says until then */
+  refusedText(b) { const h = Math.ceil(this.refused(b)); return h > BUY_ASK_HOURS ? `New owner: ask in ${Math.ceil(h / 24)} day${h > 24 ? "s" : ""}` : `Said no: ask in ${h}h`; },
+  /* Restaurants and gas stations the player opened and then sold, which the map doesn't have */
+  openedToSave() {
+    return [...Restaurants.list, ...Stations.list].filter(b => b.opened && (!b.owned || b.bought))
+      .map(b => ({ kind: b.kind, name: b.name, foods: b.foods, popularity: b.popularity, ...chefInfo(b), ...World.toLatLng(b) }));
+  },
+  restoreOpened(saved) {
+    if (!Array.isArray(saved)) return;
+    for (const s of saved) if (s && ["restaurant", "station"].includes(s.kind)) {
+      this.build(s.kind, String(s.name), s.kind === "restaurant" ? (s.foods || []).filter(f => DISHES[f]) : undefined, World.fromLatLng(s), s);
+    }
+  },
   refusalsToSave() {
     return Object.keys(TRADES).flatMap(kind => TRADES[kind].list().filter(b => !b.owned && this.refused(b)).map(b => ({ kind, at: b.refusedAt, ...World.toLatLng(b) })));
   },
@@ -249,11 +286,19 @@ const businesses = {
     if (!this.askedToSell(b)) { this.selling = { place: b, price: this.sellPrice(b), until: performance.now() + 5000 }; return; }
     const { price } = this.selling;
     this.selling = null;
+    this.release(b, price);
+  },
+  /* Hand one of the player's to a competitor, who keeps it open */
+  release(b, price) {
+    const { kind } = b;
     cash += price;                                        // like buying one, not part of the profit
     this.list.splice(this.list.indexOf(b), 1);
-    Object.assign(b, { owned: false, bought: false, refusedAt: null, earned: 0, till: 0, paid: undefined, level: undefined, managerOwed: 0, gallons: 0, kwh: 0, owed: 0, book: newBook(), customers: 0, taxis: 0, supplies: { soap: 1, wax: 1, brushes: 1 } });
-    map.drawn = null;
     news.add(`🤝 You sold ${b.name} on ${streetOf(b)} for $${commas(price)}.`, b);
+    Object.assign(b, { owned: false, bought: false, refusedAt: null, earned: 0, till: 0, paid: undefined, level: undefined, managerOwed: 0, chefOwed: 0, chefShare: 0, hush: null, attendant: null, attendantQuit: null, attendantOwed: 0 });
+    if (kind === "restaurant") b.chefChanged = true;       // so that its stars and chef are saved
+    if (b.mapName !== undefined) b.name = b.mapName;       // back to what the map calls it
+    if (kind === "wash") Object.assign(b, { gallons: 0, kwh: 0, owed: 0, book: newBook(), customers: 0, taxis: 0, supplies: { soap: 1, wax: 1, brushes: 1 } });
+    map.drawn = null;
     if (washManager.hired && !washManager.mine().length) {
       news.add(`👋 ${washManager.hired.name} left, as you have no car washes to manage.`);
       washManager.hired = null;
@@ -262,15 +307,18 @@ const businesses = {
   },
   sellText(b) { return this.askedToSell(b) ? "Click again" : `Sell ($${commas(this.sellPrice(b))})`; },
   rename(b, name) { b.name = name; map.drawn = null; save(); },
-  /* What is left of its income after the chef and the manager, and what a car wash uses up */
-  kept: b => 1 - chefs.share(b) - bossOf(b).share(b) - (b.kind === "wash" ? CarWashes.costShare : 0),
+  /* What is left of its income after the chef or attendant and the manager, and what a car wash uses up */
+  kept: b => 1 - chefs.share(b) - attendants.share(b) - bossOf(b).share(b) - (b.kind === "wash" ? CarWashes.costShare : 0),
   /* Income, less the chef's share and the manager's. Cents are carried over. */
   take(b, amount) {
     b.chefOwed = (b.chefOwed || 0) + amount * chefs.share(b);
     b.managerOwed = (b.managerOwed || 0) + amount * bossOf(b).share(b);
-    const chef = Math.floor(b.chefOwed), boss = Math.floor(b.managerOwed), paid = chef + boss;
+    b.attendantOwed = (b.attendantOwed || 0) + amount * attendants.share(b);
+    const chef = Math.floor(b.chefOwed), boss = Math.floor(b.managerOwed), helper = Math.floor(b.attendantOwed), paid = chef + boss + helper;
     b.chefOwed -= chef;
     b.managerOwed -= boss;
+    b.attendantOwed -= helper;
+    if (helper) b.attendant.cost += helper;
     if (boss) bossOf(b).hired.cost += boss;
     if (bossOf(b).share(b)) bossOf(b).hired.work.income += amount;
     cash += amount - paid; gross += amount; expenses += paid; b.earned += amount - paid;
@@ -294,17 +342,19 @@ const businesses = {
     const popular = Restaurants.list.includes(b) ? [["Popularity", Popularity.stars(b)], ["Its food earns", starPay(b) === 1 ? "The usual" : `${Math.round(Math.abs(starPay(b) - 1) * 100)}% ${starPay(b) > 1 ? "more" : "less"}`], ...chefs.rows(b), ["Homes within a mile", commas(Popularity.homesNear(b))]]
       : !b.owned || b.bought ? [["Location", LOCATIONS[Math.min(4, Math.floor(locationOf(b) * 5))]], ["Homes within a mile", commas(Popularity.homesNear(b))]] : [];
     if (!b.owned) return popular.length ? [...popular, ["Would earn you", `About $${commas(Math.round(this.walkIn(b) / (1 + this.close(b)) * (businessKind(b) === "wash" ? 1 - CarWashes.costShare : 1)))} a day`]] : [];
-    return [["Owner", "You"], ["Worth", `$${commas(Math.round(this.worth(b)))}`], ["Earned so far", `$${commas(b.earned)}`], ["From its customers", `About $${commas(Math.round(this.perDay(b) * this.kept(b)))} a day`], ...popular];
+    return [["Owner", "You"], ["Worth", `$${commas(Math.round(this.worth(b)))}`], ["Earned so far", `$${commas(b.earned)}`], ["From its customers", `About $${commas(Math.round(this.perDay(b) * this.kept(b)))} a day`], ...attendants.infoRows(b), ...popular];
   },
 
-  toSave() { return this.list.map(b => (b.kind === "restaurant" && chefs.meet(b), { kind: b.kind, name: b.name, foods: b.foods, earned: b.earned, level: b.level, paid: b.paid, bought: b.bought, popularity: b.popularity, ...(b.kind === "restaurant" ? chefInfo(b) : {}), ...World.toLatLng(b) })); },
+  toSave() { return this.list.map(b => (b.kind === "restaurant" && chefs.meet(b), { kind: b.kind, name: b.name, foods: b.foods, earned: b.earned, level: b.level, paid: b.paid, bought: b.bought, popularity: b.popularity, ...(b.kind === "restaurant" ? { ...chefInfo(b), hush: b.hush || undefined } : attendants.placeToSave(b)), ...World.toLatLng(b) })); },
   restore(saved) {
     if (!Array.isArray(saved)) return;
     for (const s of saved) {
       if (!s || !WALK_IN[s.kind]) continue;
       const pos = World.fromLatLng(s), there = s.bought && TRADES[s.kind].list().find(r => !r.owned && dist(r, pos) < 5);
+      const b = there || this.add(s.kind, s.name, s.kind === "restaurant" ? (s.foods || []).filter(f => DISHES[f]) : undefined, pos, { paid: OLD_PRICE, ...s });
       if (there) this.own(there, s.name, s);
-      else this.add(s.kind, s.name, s.kind === "restaurant" ? (s.foods || []).filter(f => DISHES[f]) : undefined, pos, { paid: OLD_PRICE, ...s });
+      if (s.kind === "restaurant" && s.hush) b.hush = s.hush;
+      if (s.kind === "station") attendants.restorePlace(b, s);
     }
   },
 
@@ -343,6 +393,9 @@ const businesses = {
     setText("business-count", this.list.length);
     setText("business-income", this.list.length ? `(about $${commas(Math.round(this.list.reduce((sum, b) => sum + this.perDay(b) * this.kept(b), 0)))} a day)` : "");
     CarWashes.drawNeed();
+    chefs.drawWarning();
+    managers.drawWarning();
+    attendants.drawWarning();
     const need = this.list.filter(b => b.chefGone).length;
     $("btn-chef").hidden = !need;
     setText("btn-chef", `👨‍🍳 ${need} need${need === 1 ? "s" : ""} a chef`);

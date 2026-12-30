@@ -12,7 +12,7 @@ Open `public/index.html` in a browser. No server or API key needed, and no inter
 - `public/orders.js`: game clock, rush hours and the order queue
 - `public/sky.js`: darkness at night, headlights and daytime clouds
 - `public/stats.js`: how vehicles spend their time, and advice on fleet size
-- `public/staff.js`: the Restaurants and Drivers tabs of the report
+- `public/staff.js`: the Restaurants and Taxis tabs of the report
 - `public/hangar.js`: the Drones tab of the report: ages, crash risk, and retiring or replacing drones
 - `public/rides.js`: passengers who need a taxi to the nearest hospital or airport, on the map or past its edge
 - `public/poach.js`: hiring chefs away from competitors
@@ -33,6 +33,15 @@ Open `public/index.html` in a browser. No server or API key needed, and no inter
 - `public/washes.js`: car washes, and when taxis with passengers need one
 - `public/manager.js`: the restaurant manager, who finds new chefs
 - `public/washmanager.js`: the car wash manager, who buys supplies
+- `public/dronemanager.js`: the drone manager, who replaces crashed drones
+- `public/fleetmanager.js`: the fleet manager, who finds new taxi drivers
+- `public/firmware.js`: drone names, and firmware releases and updates for drones and electric taxis
+- `public/loans.js`: loans to competitors: haggling, payments and the Loans tab
+- `public/bank.js`: interest on the player's cash
+- `public/orderlog.js`: the chart of orders by the hour, under the clock
+- `public/attendants.js`: gas station attendants, and the Gas stations tab of the report
+- `public/managers.js`: the Managers page, their stars, and hiring them away from competitors
+- `public/bids.js`: competitors who want to buy one of the player's businesses
 - `public/spots.js`: suggested places for a new restaurant, gas station, car wash, garage or drone base
 - `public/savefile.js`: saving a game to a signed file, and checking and loading one
 - `public/picker.js`: the US map for picking a new place, and its download from OpenStreetMap's free Overpass server

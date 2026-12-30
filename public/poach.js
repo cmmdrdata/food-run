@@ -47,11 +47,11 @@ const poach = {
   /* Hours until this chef can be asked again */
   wait(c) { return this.asked.has(c.name) ? Math.max(0, this.asked.get(c.name) + OFFER_GAP_HOURS - day.elapsed) : 0; },
 
-  /* `b`: the restaurant they are for. The manager says which. */
-  offer(c, b = this.goesTo) {
+  /* `b`: the restaurant they are for. The manager says which. `luck`: times the usual chance of a yes */
+  offer(c, b = this.goesTo, luck = 1) {
     const price = OFFER_PRICE[c.stars];
     if (!b || cash < price || this.wait(c) || Popularity.count(b) >= c.stars) return;
-    if (Math.random() >= OFFER_LUCK[c.stars]) {
+    if (Math.random() >= OFFER_LUCK[c.stars] * luck) {
       this.asked.set(c.name, day.elapsed);
       this.told = `🙅 ${c.name} turned ${manager.hired && b.chefGone ? `the job at ${b.name}` : "you"} down. You can ask again in ${OFFER_GAP_HOURS} hours.`;
     } else {

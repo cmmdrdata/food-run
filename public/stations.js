@@ -3,6 +3,10 @@
 
 const PUMP_SPOTS = [[-5.5, -4], [5.5, -4], [0, -4]];       // where a car can stand, in station metres
 
+/* For stations that have no name on the map. Always given out in this order, so that each keeps its own. */
+const STATION_NAMES = ["Sunrise Fuel", "Lone Star Pump", "Pelican Fuel", "Gulf Breeze Gas", "Driftwood Gas", "Sandpiper Stop", "Seawall Service", "Blue Marlin Gas",
+  "Lighthouse Gas", "Palm Tree Fuel", "Red Snapper Stop", "Tumbleweed Gas", "Anchor Fuel", "Coral Corner Gas", "Mockingbird Gas", "Bluebonnet Fuel", "Dolphin Gas", "High Tide Fuel"];
+
 /* A business from OpenStreetMap, turned to face its nearest street. Invented homes make way. */
 function realLot([x, y, , name, address]) {
   const stop = Roads.snap({ x, y }, true), reach = dist({ x, y }, stop);
@@ -13,6 +17,10 @@ function realLot([x, y, , name, address]) {
 const Stations = (() => {
   const list = typeof REAL_STATIONS === "undefined" ? STATION_DATA.map(invented).filter(s => dist(s, s.stop) < 45)
     : REAL_STATIONS.map(s => s[2] === null ? real(s) : invented(s));
+  list.filter(s => !s.name).forEach((s, i) => {
+    const round = Math.floor(i / STATION_NAMES.length);
+    Object.assign(s, { nameless: true, name: STATION_NAMES[i % STATION_NAMES.length] + (round ? ` ${round + 1}` : "") });
+  });
 
   function invented([x, y, deg]) {
     const heading = deg * Math.PI / 180;

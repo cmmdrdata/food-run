@@ -165,6 +165,8 @@
     #report-period, #report-typed { margin: 0 0 8px; color: #555; }
     #report.wide { width: 620px; }
     #report.wider { width: 940px; }
+    #report.taxis { width: 1050px; }
+    #report.taxis #staff-table td:is(:nth-child(2), :nth-child(7)) { white-space: nowrap; }
     #staff-table .status { box-sizing: border-box; width: 172px; min-width: 172px; max-width: 172px; }      /* the same whatever it says, so that the buttons stay put */
     #staff-table .gauge > span { display: block; width: 58px; padding-bottom: 7px; white-space: nowrap; background: linear-gradient(var(--fill, #16a34a) 0 0) 0 100% / var(--level) 5px no-repeat, linear-gradient(#d1d5db 0 0) 0 100% / 100% 5px no-repeat; }
     #staff-table .gauge.half { --fill: #f59e0b; }
@@ -179,26 +181,29 @@
     #report-tabs button { flex: 1 1 auto; }
     #report-tabs [aria-pressed=true] { background: #1d4ed8; color: #fff; font-weight: bold; }
     @media (max-width: 640px) { #report-staff { overflow-x: auto; } }
-    :is(#manager, #wash-manager):not([hidden]) { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin: 8px 0; padding: 8px 10px; border-radius: 6px; background: #eef2ff; }
-    :is(#manager, #wash-manager) button { flex: none; }
-    :is(#manager-report, #wash-manager-report) { margin: 0 0 10px; padding: 7px 10px; border-radius: 6px; background: #eef2ff; }
-    :is(#manager-report, #wash-manager-report) summary { cursor: pointer; font-weight: bold; }
-    :is(#manager-report, #wash-manager-report) td { padding: 4px 8px 4px 0; text-align: left; vertical-align: top; }
-    :is(#manager-rows, #wash-manager-rows) td:last-child { font-weight: bold; text-align: right; padding-right: 0; }
+    :is(#manager-link, #manager, #wash-manager, #drone-manager, #fleet-manager):not([hidden]) { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin: 8px 0; padding: 8px 10px; border-radius: 6px; background: #eef2ff; }
+    #managers-table { width: 100%; margin-bottom: 12px; }
+    #managers-now td:nth-child(2) { font-weight: bold; }
+    :is(#manager-link, #manager, #wash-manager, #drone-manager, #fleet-manager) button { flex: none; }
+    :is(#manager-report, #wash-manager-report, #drone-manager-report, #fleet-manager-report) { margin: 0 0 10px; padding: 7px 10px; border-radius: 6px; background: #eef2ff; }
+    :is(#manager-report, #wash-manager-report, #drone-manager-report, #fleet-manager-report) summary { cursor: pointer; font-weight: bold; }
+    :is(#manager-report, #wash-manager-report, #drone-manager-report, #fleet-manager-report) td { padding: 4px 8px 4px 0; text-align: left; vertical-align: top; }
+    :is(#manager-rows, #wash-manager-rows, #drone-manager-rows, #fleet-manager-rows) td:last-child { font-weight: bold; text-align: right; padding-right: 0; }
     #manager-hires td:nth-child(4) { color: #b45309; white-space: nowrap; }
     #report-staff h4 { margin: 10px 0 4px; font-size: 14px; }
-    #poach { margin-top: 14px; padding: 2px 12px 10px; border: 1px solid #fed7aa; border-radius: 8px; background: #fff7ed; }      /* another colour, as these aren't the player's */
-    #poach-bar { display: flex; align-items: center; gap: 10px; min-height: 28px; }
-    #poach-for { max-width: 260px; }
-    #poach-told { min-height: 1.3em; margin: 4px 0; font-weight: bold; }      /* always there, so that the buttons stay put */
-    #poach :is(th, td) { text-align: left; vertical-align: top; padding: 5px 8px 5px 0; }
-    #poach :is(th, td:not(.go)) { white-space: nowrap; }
+    #poach, #managers-market, #attendant-market { margin-top: 14px; padding: 2px 12px 10px; border: 1px solid #fed7aa; border-radius: 8px; background: #fff7ed; }      /* another colour, as these aren't the player's */
+    #poach-bar, #attendant-bar { display: flex; align-items: center; gap: 10px; min-height: 28px; }
+    #poach-for, #attendant-for { max-width: 260px; }
+    #poach-told, #managers-told, #attendant-told { min-height: 1.3em; margin: 4px 0; font-weight: bold; }      /* always there, so that the buttons stay put */
+    :is(#poach, #managers-market, #managers-table, #attendant-market) :is(th, td) { text-align: left; vertical-align: top; padding: 5px 8px 5px 0; }
+    #attendant-market :is(th, td:not(.wrap)) { white-space: nowrap; }
+    :is(#poach, #managers-market) :is(th, td:not(.go)) { white-space: nowrap; }
     #poach small { display: block; font-weight: normal; color: #555; font-size: 11px; }
     #poach .go button { padding: 0; background: none; font-weight: bold; color: #1d4ed8; text-align: left; }
     #poach .go button:disabled { color: inherit; opacity: 1; cursor: default; }
-    #poach .stars { color: #b45309; white-space: nowrap; }
-    #poach .do { text-align: right; padding-right: 0; }
-    #poach .do button { width: 96px; padding: 4px 2px; font-size: 12px; white-space: nowrap; }
+    :is(#poach .stars, #attendant-market .stars, #managers-market .stars, #managers-now td:nth-child(3)) { color: #b45309; white-space: nowrap; }
+    :is(#poach, #managers-market, #attendant-market) .do { text-align: right; padding-right: 0; }
+    :is(#poach, #managers-market, #attendant-market) .do button { width: 96px; padding: 4px 2px; font-size: 12px; white-space: nowrap; }
     #crashed { margin-bottom: 12px; padding: 4px 12px 8px; border: 1px solid #fecaca; border-radius: 8px; background: #fef2f2; }
     #crashed-bar { display: flex; align-items: center; gap: 6px; }
     #crashed-bar h4 { flex: 1; margin: 6px 0; }
@@ -331,6 +336,33 @@
     #job .pair { display: flex; gap: 6px; margin-top: 8px; }
     #job button { flex: 1; padding: 6px 4px; border: 0; border-radius: 5px; background: rgba(0,0,0,0.1); color: inherit; font: inherit; cursor: pointer; }
     #job #job-yes { background: #b45309; color: #fff; font-weight: bold; }
+    .card { position: relative; box-sizing: border-box; width: 100%; padding: 9px 12px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 13px; }
+    .card[hidden] { display: none; }
+    .card table { width: 100%; margin-top: 5px; border-collapse: collapse; }
+    .card td { padding: 2px 0; vertical-align: top; }
+    .card td:last-child { padding-left: 8px; font-weight: bold; text-align: right; }
+    .card .pair { display: flex; gap: 6px; margin-top: 8px; }
+    .card .pair button { flex: 1; padding: 6px 4px; border: 0; border-radius: 5px; background: rgba(0,0,0,0.1); color: inherit; font: inherit; cursor: pointer; }
+    .card .pair button:disabled { opacity: 0.6; cursor: default; }
+    #bid { background: #e0f2fe; color: #0c4a6e; }
+    #loan { background: #ecfdf5; color: #064e3b; }
+    #loan td:first-child { white-space: nowrap; }
+    #loan-said { margin-top: 6px; font-style: italic; }
+    #loan label { flex: 1.6; align-self: center; white-space: nowrap; }
+    #loan-rate { width: 52px; box-sizing: border-box; padding: 4px; border: 1px solid #6ee7b7; border-radius: 5px; font: inherit; font-weight: bold; text-align: right; }
+    #loan .pair :is(#loan-yes, #loan-ask) { flex: 1.4; background: #15803d; color: #fff; font-weight: bold; }
+    #loan .pair #loan-yes.sure { background: #b45309; }
+    #loan-payments td { text-align: left; }
+    #loan-payments td:last-child { text-align: right; font-weight: bold; }
+    :is(#bid-text, #loan-text) { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: bold; text-align: left; cursor: pointer; }
+    :is(#bid-text, #loan-text):hover { text-decoration: underline; }
+    #bid .pair #bid-yes { flex: 1.4; background: #15803d; color: #fff; font-weight: bold; }
+    #bid .pair #bid-yes.sure { background: #b45309; }
+    .card.warn { background: #fee2e2; color: #7f1d1d; }
+    .card.warn strong { display: block; padding-right: 22px; }
+    .card .close { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 5px; background: none; color: inherit; font: inherit; cursor: pointer; }
+    .card .close:hover { background: rgba(0,0,0,0.1); }
+    .card.warn .pair button { background: #b91c1c; color: #fff; font-weight: bold; }
     #job-game { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,0.6); }
     #job-card { box-sizing: border-box; width: 340px; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); overflow-y: auto; padding: 18px; border-radius: 12px; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,0.4); text-align: center; }
     #job-title { font-size: 19px; }
@@ -356,9 +388,17 @@
     #job-board.cables div { display: flex; flex-direction: column; gap: 9px; width: 38%; }
     #job-board.cables button { padding: 9px 0; }
     #job-board.cables .held { border-color: #111827; background: #fde68a; }
-    #job-board.breakers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    #job-board.divide { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 6px; }
+    #job-board.divide > :is(strong, span, small) { grid-column: 1 / -1; }
+    #job-board.divide strong { font-size: 40px; font-variant-numeric: tabular-nums; }
+    #job-board.divide span { font-size: 17px; }
+    #job-board.divide small { min-height: 34px; color: #475569; font-size: 13px; }
+    #job-board.divide button { height: 58px; font-size: 22px; }
+    #job-board.divide button:disabled { border-color: #94a3b8; background: #f8fafc; opacity: 0.5; }
+    #job-board.breakers { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     #job-board.breakers button { height: 74px; font-size: 32px; }
-    #job-board.breakers.watching button { cursor: default; opacity: 0.55; }
+    #job-board:is(.breakers, .divide) button.start { position: absolute; inset: 0; z-index: 1; width: 130px; height: 58px; margin: auto; border-color: #15803d; background: #15803d; color: #fff; font-size: 22px; opacity: 1; cursor: pointer; }
+    #job-board.breakers.watching button:not(.start) { cursor: default; opacity: 0.55; }
     #job-board.breakers button.lit { border-color: #111827; background: #fde047; opacity: 1; }
     #settings { position: absolute; top: 88px; right: 15px; z-index: 11; width: 300px; max-width: calc(100vw - 30px); max-height: calc(100vh - 103px); overflow-y: auto; box-sizing: border-box; padding: 14px 16px; border-radius: 8px; background: rgba(255,255,255,0.94); box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 13px; }
     #settings[hidden] { display: none; }
@@ -419,6 +459,18 @@
     #tip-rows dd { margin: 0; text-align: right; font-weight: bold; }
     #clock { box-sizing: border-box; width: 100%; padding: 6px 12px; border-radius: 8px; background: rgba(255,255,255,0.8); box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 12px; color: #444; }
     #clock-time { font-size: 15px; color: #111; margin-right: 4px; }
+    #log-bars { display: flex; align-items: flex-end; height: 62px; margin-top: 2px; }
+    #log-bars > div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+    #log-bars > div > div { display: flex; flex-direction: column; gap: 1px; margin: 0 2px; border-bottom: 1px solid #9ca3af; }
+    #log-bars i { display: block; }
+    #log-bars i:first-child { border-radius: 2px 2px 0 0; }
+    #log-bars .picked { background: rgba(0,0,0,0.08); }
+    #log-bars small { height: 13px; font-size: 10px; line-height: 13px; text-align: center; white-space: nowrap; overflow: visible; display: flex; justify-content: center; }
+    #log-legend { display: flex; justify-content: space-between; font-size: 11px; white-space: nowrap; }
+    #log-legend span::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 3px; border-radius: 2px; background: inherit; }
+    #log-bars .filled, #log-legend .filled::before { background: #1d4ed8; }
+    #log-bars .open, #log-legend .open::before { background: #7fb2f5; }
+    #log-bars .missed, #log-legend .missed::before { background: #dc2626; }
     #clock.busy #clock-demand { color: #c2410c; font-weight: bold; }
     #need-vehicles { box-sizing: border-box; width: 100%; padding: 8px 12px; border-radius: 8px; background: rgba(185,28,28,0.93); color: #fff; font-size: 13px; font-weight: bold; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
     #need-vehicles[hidden], #news[hidden] { display: none; }
@@ -453,7 +505,7 @@
     #wind-scale { display: flex; justify-content: space-between; font-size: 10px; color: #555; }
     @media (max-width: 600px) { #weather { top: auto; right: auto; left: 15px; bottom: 90px; align-items: flex-start; } #settings, #report { top: 15px; max-height: calc(100vh - 30px); } }
     #settings p { margin: 0 0 10px; color: #555; }
-    #map-buttons { position: absolute; right: 15px; bottom: 40px; z-index: 10; display: flex; flex-direction: column; gap: 6px; }
+    #map-buttons { position: absolute; right: 15px; bottom: 40px; z-index: 9; display: flex; flex-direction: column; gap: 6px; }
     #map-buttons button { width: 38px; height: 38px; border: none; border-radius: 6px; background: #fff; font-size: 20px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.3); }
     #attribution { position: absolute; right: 0; bottom: 0; z-index: 10; background: rgba(255,255,255,0.8); padding: 2px 6px; font-size: 11px; }
   </style>
@@ -575,7 +627,9 @@
   </div>
   <div id="clock">
     <strong id="clock-time"></strong> <span id="clock-demand"></span>
-    <div id="clock-orders" title="Cancelled since midnight, because nobody picked them up in time"></div>
+    <div id="clock-orders"></div>
+    <div id="log-bars" role="img"></div>
+    <div id="log-legend"><span class="filled" id="log-filled"></span><span class="open" id="log-open" title="Still open: waiting, or on the way"></span><span class="missed" id="log-missed" title="Cancelled, because nobody picked them up in time"></span></div>
   </div>
   <div id="rain" role="status" hidden></div>
   <div id="ice" hidden>
@@ -584,6 +638,14 @@
     <div id="ice-choices" role="group" aria-label="Which taxis drive on the ice"><button id="ice-park"></button><button id="ice-careful"></button><button id="ice-all"></button></div>
   </div>
   <div id="job" hidden><strong id="job-text" role="status"></strong><div class="pair"><button id="job-yes"></button><button id="job-no"></button></div></div>
+  <div id="loan" class="card" hidden><button id="loan-text" title="Find it on the map"></button><table><tbody id="loan-rows"></tbody></table><div id="loan-said" role="status" hidden></div>
+    <div class="pair"><label>Your rate <input id="loan-rate" type="number" min="0.1" max="999" step="0.1" aria-label="Interest a year, in percent">%</label><button id="loan-ask">Offer</button></div>
+    <div class="pair"><button id="loan-yes"></button><button id="loan-no">Reject</button></div></div>
+  <div id="bid" class="card" hidden><button id="bid-text" title="Find it on the map"></button><table><tbody id="bid-rows"></tbody></table><div class="pair"><button id="bid-yes"></button><button id="bid-no">Reject</button></div></div>
+  <div id="supplies" class="card warn" role="alert" hidden><button id="supplies-close" class="close" aria-label="Close this warning" title="Close">✕</button><strong id="supplies-text"></strong><table><tbody id="supplies-rows"></tbody></table><div class="pair"><button id="supplies-refill"></button></div></div>
+  <div id="no-chef" class="card warn" role="alert" hidden><button id="no-chef-close" class="close" aria-label="Close this warning" title="Close">✕</button><strong id="no-chef-text"></strong><table><tbody id="no-chef-rows"></tbody></table><div class="pair"><button id="no-chef-find">Find a chef</button></div></div>
+  <div id="no-attendant" class="card warn" role="alert" hidden><button id="no-attendant-close" class="close" aria-label="Close this warning" title="Close">✕</button><strong id="no-attendant-text"></strong><table><tbody id="no-attendant-rows"></tbody></table><div class="pair"><button id="no-attendant-find">Find an attendant</button></div></div>
+  <div id="no-manager" class="card warn" role="alert" hidden><button id="no-manager-close" class="close" aria-label="Close this warning" title="Close">✕</button><strong id="no-manager-text"></strong><table><tbody id="no-manager-rows"></tbody></table><div class="pair"><button id="no-manager-find">Find a manager</button></div></div>
   <div id="news" role="status" hidden></div>
   <div id="need-vehicles" role="status" hidden>🚨 <span id="need-text"></span></div>
   </div>
@@ -602,9 +664,10 @@
 
   <div id="report" role="region" aria-label="Report" hidden>
     <h3>📊 Report <button id="report-close" aria-label="Close report">✕</button></h3>
-    <div id="report-tabs"><button data-tab="fleet" aria-pressed="true">🚖 Fleet</button><button data-tab="restaurants" aria-pressed="false">🍽️ Restaurants</button><button data-tab="drivers" aria-pressed="false">🧑‍✈️ Drivers</button><button data-tab="drones" aria-pressed="false">🚁 Drones</button><button data-tab="washes" aria-pressed="false">🧽 Car washes</button></div>
+    <div id="report-tabs"><button data-tab="fleet" aria-pressed="true">🚖 Fleet</button><button data-tab="restaurants" aria-pressed="false">🍽️ Restaurants</button><button data-tab="drivers" aria-pressed="false">🚕 Taxis</button><button data-tab="drones" aria-pressed="false">🚁 Drones</button><button data-tab="washes" aria-pressed="false">🧽 Car washes</button><button data-tab="stations" aria-pressed="false">⛽ Gas stations</button><button data-tab="managers" aria-pressed="false">🧑‍💼 Managers</button><button data-tab="loans" aria-pressed="false">🤝 Loans</button></div>
     <div id="report-staff" hidden>
       <p id="staff-summary"></p>
+      <div id="manager-link" hidden><span id="manager-link-text"></span><button id="manager-link-go"></button></div>
       <div id="staff-waiting" hidden><span id="staff-need"></span><label>Taxi to buy <select id="staff-tier"></select></label><span id="staff-fill"><button id="staff-hire" hidden></button> <button id="staff-auto" hidden title="Electric, and needs no driver. Takes a day in the shop, or two for a gas taxi"></button></span></div>
       <div id="crashed" hidden>
         <div id="crashed-bar"><h4 id="crashed-title"></h4><button id="crashed-replace"></button><button id="crashed-clear" title="Take them all off this list">Remove all</button></div>
@@ -615,6 +678,26 @@
         <div id="hangar-age"><label><input type="number" id="hangar-days" min="0" max="999" step="1"> days old or older</label><button id="hangar-old"></button></div>
         <div id="hangar-bar"><span id="hangar-count"></span><button id="hangar-retire"></button><label>New ones <select id="hangar-version"></select></label><button id="hangar-replace"></button></div>
       </div>
+      <h4 id="staff-mine" hidden>🏠 Your restaurants</h4>
+      <table id="staff-table"><thead id="staff-head"></thead><tbody id="staff-rows"></tbody></table>
+      <div class="who" id="staff-note"></div>
+      <div id="poach" hidden>
+        <h4>🕵️ Competitors' chefs</h4>
+        <div id="poach-bar"><label>Hire for <select id="poach-for"></select></label><span id="poach-now"></span></div>
+        <div id="poach-told" role="status"></div>
+        <table><thead><tr><th scope="col">Chef</th><th scope="col">Works at</th><th scope="col">Stars</th><th scope="col">Takes</th><th scope="col">Says yes</th><td></td></tr></thead><tbody id="poach-rows"></tbody></table>
+        <div class="who" id="poach-note"></div>
+      </div>
+      <div id="loan-payments" hidden><h4>💵 Income from loans</h4><table><tbody id="loan-payment-rows"></tbody></table></div>
+      <div id="attendant-market" hidden>
+        <h4>🕵️ Competitors' attendants</h4>
+        <div id="attendant-bar"><label>Hire for <select id="attendant-for"></select></label><span id="attendant-now"></span></div>
+        <div id="attendant-told" role="status"></div>
+        <table><thead><tr><th scope="col">Attendant</th><th scope="col">Works at</th><th scope="col">Stars</th><th scope="col">What they do</th><th scope="col">Takes</th><th scope="col">Says yes</th><td></td></tr></thead><tbody id="attendant-rows"></tbody></table>
+      </div>
+    </div>
+    <div id="report-managers" hidden>
+      <table id="managers-table"><thead><tr><th scope="col">Runs your</th><th scope="col">Manager</th><th scope="col">Stars</th><th scope="col">Skill</th><th scope="col">With you</th><th scope="col">Pay</th><th scope="col">Paid so far</th></tr></thead><tbody id="managers-now"></tbody></table>
       <div id="manager" hidden><span id="manager-text"></span><button id="manager-button"></button></div>
       <details id="manager-report" hidden><summary id="manager-title"></summary>
         <div class="who" id="manager-from"></div>
@@ -627,15 +710,23 @@
         <table><tbody id="wash-manager-rows"></tbody></table>
         <div id="wash-manager-latest"><h4>Latest refills</h4><table><tbody id="wash-manager-refills"></tbody></table></div>
       </details>
-      <h4 id="staff-mine" hidden>🏠 Your restaurants</h4>
-      <table id="staff-table"><thead id="staff-head"></thead><tbody id="staff-rows"></tbody></table>
-      <div class="who" id="staff-note"></div>
-      <div id="poach" hidden>
-        <h4>🕵️ Competitors' chefs</h4>
-        <div id="poach-bar"><label>Hire for <select id="poach-for"></select></label><span id="poach-now"></span></div>
-        <div id="poach-told" role="status"></div>
-        <table><thead><tr><th scope="col">Chef</th><th scope="col">Works at</th><th scope="col">Stars</th><th scope="col">Takes</th><th scope="col">Says yes</th><td></td></tr></thead><tbody id="poach-rows"></tbody></table>
-        <div class="who" id="poach-note"></div>
+      <div id="drone-manager" hidden><span id="drone-manager-text"></span><button id="drone-manager-button"></button></div>
+      <details id="drone-manager-report" hidden><summary id="drone-manager-title"></summary>
+        <div class="who" id="drone-manager-from"></div>
+        <table><tbody id="drone-manager-rows"></tbody></table>
+        <div id="drone-manager-latest"><h4>Latest replacements</h4><table><tbody id="drone-manager-new"></tbody></table></div>
+      </details>
+      <div id="fleet-manager" hidden><span id="fleet-manager-text"></span><button id="fleet-manager-button"></button></div>
+      <details id="fleet-manager-report" hidden><summary id="fleet-manager-title"></summary>
+        <div class="who" id="fleet-manager-from"></div>
+        <table><tbody id="fleet-manager-rows"></tbody></table>
+        <div id="fleet-manager-latest"><h4>Latest hires</h4><table><tbody id="fleet-manager-new"></tbody></table></div>
+      </details>
+      <div id="managers-market">
+        <h4>🕵️ Competitors' managers</h4>
+        <div id="managers-told" role="status"></div>
+        <table><thead><tr><th scope="col">Manager</th><th scope="col">Works at</th><th scope="col">Runs</th><th scope="col">Stars</th><th scope="col">Skill</th><th scope="col">Takes</th><th scope="col">Says yes</th><td></td></tr></thead><tbody id="managers-rows"></tbody></table>
+        <div class="who" id="managers-note"></div>
       </div>
     </div>
     <div id="report-fleet">
@@ -643,10 +734,11 @@
     <table>
       <tr><td></td><th scope="col" data-col="gas">Gas taxis</th><th scope="col" data-col="electric">Electric taxis</th><th scope="col" data-col="auto">Self-driving taxis</th><th scope="col" data-col="drone">Drones</th></tr>
       <tr><th scope="row">How many now</th><td data-col="gas" id="report-gas-have"></td><td data-col="electric" id="report-electric-have"></td><td data-col="auto" id="report-auto-have"></td><td data-col="drone" id="report-drone-have"></td></tr>
+      <tr><th scope="row">With the latest firmware</th><td data-col="gas">–</td><td data-col="electric" id="report-electric-firmware"></td><td data-col="auto" id="report-auto-firmware"></td><td data-col="drone" id="report-drone-firmware"></td></tr>
       <tr class="part"><th colspan="5" scope="colgroup">Share of time</th></tr>
       <tr class="main"><th scope="row">Waiting for an order</th><td data-col="gas" id="report-gas-idle"></td><td data-col="electric" id="report-electric-idle"></td><td data-col="auto" id="report-auto-idle"></td><td data-col="drone" id="report-drone-idle"></td></tr>
       <tr><th scope="row">Delivering</th><td data-col="gas" id="report-gas-work"></td><td data-col="electric" id="report-electric-work"></td><td data-col="auto" id="report-auto-work"></td><td data-col="drone" id="report-drone-work"></td></tr>
-      <tr><th scope="row">Charging, gas or car wash</th><td data-col="gas" id="report-gas-service"></td><td data-col="electric" id="report-electric-service"></td><td data-col="auto" id="report-auto-service"></td><td data-col="drone" id="report-drone-service"></td></tr>
+      <tr><th scope="row">Charging, gas, wash or update</th><td data-col="gas" id="report-gas-service"></td><td data-col="electric" id="report-electric-service"></td><td data-col="auto" id="report-auto-service"></td><td data-col="drone" id="report-drone-service"></td></tr>
       <tr><th scope="row">Repairs and upgrades</th><td data-col="gas" id="report-gas-repair"></td><td data-col="electric" id="report-electric-repair"></td><td data-col="auto" id="report-auto-repair"></td><td data-col="drone" id="report-drone-repair"></td></tr>
       <tr><th scope="row">Grounded: rain, wind or dark</th><td data-col="gas" id="report-gas-rain"></td><td data-col="electric" id="report-electric-rain"></td><td data-col="auto" id="report-auto-rain"></td><td data-col="drone" id="report-drone-rain"></td></tr>
       <tr class="part"><th colspan="5" scope="colgroup">Each one, a day</th></tr>
@@ -761,7 +853,7 @@
   <script>
     /* Which map to play: each has its own data and its own saved game. Places the player picked are downloaded once and kept in the browser. */
     const MAPS = { fortworth: { name: "Fort Worth", folder: "", extra: ["places"] }, island: { name: "Lake island", folder: "island/" } };
-    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "lightning", "ice", "maintenance", "orders", "washes", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "savefile", "staff", "hangar", "poach", "manager", "washmanager", "landmarks", "rides", "packages", "game"];
+    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "lightning", "ice", "maintenance", "orders", "orderlog", "bank", "washes", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "savefile", "staff", "firmware", "hangar", "poach", "manager", "washmanager", "dronemanager", "fleetmanager", "bids", "loans", "managers", "attendants", "landmarks", "rides", "packages", "game"];
     let MAP_ID = "fortworth", newPlayer = false;
     /* Add scripts in order, waiting for the last */
     const loadScripts = files => Promise.all(files.map(file => new Promise((done, failed) => {

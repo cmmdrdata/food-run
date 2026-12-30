@@ -10,11 +10,22 @@ const MECHANIC = { wage: 250, fleet: 10, every: 300, hours: 1 };     // a day; v
 const MECHANIC_STAYS_DAYS = 8;                // on average. Then one quits, at the end of a day that was paid for.
 
 const JOB_GAMES = {
-  car: [["bolts", "🛞 Change the tire", "Tighten the wheel nuts in order, 1 to 6."], ["needle", "🔧 Tune the engine", "Stop the needle in the green, 3 times."]],
-  drone: [["needle", "🚁 Balance the new propeller", "Stop the needle in the green, 3 times."], ["bolts", "🚁 Fit a new motor", "Tighten the screws in order, 1 to 6."]],
-  base: [["cables", "🔌 Reconnect the chargers", "Click a plug, then the socket that matches."], ["breakers", "⚡ Reset the breakers", "Watch the order they light up, then repeat it."]]
+  car: [["bolts", "🛞 Change the tire", "Tighten the wheel nuts in order, 1 to 6."], ["needle", "🔧 Tune the engine", "Stop the needle in the green, 3 times."], ["divide", "🔢 Check the part numbers", "Say which numbers divide evenly."]],
+  drone: [["needle", "🚁 Balance the new propeller", "Stop the needle in the green, 3 times."], ["bolts", "🚁 Fit a new motor", "Tighten the screws in order, 1 to 6."], ["divide", "🔢 Check the part numbers", "Say which numbers divide evenly."]],
+  base: [["cables", "🔌 Reconnect the chargers", "Click a plug, then the socket that matches."], ["breakers", "⚡ Reset the breakers", "Watch the order they light up, then repeat it."], ["divide", "🔢 Check the part numbers", "Say which numbers divide evenly."]]
 };
 const CABLES = [["▲", "#dc2626"], ["●", "#2563eb"], ["■", "#15803d"], ["◆", "#a16207"]];
+/* How hard the breakers are, picked at random: how many light up, and the seconds from one to the next */
+const BREAKER_LEVELS = [["🟢 Easy", 3, 0.85], ["🟡 Normal", 4, 0.7], ["🟠 Hard", 5, 0.6], ["🔴 Expert", 6, 0.5]];
+/* The part numbers: how many right answers it takes, the fewest and most digits, what they may have to divide by, and the seconds for all of them */
+const DIVIDE_LEVELS = [["🟢 Easy", 4, [4, 4], [3], 30], ["🟡 Normal", 5, [4, 5], [3, 6], 35], ["🟠 Hard", 6, [5, 6], [3, 6], 35], ["🔴 Expert", 7, [6, 6], [3, 6, 6], 35]];
+/* Half of them divide evenly. For 6, those that don't are often close: odd, or even but not a multiple of 3. */
+function divideQuestion([least, most], by) {
+  const digits = randInt(least, most), divisor = by[Math.floor(Math.random() * by.length)], even = Math.random() < 0.5;
+  let n;
+  do n = randInt(10 ** (digits - 1), 10 ** digits - 1); while ((n % divisor === 0) !== even || !even && divisor === 6 && n % 2 && n % 3);
+  return { n, divisor, even };
+}
 const mixed = list => list.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
 
 /* Each mini-game fills `board` and calls hit(), miss() or win(). It may return a function to run every frame with the seconds passed,
@@ -78,10 +89,39 @@ const MINI_GAMES = {
       board.append(column);
     }
   },
+  divide(board, { hit, miss, win, time }) {
+    const [level, needed, digits, by, seconds] = DIVIDE_LEVELS[Math.floor(Math.random() * DIVIDE_LEVELS.length)];
+    const make = (tag, cls, text = "") => { const e = document.createElement(tag); e.className = cls; e.textContent = text; board.append(e); return e; };
+    let left = needed, q = null, started = false;
+    board.className = "divide";
+    setText("job-how", `${level}: get ${needed} right in ${seconds} seconds. Does the number divide evenly?`);
+    time(seconds);
+    const start = make("button", "start", "Start"), number = make("strong", "", "?"), ask = make("span", "", "\u00a0"), yes = make("button", "", "Yes"), no = make("button", "", "No"), told = make("small", "", `${left} to go`);
+    told.setAttribute("role", "status");
+    const next = () => { q = divideQuestion(digits, by); number.textContent = commas(q.n); ask.textContent = `Divides evenly by ${q.divisor}?`; };
+    const answer = said => {
+      const { n, divisor, even } = q, right = said === even;
+      if (right && !--left) { win(); return; }
+      if (right) hit(); else miss();
+      const sum = String(n).split("").reduce((s, d) => s + +d, 0);
+      told.textContent = `${right ? "Right!" : even ? `${commas(n)} does: its digits add up to ${sum}${divisor === 6 ? ", and it's even" : ""}.` : divisor === 6 && n % 2 ? `${commas(n)} doesn't: it's odd.` : `${commas(n)} doesn't: its digits add up to ${sum}.`} ${left} to go`;
+      next();
+    };
+    yes.disabled = no.disabled = true;
+    yes.onclick = () => answer(true);
+    no.onclick = () => answer(false);
+    start.onclick = () => { started = true; start.remove(); yes.disabled = no.disabled = false; next(); yes.focus(); };
+    return () => !started;
+  },
   breakers(board, { hit, miss, win }) {
-    const order = Array.from({ length: 4 }, () => Math.floor(Math.random() * 4));
-    let shown = -0.6, at = 0, watching = true;
+    const [level, lights, pace] = BREAKER_LEVELS[Math.floor(Math.random() * BREAKER_LEVELS.length)];
+    const order = Array.from({ length: lights }, () => Math.floor(Math.random() * 4)), start = document.createElement("button");
+    let shown = -0.6, at = 0, watching = true, started = false;
     board.className = "breakers";
+    setText("job-how", `${level}: watch ${lights} breakers light up, then repeat the order.`);
+    start.className = "start"; start.textContent = "Start";
+    start.onclick = () => { started = true; start.remove(); all[0].focus(); };
+    board.append(start);
     const all = CABLES.map(([shape, color], i) => {
       const b = document.createElement("button");
       b.textContent = shape; b.style.color = color;
@@ -93,10 +133,12 @@ const MINI_GAMES = {
       board.append(b);
       return b;
     });
+    board.classList.add("watching");
     return dt => {
+      if (!started) return true;                            // the clock waits for them too
       if (watching) {
         shown += dt;
-        const step = Math.floor(shown / 0.7), lit = shown >= 0 && shown % 0.7 < 0.5 ? order[step] : -1;
+        const step = Math.floor(shown / pace), lit = shown >= 0 && shown % pace < pace * 0.7 ? order[step] : -1;
         all.forEach((b, i) => b.classList.toggle("lit", i === lit));
         watching = step < order.length;
       }
@@ -169,7 +211,8 @@ const jobs = {
     g.frame = MINI_GAMES[game](board, {
       hit: () => flash(true),
       miss: () => { if (g.over) return; flash(false); if (++g.mistakes >= JOB_MISTAKES) this.end(false); },
-      win: () => this.end(true)
+      win: () => this.end(true),
+      time: seconds => { g.left = seconds; }             // instead of the usual
     });
     setText("job-leave", kind !== "base" ? "Leave it to the shop" : this.crew.length ? "Leave it to the mechanic" : "Leave it");
     $("job-game").hidden = false;
