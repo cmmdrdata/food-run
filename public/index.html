@@ -168,7 +168,20 @@
     #report-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
     #report-tabs button { flex: 1; }
     #report-tabs [aria-pressed=true] { background: #1d4ed8; color: #fff; font-weight: bold; }
-    #report-staff { overflow-x: auto; }
+    @media (max-width: 640px) { #report-staff { overflow-x: auto; } }
+    #hangar [hidden] { display: none; }
+    #hangar { display: contents; }
+    #hangar[hidden] { display: none; }
+    #hangar input, #staff-table td > input[type=checkbox] { display: inline-block; width: 15px; height: 15px; margin: 0 6px 0 0; vertical-align: middle; }
+    #hangar-bar { position: sticky; top: -14px; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; background: #f1f5f9; }      /* stays in view while the list scrolls */
+    #hangar-age { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    #hangar #hangar-days { width: 56px; height: auto; box-sizing: border-box; padding: 4px 6px; border: 1px solid #94a3b8; border-radius: 5px; font: inherit; }
+    #hangar-old { box-sizing: border-box; width: 160px; padding: 5px 2px; }
+    #hangar-count { flex: 1; font-weight: bold; }
+    #hangar-bar label { flex: none; }
+    #hangar-bar button { flex: none; box-sizing: border-box; padding: 5px 2px; white-space: nowrap; }      /* the same size whatever they say, so that a second click lands too */
+    #hangar-retire { width: 122px; }
+    #hangar-replace { width: 142px; }
     #staff-summary { margin: 0; min-height: 2.5em; line-height: 1.25; font-weight: bold; }      /* always room for two lines, so that the buttons below stay put */
     #staff-waiting[hidden], #staff-waiting [hidden] { display: none; }
     #staff-waiting { min-height: 35px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 7px 10px; border-radius: 6px; background: #f1f5f9; }
@@ -542,10 +555,15 @@
 
   <div id="report" role="region" aria-label="Report" hidden>
     <h3>📊 Report <button id="report-close" aria-label="Close report">✕</button></h3>
-    <div id="report-tabs"><button data-tab="fleet" aria-pressed="true">🚖 Fleet</button><button data-tab="restaurants" aria-pressed="false">🍽️ Restaurants</button><button data-tab="drivers" aria-pressed="false">🧑‍✈️ Drivers</button></div>
+    <div id="report-tabs"><button data-tab="fleet" aria-pressed="true">🚖 Fleet</button><button data-tab="restaurants" aria-pressed="false">🍽️ Restaurants</button><button data-tab="drivers" aria-pressed="false">🧑‍✈️ Drivers</button><button data-tab="drones" aria-pressed="false">🚁 Drones</button></div>
     <div id="report-staff" hidden>
       <p id="staff-summary"></p>
       <div id="staff-waiting" hidden><span id="staff-need"></span><label>Taxi to buy <select id="staff-tier"></select></label><button id="staff-hire" hidden></button></div>
+      <div id="hangar" hidden>
+        <table><thead><tr><th scope="col">Version</th><th scope="col">Drones</th><th scope="col">Average age</th><th scope="col">Oldest</th><th scope="col">Crash in rain</th><th scope="col">Crash in high wind</th></tr></thead><tbody id="hangar-versions"></tbody></table>
+        <div id="hangar-age"><label><input type="number" id="hangar-days" min="0" max="999" step="1"> days old or older</label><button id="hangar-old"></button></div>
+        <div id="hangar-bar"><span id="hangar-count"></span><button id="hangar-retire"></button><label>New ones <select id="hangar-version"></select></label><button id="hangar-replace"></button></div>
+      </div>
       <table id="staff-table"><thead id="staff-head"></thead><tbody id="staff-rows"></tbody></table>
       <div class="who" id="staff-note"></div>
     </div>
@@ -559,7 +577,7 @@
       <tr><th scope="row">Delivering</th><td data-col="gas" id="report-gas-work"></td><td data-col="electric" id="report-electric-work"></td><td data-col="auto" id="report-auto-work"></td><td data-col="drone" id="report-drone-work"></td></tr>
       <tr><th scope="row">Charging or getting gas</th><td data-col="gas" id="report-gas-service"></td><td data-col="electric" id="report-electric-service"></td><td data-col="auto" id="report-auto-service"></td><td data-col="drone" id="report-drone-service"></td></tr>
       <tr><th scope="row">Repairs and upgrades</th><td data-col="gas" id="report-gas-repair"></td><td data-col="electric" id="report-electric-repair"></td><td data-col="auto" id="report-auto-repair"></td><td data-col="drone" id="report-drone-repair"></td></tr>
-      <tr><th scope="row">Grounded by rain or wind</th><td data-col="gas" id="report-gas-rain"></td><td data-col="electric" id="report-electric-rain"></td><td data-col="auto" id="report-auto-rain"></td><td data-col="drone" id="report-drone-rain"></td></tr>
+      <tr><th scope="row">Grounded: rain, wind or dark</th><td data-col="gas" id="report-gas-rain"></td><td data-col="electric" id="report-electric-rain"></td><td data-col="auto" id="report-auto-rain"></td><td data-col="drone" id="report-drone-rain"></td></tr>
       <tr class="part"><th colspan="5" scope="colgroup">Each one, a day</th></tr>
       <tr><th scope="row">Deliveries</th><td data-col="gas" id="report-gas-done"></td><td data-col="electric" id="report-electric-done"></td><td data-col="auto" id="report-auto-done"></td><td data-col="drone" id="report-drone-done"></td></tr>
       <tr><th scope="row">Earns</th><td data-col="gas" id="report-gas-pay"></td><td data-col="electric" id="report-electric-pay"></td><td data-col="auto" id="report-auto-pay"></td><td data-col="drone" id="report-drone-pay"></td></tr>
@@ -588,7 +606,7 @@
     <p>Electric ones use 333 Wh a mile instead of gas, spend half as long in the shop and break down half as often. Self-driving ones are electric too, always drive calmly, need no driver, and never go out on ice.</p>
     <div id="upgrade-taxi-rows"></div>
     <h4>🚁 Drones</h4>
-    <p>Each version flies 10% faster than the last, and v4 also flies in the rain. v1 can't fly when the wind reaches 60% of the maximum, or v2 at 70%: they land where they are and wait. v3 and v4 fly in any wind. Drones fly to their base and spend 2–3 minutes there for each version.</p>
+    <p>Each version flies 10% faster than the last, and v4 also flies in the rain. v1 can't fly when the wind reaches 60% of the maximum, or v2 at 70%: they land where they are and wait. v3 and v4 fly in any wind. v1 also stays at its base at night, from 8:30 PM to 6 AM. Drones fly to their base and spend 2–3 minutes there for each version.</p>
     <div id="upgrade-rows"></div>
     <div id="upgrades-done" role="status"></div>
     <div id="upgrades-now" hidden></div>
@@ -663,7 +681,7 @@
   <script>
     /* Which map to play: each has its own data and its own saved game. Places the player picked are downloaded once and kept in the browser. */
     const MAPS = { fortworth: { name: "Fort Worth", folder: "", extra: ["places"] }, island: { name: "Lake island", folder: "island/" } };
-    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "ice", "maintenance", "orders", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "savefile", "staff", "game"];
+    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "ice", "maintenance", "orders", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "savefile", "staff", "hangar", "game"];
     let MAP_ID = "fortworth", newPlayer = false;
     /* Add scripts in order, waiting for the last */
     const loadScripts = files => Promise.all(files.map(file => new Promise((done, failed) => {

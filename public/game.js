@@ -1128,6 +1128,7 @@ class Car extends Courier {
   }
 }
 
+const NIGHT_VERSION = 2;                  // the first drones that fly in the dark
 const WIND_LANDING_SECONDS = 2, WIND_GIVE_UP_SECONDS = 10;      // to come down or go up when it is too windy; on the ground before leaving an order for others
 const LANDED = { size: 5, zoomRange: [5, 40] };     // drones on the pad are drawn small enough to sit side by side
 
@@ -1145,9 +1146,23 @@ class Drone extends Courier {
   get boost() { return DRONE_BOOST ** (this.version - 1); }
   get rainproof() { return this.version >= RAINPROOF; }
   get grounded() { return rain.falling && (rain.sleet || !this.rainproof); }
+  /* v1 has no lights. It finishes the order it has, then stays at its base until morning. */
+  get tooDark() { return this.version < NIGHT_VERSION && sky.darkAt(day.hour); }
   get tooWindy() { return wind.tooStrong(this.version); }
   get planned() { return this.version + this.due; }        // once its upgrades are done
   get price() { return dronePrice(this.planned); }          // with its upgrades
+
+  /* Trade it in for a new one of any version, which carries on with any order */
+  swap(version) {
+    cash += this.resale - dronePrice(version);
+    Object.assign(this, { version, due: 0, upgradeLeft: 0, born: day.elapsed, wear: 0, crashIn: null, windCrashIn: null });
+    this.marker.version = version;
+    this.mps = FLEET_MPS_AT_25MPH * this.boost;
+    if (!["TO_SHOP", "REPAIR", "UPGRADE"].includes(this.state)) return;
+    this.shop = null;                                      // no need for the shop or the upgrade now
+    map.markers.add(this.marker);
+    this.nextPickup();
+  }
 
   // --- Upgrades: finish the order it has, fly to the base, and stay there for a while for each version ---
   orderUpgrade() {
@@ -1273,12 +1288,12 @@ class Drone extends Courier {
       this.goUpgrade();
       return;
     }
-    if (!this.grounded && !this.tooWindy) { super.nextPickup(order); return; }
+    if (!this.grounded && !this.tooWindy && !this.tooDark) { super.nextPickup(order); return; }
     if (order) orders.add(order);
     if (this.grounded) this.takeShelter(); else this.goIdle();
   }
-  get available() { return super.available && !this.grounded && !this.tooWindy && !this.down && !this.due; }
-  get wantsEarlyRepair() { return super.wantsEarlyRepair && !this.grounded && !this.tooWindy; }
+  get available() { return super.available && !this.grounded && !this.tooWindy && !this.tooDark && !this.down && !this.due; }
+  get wantsEarlyRepair() { return super.wantsEarlyRepair && !this.grounded && !this.tooWindy && !this.tooDark; }
 
   // --- Too much wind for a v1 or v2: land right there, wait for it to drop, then carry on ---
   down = 0; downFor = 0;                                   // 0 in the air to 1 on the ground, and seconds there
@@ -1782,6 +1797,7 @@ review.listen();
 ice.listen();
 savefile.listen();
 staff.listen();
+hangar.listen();
 for (const id in MAPS) {
   const btn = document.createElement("button");
   btn.textContent = MAPS[id].name;

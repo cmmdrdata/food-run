@@ -102,6 +102,7 @@ function courierInfo(c) {
   if (isDrone && c.waitingTo) status = `Waiting for its turn to ${c.waitingTo}`;
   if (isDrone && c.down) status = c.marker.landed ? (c.tooWindy ? "On the ground until the wind drops" : "Wind has dropped, taking off") : c.tooWindy ? "Too windy: landing for safety" : "Wind has dropped, taking off";
   else if (isDrone && c.tooWindy && !c.flying && (c.waitingTo || c.state === "IDLE")) status = "Too windy to take off";
+  else if (isDrone && c.tooDark && c.state === "IDLE" && !c.grounded) status = parked ? "At the base until morning: v1 can't fly at night" : "Getting dark: heading back to the base";
   else if (isDrone && c.circling) status = "Circling: every base is full";
   const level = c.service > 0 ? 1 - c.service / SERVICE_SECONDS
     : (c.runs + (["SHELTER", "IDLE", "UPGRADE"].includes(c.state) && c.runs < max ? c.topUp : 0)) / max;
@@ -120,7 +121,7 @@ function courierInfo(c) {
       ...(isDrone ? [] : [...(c.electric ? [["Runs on", `Electricity, ${KWH_PER_MILE * 1000} Wh a mile`]] : []), ...(c.auto || c.empty ? [] : [["Driver's age", c.driverAge]]), ...(c.empty ? [] : [["Driving style", HABITS[c.habit].text]]), ["Record", recordText(c.record)], ...(c.auto ? [["Parks at", c.home.name || "Its garage"]] : c.empty ? [["Parked at", addressOf(c.house, c.house.stop)]] : [["Warnings", c.warnings], ["Dependents", c.dependents], ["Home", addressOf(c.house, c.house.stop)]]), ["Miles driven", (c.meters / 1609.34).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })]]),
       ...(isDrone && c.due ? [["Upgrading to", `v${c.planned}${c.state === "UPGRADE" ? "" : ", after this trip"}`]] : []),
       ["Deliveries", c.done], ["Earned", `$${commas(c.earned)}`],
-      [isDrone ? "Age" : "Taxi's age", c.ageDays < 1 ? "New today" : `${Math.floor(c.ageDays)} day${c.ageDays < 2 ? "" : "s"}`], ...(isDrone ? [["Flies in", wind.limitOf(c.version) ? `Wind under ${Math.round(wind.limitOf(c.version))} mph` : "Any wind"], ["Crash risk", `${c.rainproof ? "None in rain" : `${percent(c.crashChance("rain"))} a shower`}, ${percent(c.crashChance("wind"))} a high wind`]] : []), ["Would sell for", `$${c.resale}`],
+      [isDrone ? "Age" : "Taxi's age", c.ageDays < 1 ? "New today" : `${Math.floor(c.ageDays)} day${c.ageDays < 2 ? "" : "s"}`], ...(isDrone ? [["Flies in", wind.limitOf(c.version) ? `Wind under ${Math.round(wind.limitOf(c.version))} mph${c.version < NIGHT_VERSION ? ", by day" : ""}` : "Any wind"], ["Crash risk", `${c.rainproof ? "None in rain" : `${percent(c.crashChance("rain"))} a shower`}, ${percent(c.crashChance("wind"))} a high wind`]] : []), ["Would sell for", `$${c.resale}`],
       ["Next repair", c.wear >= c.rules.repair * 3600 ? "Due now" : `In ${Math.ceil(c.rules.repair * 60 - c.wear / 60)} min of work${c.wear >= NEARLY_DUE * c.rules.repair * 3600 ? ", or tonight" : ""}`]
     ]
   };

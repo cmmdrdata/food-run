@@ -1,8 +1,9 @@
-/* The Restaurants and Drivers tabs of the report: who works for the player, how they do, and hiring and firing them from there */
+/* The Restaurants and Drivers tabs of the report: who works for the player, how they do, and hiring and firing them from there.
+   The table on the Drones tab is drawn here too; the rest of it is in hangar.js. */
 
 const staff = {
   tab: "fleet", rows: new Map(), firing: null, editing: null,          // editing: the name being changed
-  sort: { restaurants: { by: 2, down: true }, drivers: { by: 2, down: true } },
+  sort: { restaurants: { by: 2, down: true }, drivers: { by: 2, down: true }, drones: { by: 2, down: true } },
 
   /* The columns of each tab: a title, what to sort by, what to show as [text, small print, class], and for names the player can change, how */
   columns: {
@@ -12,6 +13,14 @@ const staff = {
       ["Income", b => staff.income(b), b => [`$${commas(Math.round(staff.income(b)))} a day`, `$${commas(b.earned)} so far`]],
       ["Chef", b => b.chefGone ? "" : chefs.name(b), b => b.chefGone ? ["No chef", "The last one quit", "bad"] : [chefs.name(b), `${chefs.tenure(b)} here, ${chefs.pay(b)}`],
         { what: "chef", most: 24, now: b => b.chefGone ? null : chefs.name(b), set: (b, name) => { b.chefName = name; save(); } }]
+    ],
+    drones: [
+      ["Drone", d => d.number, d => [`Drone ${d.number}`, lotName(d.home), "go"]],
+      ["Version", d => d.version, d => [`v${d.version}`, d.due ? `Becoming v${d.planned}` : ""]],
+      ["Age", d => d.ageDays, d => [hangar.ageText(d.ageDays), ""]],
+      ["Crash in rain", d => hangar.risk(d, "rain"), d => [d.rainproof ? "None" : percent(hangar.risk(d, "rain")), "", hangar.risky(d) && !d.rainproof ? "bad" : ""]],
+      ["Crash in high wind", d => hangar.risk(d, "wind"), d => [percent(hangar.risk(d, "wind")), "", hangar.risky(d) ? "bad" : ""]],
+      ["Sells for", d => d.resale, d => [`$${commas(d.resale)}`, ""]]
     ],
     drivers: [
       ["Driver", c => c.driver || c.name, c => c instanceof Car ? [c.driver, `Taxi ${c.number}, ${c.empty ? "parked" : c.leaving ? "has quit" : `age ${c.driverAge}`}`, c.needsDriver ? "go bad" : "go"] : [c.name, "Waiting for a taxi"]],
@@ -24,10 +33,11 @@ const staff = {
   },
   income: b => businesses.perDay(b) * (1 - chefs.share(b)),       // from its own customers, after the chef's part
   record: c => ({ crashes: 0, tickets: 0, fines: 0, ...c.record }),
-  list: tab => tab === "restaurants" ? businesses.list.filter(b => b.kind === "restaurant") : [...cars.filter(c => !c.auto), ...bench],
+  list: tab => tab === "drones" ? drones : tab === "restaurants" ? businesses.list.filter(b => b.kind === "restaurant") : [...cars.filter(c => !c.auto), ...bench],
 
   /* The buttons at the end of a row: [text, action, disabled, sure] */
   actions: {
+    drones: () => [],
     restaurants(b) {
       if (!chefs.canReplace(b)) return [["Doing great", null, true]];
       const wait = b.chefGone ? 0 : chefs.trial(b);
@@ -74,6 +84,7 @@ const staff = {
   },
 
   summary: {
+    drones: list => hangar.summary(list),
     restaurants(list) {
       if (!list.length) return "You don't have a restaurant yet. Buy one from its card on the map, or open one with + Business.";
       const sum = f => list.reduce((s, b) => s + f(b), 0), pay = sum(b => businesses.perDay(b) * chefs.share(b));
@@ -87,6 +98,7 @@ const staff = {
     }
   },
   notes: {
+    drones: () => hangar.note(),
     restaurants: () => `A new chef has a ${CHEF_LUCK * 100}% chance of 4–5 stars, and takes ${CHEF_SHARE * 100}% of the income per star. Chefs can be fired at 1–3 stars.`,
     drivers: () => `Firing costs $${COST.driver} for a new driver with a random style, or nothing if they are waiting for a taxi. Drivers quit after about ${DRIVER_STAYS_DAYS} days on average. A warning improves the style ${WARNING_WORKS * 100}% of the time.`
   },
@@ -146,6 +158,7 @@ const staff = {
     const { tab } = this, list = this.list(tab), { by, down } = this.sort[tab], value = this.columns[tab][by][1];
     setText("staff-summary", this.summary[tab](list));
     this.drawWaiting();
+    hangar.draw(tab === "drones");
     setText("staff-note", this.notes[tab]());
     $("staff-table").hidden = $("staff-note").hidden = !list.length;
     const order = list.map(who => [who, value(who)]).sort(([, a], [, b]) => (typeof a === "string" ? a.localeCompare(b) : a - b) * (down ? -1 : 1)).map(([who]) => who);
@@ -160,6 +173,7 @@ const staff = {
         if (td.className !== looks) td.className = looks;
         if (naming) row.cells[n].pen.hidden = !naming.now(who);
       });
+      if (row.tick) row.tick.checked = hangar.picked.has(who);
       const acts = this.actions[tab](who);
       row.buttons.forEach((b, n) => { if (!acts[n]) b.hidden = true; });
       acts.forEach(([text, act, off, sure], n) => {
@@ -194,11 +208,13 @@ const staff = {
       tr.append(td);
       return cell;
     });
+    const tick = this.tab === "drones" ? hangar.tickBox(who) : null;
+    if (tick) cells[0].td.prepend(tick);
     const last = document.createElement("td"), buttons = [0, 1].map(() => { const b = document.createElement("button"); b.hidden = true; return b; });
     last.className = "do";
     last.append(...buttons);
     tr.append(last);
-    const row = { tr, cells, buttons };
+    const row = { tr, cells, buttons, tick };
     this.rows.set(who, row);
     return row;
   },

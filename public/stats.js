@@ -37,7 +37,7 @@ const stats = {
   doing(c) {
     if (["REPAIR", "TO_SHOP", "TOWED", "UPGRADE"].includes(c.state)) return "repair";
     if (c.service > 0 || c.state === "HOME" || (c instanceof Drone && c.marker.parked && c.marker.battery === "charging")) return "service";
-    return c.state === "SHELTER" || c instanceof Drone && (c.down > 0 || c.tooWindy) ? "rain" : c.state === "IDLE" ? "idle" : "work";
+    return c.state === "SHELTER" || c instanceof Drone && (c.down > 0 || c.tooWindy || c.tooDark && c.state === "IDLE") ? "rain" : c.state === "IDLE" ? "idle" : "work";
   },
   add(c, what, amount) {
     this.nowUse[kindOf(c)][what] += amount;
@@ -95,11 +95,14 @@ const stats = {
     const flyable = v => settings.wind.on && WIND_FLYABLE[v] || 1, kept = drones.slice(Math.max(0, drones.length - droneCount));
     const calm = droneCount ? (kept.reduce((sum, d) => sum + flyable(d.version), 0) + (droneCount - kept.length) * flyable(1)) / droneCount : 1;
     drone = { ...drone, trips: drone.trips * calm };
+    // and only stay out after dark from the next version on
+    const lit = calm * droneCount ? kept.reduce((sum, d) => sum + (d.version >= NIGHT_VERSION ? flyable(d.version) : 0), 0) / (calm * droneCount) : 1;
     let near = 0, far = 0, profit = 0;
     for (let t = 0; t < length; t += STEP_SECONDS) {
       const wet = settings.rain.on && t % cycle >= clear;
-      const byCar = carCount * car.trips, byDrone = (wet ? proof : droneCount) * drone.trips, able = byCar + byDrone;
-      const came = perSecond * day.demandAt((start + t / length * 24) % 24, wet) * STEP_SECONDS;
+      const hour = (start + t / length * 24) % 24, flying = wet ? proof : droneCount * (sky.darkAt(hour) ? lit : 1);
+      const byCar = carCount * car.trips, byDrone = flying * drone.trips, able = byCar + byDrone;
+      const came = perSecond * day.demandAt(hour, wet) * STEP_SECONDS;
       near += came * (1 - share); far += came * share;
       // Drones take whatever is closest, so island orders only get their share of them until the rest are served
       const fly = byDrone * STEP_SECONDS, spare = Math.max(0, fly + byCar * STEP_SECONDS - near);

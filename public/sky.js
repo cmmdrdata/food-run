@@ -9,8 +9,11 @@ const sky = {
   heading: null, clouds: [], sprites: null,
 
   /* 0 by day, 1 in the middle of the night, smooth in between */
-  get darkness() {
-    const h = day.hour, ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+  get darkness() { return this.darknessAt(day.hour); },
+  /* Dark enough to need lights: from the middle of dusk to the middle of dawn, 8:30 PM to 6 AM */
+  darkAt(hour) { return this.darknessAt(hour) >= 0.5; },
+  darknessAt(h) {
+    const ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
     return h < 12 ? 1 - ease((h - DAWN[0]) / (DAWN[1] - DAWN[0])) : ease((h - DUSK[0]) / (DUSK[1] - DUSK[0]));
   },
 

@@ -12,6 +12,7 @@ Open `public/index.html` in a browser. No server or API key needed, and no inter
 - `public/sky.js`: darkness at night, headlights and daytime clouds
 - `public/stats.js`: how vehicles spend their time, and advice on fleet size
 - `public/staff.js`: the Restaurants and Drivers tabs of the report
+- `public/hangar.js`: the Drones tab of the report: ages, crash risk, and retiring or replacing drones
 - `public/review.js`: choosing which drivers to keep when taxis are sold
 - `public/drivers.js`: names and driving habits for taxi drivers
 - `public/tooltip.js`: the card shown when hovering over anything in the game
