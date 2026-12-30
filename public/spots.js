@@ -42,7 +42,7 @@ const spots = {
     });
     return weight ? sum / weight : Infinity;
   },
-  /* Restaurants and gas stations: where the player's total income would rise the most, allowing for customers taken from their others */
+  /* Restaurants, gas stations and car washes: where the player's total income would rise the most, allowing for customers taken from their others */
   findBusiness(choice) {
     this.clear();
     const tries = [], better = (a, b) => b.gain - a.gain || b.draw - a.draw;

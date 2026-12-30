@@ -5,10 +5,18 @@ const METERS_PER_NM = 1852;                             // drones go by nautical
 
 const staff = {
   tab: "fleet", rows: new Map(), firing: null, editing: null,          // editing: the name being changed
-  sort: { restaurants: { by: 2, down: true }, drivers: { by: 2, down: true }, drones: { by: 2, down: true } },
+  sort: { restaurants: { by: 2, down: true }, drivers: { by: 5, down: true }, drones: { by: 4, down: true }, washes: { by: 1, down: true } },
 
   /* The columns of each tab: a title, what to sort by, what to show as [text, small print, class], and for names the player can change, how */
   columns: {
+    washes: [
+      ["Car wash", w => w.name, w => [w.name, streetOf(w), "go"], { what: "car wash", most: 40, now: w => w.owned ? w.name : null, set: (w, name) => businesses.rename(w, name) }],
+      ["Owner", w => w.owned ? 1 : 0, w => CarWashes.closed(w) ? ["You", "Closed: refill it", "bad"] : [w.owned ? "You" : "Competitor", ""]],
+      ["Cars", w => { const t = CarWashes.totals(w); return t[0] + t[1]; }, w => { const [ours, customers] = CarWashes.totals(w); return [commas(ours + customers), `${commas(ours)} yours, ${commas(customers)} customers`]; }],
+      ["Income", w => CarWashes.totals(w)[2], w => [`$${commas(CarWashes.totals(w)[2])}`, w.owned ? `${CarWashes.profit(w) < 0 ? "−" : ""}$${commas(Math.abs(Math.round(CarWashes.profit(w))))} profit` : ""]],
+      ["Location", w => locationOf(w), w => [w.owned && !w.bought ? "New" : LOCATIONS[Math.min(4, Math.floor(locationOf(w) * 5))], `${commas(Popularity.homesNear(w))} homes near`]],
+      ...Object.keys(SUPPLIES).map(k => [SUPPLIES[k].name, w => w.owned ? w.supplies[k] : 2, w => w.owned ? staff.supplyGauge(w, k) : ["–", ""]])
+    ],
     restaurants: [
       ["Restaurant", b => b.name, b => [b.name, streetOf(b), "go"], { what: "restaurant", most: 40, now: b => b.name, set: (b, name) => businesses.rename(b, name) }],
       ["Stars", b => Popularity.count(b), b => [Popularity.stars(b), "", "stars"]],
@@ -18,6 +26,8 @@ const staff = {
     ],
     drones: [
       ["Drone", d => d.number, d => [`Drone ${d.number}`, lotName(d.home), "go"]],
+      ["Status", d => staff.droneStatus(d)[0], d => { const [text, small, kind = ""] = staff.droneStatus(d); return [text, small, `status ${kind}`.trim()]; }],
+      ["Battery", d => levelOf(d), d => staff.gauge(d)],
       ["Version", d => d.version, d => [`v${d.version}`, d.due ? `Becoming v${d.planned}` : ""]],
       ["Age", d => d.ageDays, d => [hangar.ageText(d.ageDays), ""]],
       ["Flown", d => d.meters, d => [`${staff.miles(d, METERS_PER_NM)} nm`, ""]],
@@ -27,20 +37,88 @@ const staff = {
     ],
     drivers: [
       ["Driver", c => c.driver || c.name, c => c instanceof Car ? [c.driver, `Taxi ${c.number}, ${c.empty ? "parked" : c.leaving ? "has quit" : `age ${c.driverAge}`}`, c.needsDriver ? "go bad" : "go"] : [c.name, "Waiting for a taxi"]],
-      ["Style", c => Object.keys(HABITS).indexOf(c.habit), c => c.empty ? ["–", ""] : [HABITS[c.habit].text.split(/[,:]/)[0], "", ["reckless", "speeder"].includes(c.habit) ? "bad" : ""]],
+      ["Status", c => staff.status(c)[0], c => { const [text, small, kind = ""] = staff.status(c); return [text, small, `status ${kind}`.trim()]; }],
+      ["Fuel", c => c instanceof Car ? levelOf(c) : -1, c => c instanceof Car ? staff.gauge(c) : ["–", ""]],
+      ["Dirt", c => c instanceof Car && settings.wash.on ? c.dirt : -1, c => c instanceof Car && settings.wash.on ? staff.dirtGauge(c) : ["–", ""]],
+      ["Style", c => Object.keys(HABITS).indexOf(c.habit), c => c.empty ? ["–", ""] : [HABITS[c.habit].text.split(/[,:]/)[0], QUIRKS[c.quirk || "none"].text, ["reckless", "speeder"].includes(c.habit) ? "bad" : ""]],
       ["Crashes", c => staff.record(c).crashes, c => [staff.record(c).crashes, "", staff.record(c).crashes ? "bad" : ""]],
       ["Tickets", c => staff.record(c).fines, c => [staff.record(c).tickets, staff.record(c).fines ? `$${commas(staff.record(c).fines)}` : ""]],
       ["Miles", c => c.meters || 0, c => [staff.miles(c), ""]],
+      ["Tips", c => staff.record(c).tips, c => c.empty ? ["–", ""] : [`$${commas(staff.record(c).tips)}`, ""]],
       ["Warned", c => c.warnings || 0, c => [c.warnings || 0, ""]]
     ]
   },
-  income: b => businesses.perDay(b) * (1 - chefs.share(b)),       // from its own customers, after the chef's part
+  /* A bar with the percentage above it: [text, small print, class, how full] */
+  gauge(c) {
+    const level = levelOf(c);
+    return [`${c instanceof Drone || c.electric ? "🔋" : "⛽"} ${Math.round(level * 100)}%`, "", `gauge${level <= 0.2 ? " empty" : level <= 0.5 ? " half" : ""}`, level];
+  },
+  supplyGauge(w, k) {
+    const level = w.supplies[k];
+    return [`${SUPPLIES[k].icon} ${supplyPercent(level)}%`, "", `gauge${level <= SUPPLY_LOW ? " empty" : level <= 0.5 ? " half" : ""}`, level];
+  },
+  /* How dirty a taxi is. The bar fills up, so full is bad. */
+  dirtGauge(c) {
+    const level = c.dirt, share = Math.floor(level * 100);
+    return [`🧽 ${share}%`, c.spill ? "Food spill" : c.messy ? "Messy" : "", `gauge${level >= 1 ? " empty" : level >= 0.5 ? " half" : ""}`, level];
+  },
+  /* What a drone is doing, like status() for taxis */
+  droneStatus(d) {
+    const dish = `${d.dish.emoji} ${d.dish.name}`, left = s => `${minutes(Math.ceil(s))} left`, parked = !!d.marker.parked, wet = rain.sleet ? "sleet" : "rain";
+    if (d.state === "REPAIR") return d.repairLeft > 0 ? ["Shop: routine repair", left(d.repairLeft)] : ["Shop: routine repair", `Fixed, waiting for $${d.bill}`, "bad"];
+    if (d.state === "TO_SHOP" && !d.down) return ["Going to the shop", "Routine repair"];
+    if (d.down) return d.tooWindy ? [d.marker.landed ? "On the ground" : "Landing", "Too windy", "bad"] : ["Taking off", "The wind has dropped"];
+    if (d.state === "UPGRADE") return parked ? [`Upgrading to v${d.version + 1}`, left(Math.max(1, d.upgradeLeft))] : ["Going to the base", `For its v${d.version + 1} upgrade`];
+    if (d.pad && maintenance.isDown(d.pad) && d.runs < d.fullAt && (d.service > 0 || parked)) return ["Can't charge", "The base is down", "bad"];
+    if (d.wantsCharge && !d.plugged) return ["Waiting to charge", "All chargers are busy"];
+    if (d.service > 0) return ["Charging", d.chargedFor ? `For ${d.chargedFor.dish.name.toLowerCase()}` : left(d.service)];
+    if (d.fillingUp) return [`Charging to ${CHARGE_LIMIT * 100}%`, "Orders are piling up"];
+    if (d.waitingTo) return [`Waiting to ${d.waitingTo}`, d.tooWindy && d.waitingTo !== "land" ? "Too windy" : "One drone at a time"];
+    if (d.circling) return ["Circling", "Every base is full", "bad"];
+    if (d.state === "SHELTER") return [parked ? `Waiting out the ${wet}` : "Going to the base", d.undelivered ? `With ${dish}` : parked ? "" : `Because of the ${wet}`];
+    if (d.chargedFor) return ["Going to charge", `For ${d.chargedFor.dish.name.toLowerCase()}`];
+    if (d.state === "PICKUP") return ["Picking up", dish];
+    if (d.state === "DELIVERY") return ["Delivering", d.bag.length ? `${dish}, then ${d.bag[0].dish.emoji}` : dish];
+    if (d.state === "HOME") return ["Going to charge", ""];
+    return [parked ? "At the base" : "Going to the base", d.tooWindy ? "Too windy" : d.tooDark ? "Until morning" : d.grounded ? `Because of the ${wet}` : "No orders"];
+  },
+  /* What a driver's taxi is doing, in a word or two: [text, small print, class] */
+  status(c) {
+    if (!(c instanceof Car)) return ["No taxi", ""];
+    const why = { crash: "crash repair", breakdown: "breakdown" }[c.towedFor] || "routine repair", kind = c.due ? TAXI_TIERS[c.tier + 1].name : "";
+    const dish = `${c.dish.emoji} ${c.dish.name}`, left = s => `${minutes(Math.ceil(s))} left`;
+    if (c.converting) return ["Shop: conversion", `To ${kind}, ${Math.ceil(c.convertHours)}h left`];
+    if (c.pulledOver) return ["Pulled over", "Speeding ticket", "bad"];
+    if (c.service > 0) return [c.electric ? "Charging" : "Getting gas", left(c.service)];
+    const pet = c.ride && c.ride.pet ? ` + ${c.ride.pet.split(" ")[0]}` : "";
+    switch (c.state) {
+      case "PICKUP": return ["Picking up", dish];
+      case "DELIVERY": return ["Delivering", c.bag.length ? `${dish}, then ${c.bag[0].dish.emoji}` : dish];
+      case "FETCH": return [`Passenger${pet}`, "Picking them up"];
+      case "RIDE": return [`Passenger${pet}`, `To ${c.rideTo.emoji === "🏠" ? c.rideTo.name : c.rideTo.emoji === "🏥" ? "the hospital" : "the airport"}`];
+      case "AWAY": return ["Off the map", `Back in ${minutes(Math.ceil(c.awayLeft))}`];
+      case "HOME": return [c.electric ? "Going to charge" : "Going for gas", ""];
+      case "TOWED": return c.wreckLeft > 0 ? [c.towedFor === "breakdown" ? "Broken down" : "Crashed", "Waiting for a tow", "bad"] : ["Being towed", c.forConversion ? `Conversion to ${kind}` : `To the shop: ${why}`, c.forConversion ? "" : "bad"];
+      case "TO_WASH": return [WASH_WORDS[c.washFor], "On the way there"];
+      case "WASH": return [WASH_WORDS[c.washFor], left(c.washLeft)];
+      case "TO_SHOP": return ["Going to the shop", c.forConversion ? `Conversion to ${kind}` : "Routine repair"];
+      case "REPAIR": return c.repairLeft > 0 ? [`Shop: ${why}`, left(c.repairLeft)] : [`Shop: ${why}`, `Fixed, waiting for $${c.bill}`, "bad"];
+    }
+    return c.marker.parked ? ["Parked", c.needsDriver ? "No driver" : ice.staysHome(c) ? "Until the ice melts" : "No orders"] : ["Going home", ice.staysHome(c) ? "Because of the ice" : c.needsDriver ? "" : "No orders"];
+  },
+  income: b => businesses.perDay(b) * businesses.kept(b),       // from its own customers, after the chef's and the manager's part
   miles: (c, unit = 1609.34) => ((c.meters || 0) / unit).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-  record: c => ({ crashes: 0, tickets: 0, fines: 0, ...c.record }),
-  list: tab => tab === "drones" ? drones : tab === "restaurants" ? businesses.list.filter(b => b.kind === "restaurant") : [...cars.filter(c => !c.auto), ...bench],
+  record: c => ({ crashes: 0, tickets: 0, fines: 0, tips: 0, ...c.record }),
+  list: tab => tab === "washes" ? [...CarWashes.list].sort((a, b) => !!b.owned - !!a.owned) : tab === "drones" ? drones : tab === "restaurants" ? businesses.list.filter(b => b.kind === "restaurant") : [...cars.filter(c => !c.auto), ...bench],
 
   /* The buttons at the end of a row: [text, action, disabled, sure] */
   actions: {
+    washes(w) {
+      if (w.owned) { const cost = CarWashes.refillCost(w); return [[cost ? `Refill ($${commas(cost)})` : "Full", () => { if (CarWashes.refill(w)) save(); }, !cost || cash < cost], [businesses.sellText(w), () => businesses.sell(w), false, businesses.askedToSell(w)]]; }
+      const price = businesses.priceOf(w), sure = businesses.asked(w), wait = businesses.refused(w);
+      if (wait) return [[`Said no: ask in ${Math.ceil(wait)}h`, null, true]];
+      return [[sure ? "Click again" : `Offer $${commas(price)}`, () => businesses.buy(w), cash < price, sure]];
+    },
     drones: () => [],
     restaurants(b) {
       if (!chefs.canReplace(b)) return [["Doing great", null, true]];
@@ -52,7 +130,8 @@ const staff = {
     drivers(c) {
       const sure = staff.askedToFire(c);
       if (!(c instanceof Car)) return [["Buy a taxi", () => staff.buyFor(c), cash < Car.priceOf(staff.tier)], [sure ? "Click again" : "Fire", () => staff.fire(c), false, sure]];
-      if (c.needsDriver) return [[`Hire ($${COST.driver})`, () => c.fireDriver(), cash < COST.driver]];
+      if (c.needsDriver && c.planned === 2) return [[c.converting ? `Self-driving in ${Math.ceil(c.convertHours + (2 - c.tier - 1) * CONVERT_HOURS)}h` : "Going to the shop", null, true]];
+      if (c.needsDriver) return [[`Hire ($${COST.driver})`, () => c.fireDriver(), cash < COST.driver], [`Self-driving ($${autoPrice(c)})`, () => makeSelfDriving([c]), cash < autoPrice(c)]];
       const wait = c.warningWait;
       return [[!BETTER_HABIT[c.habit] ? "No need" : wait ? `Warn in ${Math.ceil(wait)}h` : "Warn", () => c.warnDriver(), !BETTER_HABIT[c.habit] || wait > 0],
         [sure ? "Click again" : "Fire", () => staff.fire(c), cash < COST.driver, sure]];
@@ -73,6 +152,10 @@ const staff = {
     $("staff-hire").hidden = !empty;
     setText("staff-hire", `Hire ${empty > 1 ? `${empty} drivers` : "a driver"} ($${commas(price)})`);
     $("staff-hire").disabled = cash < price;
+    const auto = turnover.need().reduce((sum, c) => sum + autoPrice(c), 0);
+    $("staff-auto").hidden = !empty;
+    setText("staff-auto", `Make ${empty > 1 ? "them" : "it"} self-driving ($${commas(auto)})`);
+    $("staff-auto").disabled = cash < auto;
   },
   /* A second click, as there is no undo */
   askedToFire(c) { const f = this.firing; return !!f && f.taxi === c && f.driver === c.driver && performance.now() < f.until; },
@@ -88,11 +171,19 @@ const staff = {
   },
 
   summary: {
+    washes(list) {
+      if (!list.length) return "There are no car washes here. Open one with + Business.";
+      const mine = list.filter(w => w.owned), sum = (of, i) => of.reduce((s, w) => s + CarWashes.totals(w)[i], 0), cars = n => `${commas(n)} car${n === 1 ? "" : "s"}`;
+      const all = `${cars(sum(list, 0) + sum(list, 1))} in the last ${CarWashes.hours === 24 ? "24 hours" : CarWashes.hours === 1 ? "hour" : `${CarWashes.hours} hours`}: ${commas(sum(list, 0))} yours, ${commas(sum(list, 1))} customers.`;
+      if (!mine.length) return `${all} None of the washes is yours yet.`;
+      const income = sum(mine, 2), pay = income * washManager.share(mine[0]), left = Math.round(mine.reduce((s, w) => s + CarWashes.profit(w), 0));
+      return `${all} Your ${mine.length === 1 ? "wash" : `${mine.length} washes`} took in $${commas(income)}, and made ${left < 0 ? "−" : ""}$${commas(Math.abs(left))} after supplies, water${pay ? ", electricity and your manager" : " and electricity"}.`;
+    },
     drones: list => hangar.summary(list),
     restaurants(list) {
       if (!list.length) return "You don't have a restaurant yet. Buy one from its card on the map, or open one with + Business.";
       const sum = f => list.reduce((s, b) => s + f(b), 0), pay = sum(b => businesses.perDay(b) * chefs.share(b));
-      return `${list.length} restaurant${list.length === 1 ? "" : "s"}: about $${commas(Math.round(sum(staff.income)))} a day from their own customers${pay ? `, after $${commas(Math.round(pay))} to chefs` : ""}. Deliveries come on top.`;
+      return `${list.length} restaurant${list.length === 1 ? "" : "s"}: about $${commas(Math.round(sum(staff.income)))} a day from their own customers${pay ? `, after $${commas(Math.round(pay))} to chefs` : ""}${manager.hired ? `${pay ? " and" : ", after"} $${commas(Math.round(sum(b => businesses.perDay(b) * manager.share(b))))} to your manager` : ""}. Deliveries come on top.`;
     },
     drivers(all) {
       const list = all.filter(c => !c.empty);
@@ -102,9 +193,13 @@ const staff = {
     }
   },
   notes: {
+    washes() {
+      const { list } = CarWashes, all = list.reduce((s, w) => s + CarWashes.totals(w)[1], 0), mine = list.filter(w => w.owned).reduce((s, w) => s + CarWashes.totals(w)[1], 0), busy = CarWashes.busiest();
+      return `${busy ? `Busiest hour: ${busy}. ` : ""}${all ? `You have ${Math.round(mine / all * 100)}% of the customers. ` : ""}${mine ? `Yours used ${commas(list.reduce((s, w) => s + CarWashes.totals(w)[4], 0))} gallons and ${commas(list.reduce((s, w) => s + CarWashes.totals(w)[5], 0))} kWh in that time: each car takes ${WASH_USE.gallons} gallons at ${WATER_PRICE * 100}¢ and ${WASH_USE.kwh} kWh at ${Math.round(ENERGY.charge / KWH * 100)}¢. ` : ""}Your taxis paid $${commas(stats.totals("car").washing)} for washes. Full stocks: ${Object.values(SUPPLIES).map(s => `${s.name.toLowerCase()} for ${commas(s.washes)} cars, $${s.price}`).join("; ")}. When you make an offer for a wash, its owner says yes ${BUY_YES * 100}% of the time, and you pay only then. After a no you can ask again in ${BUY_ASK_HOURS} hours. A wash of yours closes when it runs out of anything.`;
+    },
     drones: () => hangar.note(),
     restaurants: () => `A new chef has a ${CHEF_LUCK * 100}% chance of 4–5 stars, and takes ${CHEF_SHARE * 100}% of the income per star. Chefs can be fired at 1–3 stars.`,
-    drivers: () => `Firing costs $${COST.driver} for a new driver with a random style, or nothing if they are waiting for a taxi. Drivers quit after about ${DRIVER_STAYS_DAYS} days on average. A warning improves the style ${WARNING_WORKS * 100}% of the time.`
+    drivers: () => `Firing costs $${COST.driver} for a new driver with a random style, or nothing if they are waiting for a taxi. Drivers quit after about ${DRIVER_STAYS_DAYS} days on average. A warning improves the style ${WARNING_WORKS * 100}% of the time. Careful drivers get the most passengers and the biggest tips.`
   },
 
   /* Enter or clicking away keeps the new name, Escape leaves it as it was */
@@ -130,6 +225,7 @@ const staff = {
     this.tab = tab;
     for (const b of $("report-tabs").children) b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
     $("report").classList.toggle("wide", tab !== "fleet");
+    $("report").classList.toggle("wider", tab === "drivers" || tab === "drones" || tab === "washes");
     $("report-fleet").hidden = tab !== "fleet";
     $("report-staff").hidden = tab === "fleet";
     this.rows.clear();
@@ -146,7 +242,7 @@ const staff = {
       b.textContent = title + (sort.by === i ? sort.down ? " ▾" : " ▴" : "");
       b.title = `Sort by ${title.toLowerCase()}`;
       b.onclick = () => {
-        this.sort[this.tab] = { by: i, down: sort.by === i ? !sort.down : i > 0 };
+        this.sort[this.tab] = { by: i, down: sort.by === i ? !sort.down : i > 0 && !["Battery", "Fuel"].includes(title) };
         this.head();
         this.draw();
       };
@@ -164,6 +260,8 @@ const staff = {
     this.drawWaiting();
     hangar.draw(tab === "drones");
     poach.draw(tab === "restaurants");
+    manager.draw(tab === "restaurants");
+    washManager.draw(tab === "washes");
     setText("staff-note", this.notes[tab]());
     $("staff-table").hidden = $("staff-note").hidden = !list.length;
     const order = list.map(who => [who, value(who)]).sort(([, a], [, b]) => (typeof a === "string" ? a.localeCompare(b) : a - b) * (down ? -1 : 1)).map(([who]) => who);
@@ -171,11 +269,12 @@ const staff = {
     order.forEach((who, i) => {
       const row = this.rows.get(who) || this.addRow(who);
       this.columns[tab].forEach(([, , look, naming], n) => {
-        const [text, small, kind = ""] = look(who), { big, little, td } = row.cells[n];
+        const [text, small, kind = "", level] = look(who), { big, little, td } = row.cells[n];
         if (big.textContent !== String(text)) big.textContent = text;
         if (little.textContent !== small) little.textContent = small;
         const looks = this.editing && this.editing.cell.td === td ? `${kind} editing`.trim() : kind;
         if (td.className !== looks) td.className = looks;
+        if (level !== undefined) td.style.setProperty("--level", `${Math.round(level * 100)}%`);
         if (naming) row.cells[n].pen.hidden = !naming.now(who);
       });
       if (row.tick) row.tick.checked = hangar.picked.has(who);
@@ -191,7 +290,7 @@ const staff = {
     });
   },
   addRow(who) {
-    const tr = document.createElement("tr"), place = this.tab === "restaurants" ? who : who.marker;
+    const tr = document.createElement("tr"), place = this.tab === "restaurants" || this.tab === "washes" ? who : who.marker;
     const cells = this.columns[this.tab].map(([, , , naming], i) => {
       const td = document.createElement("td"), big = document.createElement(i === 0 && place ? "button" : "span"), little = document.createElement("small");
       if (i === 0 && place) { big.title = "Find on the map"; big.onclick = () => { showReport(false); tooltip.goTo(place); }; }
@@ -228,6 +327,7 @@ const staff = {
     for (const b of $("report-tabs").children) b.onclick = () => this.show(b.dataset.tab);
     $("staff-tier").replaceChildren(...[0, 1].map(t => new Option(`${TAXI_TIERS[t].name[0].toUpperCase()}${TAXI_TIERS[t].name.slice(1)} ($${Car.priceOf(t)})`, t)));
     $("staff-hire").onclick = () => { turnover.hireAll(); this.draw(); };
+    $("staff-auto").onclick = () => { makeSelfDriving(turnover.need()); this.draw(); };
     $("staff-tier").onchange = e => { this.tier = +e.target.value; this.draw(); };
   }
 };

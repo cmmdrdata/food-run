@@ -12,7 +12,10 @@ const SETTING_LIMITS = {                 // [min, max, step]
   droneCrash: [0, 20, 0.5],              // percent
   lightning: [0, 5, 0.1],                // percent
   crash: [0, 20, 1],                     // percent
+  flat: [0, 20, 1], perMile: [0.5, 5, 0.5],          // dollars
   every: [1, 10, 1],                     // days on the clock between ice storms, on average
+  messy: [0, 100, 5], pets: [0, 100, 5], // percent
+  minutes: [0.5, 5, 0.5],                // of play
   maintenance: [0, 3, 0.5],              // multiple of the normal amount
   wait: [2, 30, 1],                      // minutes of play between repair jobs offered to the player
   on: [0, 1, 1],                         // switch
@@ -23,7 +26,9 @@ const SETTING_DEFAULTS = {
   car: { speed: 1, range: 5, runs: 5, repair: 1, breakdowns: 1, tickets: 1 },
   drone: { speed: 1, range: 5, runs: 3, repair: 1, maintenance: 1 },
   jobs: { on: 1, wait: 5 },
-  rides: { on: 1 },
+  rides: { on: 1, flat: 8, perMile: 1, pets: 15 },
+  wash: { on: 1, messy: 20, minutes: 2.5 },
+  packages: { on: 1 },
   orders: { amount: 1, day: 24 },
   wind: { on: 1, max: 30, droneCrash: 1 },
   rain: { on: 1, droneCrash: 0.5, lightning: 0.2, crash: 3 },
@@ -33,11 +38,13 @@ const SETTING_DEFAULTS = {
 };
 const SETTING_GROUPS = [
   ["player", "🚗 Your car", { speed: "Speed", range: "Max distance to next order", runs: "Refuel after" }],
-  ["car", "🚖 Taxis", { speed: "Speed", range: "Max range from garage", runs: "Refuel after", repair: "Repairs after",
+  ["car", "🚖 Taxis", { speed: "Speed", range: "Max range from garage", runs: "Full tank or battery lasts about", repair: "Repairs after",
     breakdowns: "Breakdowns", tickets: "Speeding tickets" }],
-  ["drone", "🚁 Drones", { speed: "Speed", range: "Max range from base", runs: "Recharge after", repair: "Repairs after", maintenance: "Base maintenance" }],
+  ["drone", "🚁 Drones", { speed: "Speed", range: "Max range from base", runs: "Full battery lasts about", repair: "Repairs after", maintenance: "Base maintenance" }],
   ["jobs", "🔧 Hands-on jobs", { on: "Offer me repairs to do myself", wait: "Repair offers at most every" }],
-  ["rides", "🧍 Passengers", { on: "Taxi rides to the hospital and airport" }],
+  ["rides", "🧍 Passengers", { on: "Taxi rides", flat: "Everyday rides: flat fee", perMile: "Everyday rides: plus, for each mile", pets: "Passengers who bring a pet" }],
+  ["wash", "🧽 Car washes", { on: "Taxis get dirty and need washing", messy: "Passengers who leave a mess", minutes: "A wash takes about" }],
+  ["packages", "📦 Special packages", { on: "v3 and v4 drones carry urgent packages" }],
   ["orders", "🕒 Clock and orders", { amount: "Number of orders", day: "Length of a day" }],
   ["wind", "💨 Wind", { on: "Wind affects drones", max: "Maximum wind speed", droneCrash: "Drone crash chance per spell of high wind (5 days old; older ones crash more)" }],
   ["rain", "🌧️ Rain", { on: "Rain showers", droneCrash: "Drone crash chance per shower (5 days old; older ones crash more)", lightning: "Lightning strike chance per shower, for each drone in the air", crash: "Taxi crash chance per shower" }],
@@ -61,9 +68,10 @@ const settings = (() => {
     try { localStorage.setItem(KEY, JSON.stringify(values)); } catch (e) { /* not remembered */ }
   };
   const show = (what, v) => what === "on" ? (v ? "On" : "Off") : what === "max" ? `${v} mph` : ["speed", "amount", "breakdowns", "tickets", "maintenance"].includes(what) ? `${v.toFixed(1)}x`
-    : ["crash", "droneCrash", "lightning"].includes(what) ? `${v}%`
+    : ["crash", "droneCrash", "lightning", "messy", "pets"].includes(what) ? `${v}%`
+    : what === "flat" || what === "perMile" ? `$${v.toFixed(2)}`
     : what === "every" ? `${v} day${v === 1 ? "" : "s"}`
-    : what === "day" || what === "wait" ? `${v} min`
+    : ["day", "wait", "minutes"].includes(what) ? `${v} min`
     : what === "repair" ? (v < 1 ? `${Math.round(v * 60)} min` : `${v.toFixed(1)} hr`) + " of play"
     : what === "range" ? `${v.toFixed(1)} mi` : `${v} deliver${v === 1 ? "y" : "ies"}`;
 

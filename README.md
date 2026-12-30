@@ -30,7 +30,10 @@ Open `public/index.html` in a browser. No server or API key needed, and no inter
 - `public/homes.js`: generated home, gas station, restaurant and repair shop positions, do not edit
 - `public/jobs.js`: repairs and drone base fixes the player can do as mini-games, and the mechanics
 - `public/business.js`: restaurants and gas stations the player opens or buys, their prices, names, chefs and what they earn
-- `public/spots.js`: suggested places for a new restaurant, gas station, garage or drone base
+- `public/washes.js`: car washes, and when taxis with passengers need one
+- `public/manager.js`: the restaurant manager, who finds new chefs
+- `public/washmanager.js`: the car wash manager, who buys supplies
+- `public/spots.js`: suggested places for a new restaurant, gas station, car wash, garage or drone base
 - `public/savefile.js`: saving a game to a signed file, and checking and loading one
 - `public/picker.js`: the US map for picking a new place, and its download from OpenStreetMap's free Overpass server
 - `public/makemap.js`: turns that download into a map to play on, in the browser

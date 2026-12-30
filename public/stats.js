@@ -21,7 +21,7 @@ const KINDS = {
 const COLUMNS = { gas: "Gas", electric: "Electric", auto: "Self-driving", drone: "Drones" };      // of the fleet report: taxis by type, in TAXI_TIERS order
 const typeOf = c => Object.keys(COLUMNS)[c.tier || 0];                                          // of a taxi
 const kindOf = c => c instanceof Drone ? "drone" : "car";
-const emptyTotals = () => ({ idle: 0, work: 0, service: 0, repair: 0, rain: 0, done: 0, pay: 0, energy: 0, repairs: 0, crashed: 0, fines: 0, breakdowns: 0, iceBusy: 0, iceDone: 0 });   // breakdowns: the part of repairs due to them; ice...: the part during ice storms, which say little about a typical day
+const emptyTotals = () => ({ idle: 0, work: 0, service: 0, repair: 0, rain: 0, done: 0, pay: 0, energy: 0, repairs: 0, crashed: 0, fines: 0, breakdowns: 0, rides: 0, fares: 0, trips: 0, tripFares: 0, tips: 0, washes: 0, washing: 0, parcels: 0, parcelPay: 0, iceBusy: 0, iceDone: 0 });   // breakdowns: the part of repairs due to them; the part of done and pay from passengers: rides and fares to the hospital and airport, trips and tripFares elsewhere, and tips from both; parcels and parcelPay: from special packages; ice...: the part during ice storms, which say little about a typical day
 const emptyUse = () => ({ time: 0, car: emptyTotals(), drone: emptyTotals(), gas: emptyTotals(), electric: emptyTotals(), auto: emptyTotals() });      // taxis count under their type too
 
 const LOADING_KNOTS = 15;                      // deliveries go up with top speed plus this much, measured by playing a day with every version
@@ -38,7 +38,7 @@ const stats = {
   /* What a vehicle is doing: exactly one of USES */
   doing(c) {
     if (["REPAIR", "TO_SHOP", "TOWED", "UPGRADE"].includes(c.state)) return "repair";
-    if (c.service > 0 || c.state === "HOME" || (c instanceof Drone && c.marker.parked && c.marker.battery === "charging")) return "service";
+    if (c.service > 0 || ["HOME", "TO_WASH", "WASH"].includes(c.state) || (c instanceof Drone && c.marker.parked && c.marker.battery === "charging")) return "service";
     return c.state === "SHELTER" || c instanceof Drone && (c.down > 0 || c.tooWindy || c.tooDark && c.state === "IDLE") ? "rain" : c.state === "IDLE" ? "idle" : "work";
   },
   add(c, what, amount) {
@@ -56,7 +56,7 @@ const stats = {
       this.nowUse = emptyUse(); this.hour = h;
     }
     for (const c of [...cars, ...drones]) {
-      if (c.empty) continue;                                 // not waiting for an order: it has no driver
+      if (c.empty || c.converting) continue;                                 // not waiting for an order: it has no driver
       const does = this.doing(c), t = this.nowUse[kindOf(c)];
       t[does] += dt;
       if (kindOf(c) === "car") this.nowUse[typeOf(c)][does] += dt;
@@ -219,8 +219,15 @@ const stats = {
       setText(`report-${col}-have`, commas(have));
       for (const u of USES) setText(`report-${col}-${u}`, all && (drone || u !== "rain") ? `${Math.round(t[u] / all * 100)}%` : "–");
       const each = v => all ? v / all * this.daySeconds : 0, cash = v => !all ? "–" : `${Math.round(v) < 0 ? "−" : ""}$${commas(Math.abs(Math.round(v)))}`;
-      const costs = t.energy + t.repairs + t.fines + t.crashed * KINDS[drone ? "drone" : "car"].price();
+      const costs = t.energy + t.repairs + t.washing + t.fines + t.crashed * KINDS[drone ? "drone" : "car"].price();
       setText(`report-${col}-done`, all ? commas(Math.round(each(t.done))) : "–");
+      if (drone) setText("report-drone-parcels", t.parcels ? `${commas(t.parcels)} for $${commas(t.parcelPay)}` : "0");
+      if (!drone) {
+        setText(`report-${col}-trips`, t.trips ? `${commas(t.trips)} for $${commas(t.tripFares)}` : "0");
+        setText(`report-${col}-rides`, t.rides ? `${commas(t.rides)} for $${commas(t.fares)}` : "0");
+        setText(`report-${col}-washes`, t.washes ? `${commas(t.washes)} for $${commas(t.washing)}` : "0");
+        setText(`report-${col}-tips`, col === "auto" ? "–" : `$${commas(t.tips)}`);
+      }
       setText(`report-${col}-pay`, cash(each(t.pay)));
       setText(`report-${col}-energy`, cash(each(t.energy)));
       setText(`report-${col}-repairs`, cash(each(t.repairs)));
@@ -249,7 +256,7 @@ const stats = {
   },
   /* To electric: the newest first. To self-driving: those with the riskiest drivers first. */
   taxisToUpgrade(tier, most) {
-    const list = cars.filter(c => c.tier === tier).sort((a, b) => (tier ? HABITS[b.habit].crash - HABITS[a.habit].crash : 0) || b.born - a.born);
+    const list = cars.filter(c => c.planned === tier).sort((a, b) => (tier ? HABITS[b.habit].crash - HABITS[a.habit].crash : 0) || b.born - a.born);
     return list.slice(0, Math.min(most, Math.floor(cash / TAXI_TIERS[tier + 1].cost)));
   },
   upgrading: null,                                   // asked to upgrade them all, and until when a second click does it
@@ -260,7 +267,7 @@ const stats = {
     if (due.length) setText("upgrades-now", `🔧 ${working.length} at the base, ${due.length - working.length} on the way. All done in about ${Math.ceil(Math.max(...due.map(left)) / 60)} min.`);
     const rows = [];
     for (let v = 1; v < DRONE_VERSIONS; v++) rows.push([v, drones.filter(d => d.planned === v).length, drones.filter(d => d.planned === v && d.due).length, this.toUpgrade(v, Infinity).length, upgradeCost(v)]);
-    for (const t of [0, 1]) rows.push([`taxi${t}`, cars.filter(c => c.tier === t).length, 0, this.taxisToUpgrade(t, Infinity).length, TAXI_TIERS[t + 1].cost]);
+    for (const t of [0, 1]) rows.push([`taxi${t}`, cars.filter(c => c.planned === t).length, cars.filter(c => c.planned === t && c.due).length, this.taxisToUpgrade(t, Infinity).length, TAXI_TIERS[t + 1].cost]);
     for (const [v, have, coming, all, cost] of rows) {
       const sure = this.upgrading && this.upgrading.v === v && now < this.upgrading.until, n = sure ? Math.min(all, this.upgrading.n) : all;
       setText(`upgrades-${v}`, `· you have ${have}${coming ? `, ${coming} still being upgraded` : ""}`);

@@ -39,6 +39,7 @@ const day = {
   }
 };
 
+const PILING_SHARE = 0.1;                           // orders waiting for each taxi and drone, from which they are piling up
 const ALONE_DEMAND = 0.4;                           // share of the usual orders while the player has no taxis or drones
 const ISLAND_BADGE = { color: "#e0f2fe", ring: "#0284c7" };  // around food that is going to the island
 
@@ -51,6 +52,8 @@ const orders = {
   get rushPerMinute() {
     return (RUSH_ORDERS.start + RUSH_ORDERS.garage * garages.length + RUSH_ORDERS.base * Math.max(0, bases.length - 1)) * settings.orders.amount;
   },
+  /* More are waiting than the fleet gets to soon */
+  get piling() { return this.waiting.length >= Math.max(5, (cars.length + drones.length) * PILING_SHARE); },
   /* Orders with a `to` are for the island: drones only */
   inRange: (order, c) => [order.place, order.to && order.to.home].every(p => !p || dist(p, c.home) <= c.rules.range * 1609.34) && !(order.to && c instanceof Car),
 
@@ -64,6 +67,7 @@ const orders = {
     this.add(newOrder(Restaurants.randomNear(c.home, c.rules.range)));
   },
   add(order) {
+    if (order.dish.fee) { packages.add(order); return; }
     const { x, y } = order.place;
     order.marker = map.addMarker({ pos: { x, y }, emoji: order.dish.emoji, ...(order.to ? ISLAND_BADGE : {}), size: 20, zoomRange: [11, 40], z: 2 });
     this.waiting.push(order);
@@ -83,10 +87,20 @@ const orders = {
     for (const order of [...this.waiting]) {
       let best = null;
       for (const c of [...cars, ...drones]) {
-        if (c.available && this.inRange(order, c) && (!best || dist(c.pos, order.place) < dist(best.pos, order.place))) best = c;
+        if (c.available && this.inRange(order, c) && (!best || dist(c.pos, order.place) < dist(best.pos, order.place)) && c.hasFuelFor(order)) best = c;
       }
-      if (best) best.nextPickup(this.remove(order));
+      if (best) best.nextPickup(this.remove(order)); else this.sendToFuel(order.place, c => this.inRange(order, c));
     }
+  },
+  /* Work is waiting that nobody has the fuel for: the closest idle taxi fills up. Drones charge at their base anyway. */
+  sendToFuel(place, test, special) {
+    let best = null;
+    if (special && cars.some(c => c.chargedFor === special)) return;      // one is getting ready for them
+    for (const c of cars) if (c.available && c.state === "IDLE" && test(c) && c.runs < c.rules.runs * (special ? 0.95 : 0.5) && (!best || dist(c.pos, place) < dist(best.pos, place))) best = c;
+    if (!best) return;
+    if (special) { best.chargedFor = special; best.fullCharge = true; special.left = Math.max(special.left, RIDE_PATIENCE); }
+    best.unpark();
+    best.goHome();
   },
   update(dt) {
     if (day.hour < this.lastHour) this.cancelled = 0;
@@ -112,10 +126,11 @@ const orders = {
     $("clock").classList.toggle("busy", day.busy);
     $("need-vehicles").hidden = !this.warning;
     if (this.warning) {
+      const grounded = drones.filter(d => d.grounded).length, share = `${Math.max(1, Math.round(100 * grounded / Math.max(1, drones.length)))}% of your drones`;
       setText("need-text", this.forIsland >= 3 && this.forIsland > this.waiting.length / 2 && !rain.falling
-        ? `${this.forIsland} orders are waiting to go to ${ISLAND.name}, and only drones can get there. More drones needed!` : ice.phase === "icy" ? "Roads are iced over and orders are piling up. More drones needed!" : rain.sleet
-        ? "Drones can't fly in the sleet and orders are piling up." : rain.falling
-        ? "Drones can't fly in the rain and orders are piling up. More taxis needed!"
+        ? `${this.forIsland} orders are waiting to go to ${ISLAND.name}, and only drones can get there. More drones needed!` : ice.phase === "icy" ? "Roads are iced over and orders are piling up. More drones needed!" : grounded && rain.sleet
+        ? `${share} can't fly in the sleet and orders are piling up.` : grounded
+        ? `${share} can't fly in the rain and orders are piling up. More taxis needed!`
         : "More orders than vehicles! More delivery vehicles needed.");
     }
   }

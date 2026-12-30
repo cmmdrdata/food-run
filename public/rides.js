@@ -1,17 +1,24 @@
-/* Passengers: now and then someone needs a taxi to the nearest real hospital or airport. If that is off the map, the taxi drives out of
+/* Passengers. Most just want to go from one address to another: they come and go with the food orders, at the same times of day.
+   Now and then someone needs a taxi to the nearest real hospital or airport. If that is off the map, the taxi drives out of
    sight, is gone for as long as the rest of the trip takes, and comes back the same way. */
 const RIDE_HOURS = 4, RIDE_GAP = 1;                   // on the game clock: between passengers on average, and at least
 const RIDE_PATIENCE = 120;                           // seconds a passenger waits for a taxi to say it is coming
 const RIDE_FARE = { least: 100, most: 300, perMile: 10, vary: 0.3 };      // vary: up or down, at random
-const BOARD_SECONDS = 2, MILES_PER_CHARGE = 5;       // a ride uses up a delivery's worth of gas or charge for every so many miles
+const BOARD_SECONDS = 2;
 const AIRPORT_MILES = [4, 10], OFF_MAP_MPH = 55;     // from the edge of the map, for an invented one
 const FURTHEST_MILES = 40;                           // no rides to anywhere further off
 const EXIT_METERS = 300;                             // how far past the edge a taxi is still drawn, while it fades
+const EVERYDAY_SHARE = 0.35, EVERYDAY_LEAST = 0.4;    // everyday rides for each food order, and the shortest trip in miles
+const RIDE_TRUST = { careful: 8, steady: 3, auto: 3, speeder: 1, reckless: 0.5 };      // how likely each driving style is to be asked, for taxis equally close
+const NEARBY_METERS = 1500;                          // being closer than this matters little
+const PETS = ["🐕 Dog", "🐕 Dog", "🐈 Cat", "🐈 Cat", "🐇 Rabbit", "🦜 Parrot"];      // what some passengers bring along
+const PET_DIRT = 0.3;                                // how much of the way to a wash one adds
+const PET_FEE = 10;                                  // dollars on top of the fare
 const PASSENGER_BADGE = { color: "#fef9c3", ring: "#ca8a04" };
 
 const rides = {
   waiting: [],                                       // { home, stop, to, miles, fare, left, marker } no taxi is coming yet
-  places: [], due: RIDE_GAP + 1, sinceDispatch: 0,
+  places: [], due: RIDE_GAP + 1, sinceDispatch: 0, everydayDue: 1,
 
   setUp() {
     this.places = MAP_ID === "island" ? [] : [this.find(US_AIRPORTS, "✈️"), this.find(US_HOSPITALS, "🏥")].filter(Boolean);
@@ -90,11 +97,38 @@ const rides = {
     const { home, stop } = Homes.randomNear(working[Math.floor(Math.random() * working.length)].home, settings.car.range);
     const route = Roads.route(stop, to.stop);
     if (!route) return null;
-    const miles = (route.meters + to.off) / 1609.34, ride = { home, stop, to, miles, fare: this.fare(miles), left: RIDE_PATIENCE };
+    const miles = (route.meters + to.off) / 1609.34, ride = { home, stop, to, miles, ...this.withPet(this.fare(miles)), left: RIDE_PATIENCE };
     this.add(ride);
-    news.add(`${to.emoji} A passenger needs a taxi to ${to.name}: ${miles.toFixed(1)} miles for $${ride.fare}.`, ride.marker);
+    news.add(`${to.emoji} A passenger${ride.pet ? ` with a ${ride.pet.split(" ")[1].toLowerCase()}` : ""} needs a taxi to ${to.name}: ${miles.toFixed(1)} miles for $${ride.fare}.`, ride.marker);
     return ride;
   },
+  /* From one address to another near the garage of one of the taxis */
+  createEveryday() {
+    const working = cars.filter(c => !c.needsDriver);
+    if (!working.length) return null;
+    const near = working[Math.floor(Math.random() * working.length)].home, { home, stop } = Homes.randomNear(near, settings.car.range);
+    for (let i = 0; i < 6; i++) {
+      const end = Homes.randomNear(near, settings.car.range), route = Roads.route(stop, end.stop), miles = route ? route.meters / 1609.34 : 0;
+      if (miles < EVERYDAY_LEAST) continue;
+      const ride = { home, stop, miles, everyday: true, left: RIDE_PATIENCE, ...this.withPet(Math.round(settings.rides.flat + settings.rides.perMile * miles)),
+        to: { name: addressOf(end.home, end.stop), emoji: "🏠", x: end.stop.x, y: end.stop.y, stop: end.stop, off: 0 } };
+      this.add(ride);
+      return ride;
+    }
+    return null;
+  },
+  get everydayPerMinute() { return orders.perMinute * EVERYDAY_SHARE * cars.length / Math.max(1, cars.length + drones.length); },
+  /* The fare, and the pet if this passenger brings one */
+  withPet(fare) {
+    const pet = Math.random() * 100 < settings.rides.pets ? PETS[Math.floor(Math.random() * PETS.length)] : null;
+    return { pet, fare: fare + (pet ? PET_FEE : 0) };
+  },
+  tip(ride, car) {
+    const [from, to] = RIDE_TIPS[car.habit];
+    return Math.round(ride.fare * (from + (to - from) * Math.random()));
+  },
+  /* Everyday passengers only ask taxis whose garage is in range, like restaurants do */
+  asks: (r, c) => !r.everyday || dist(r.stop, c.home) <= c.rules.range * 1609.34,
   add(ride) {
     ride.by = null;
     if (!ride.marker) ride.marker = map.addMarker({ pos: { x: ride.stop.x, y: ride.stop.y }, emoji: "🧍", ...PASSENGER_BADGE, size: 24, zoomRange: [16, 46], z: 3, info: () => this.info(ride) });
@@ -105,10 +139,19 @@ const rides = {
     ride.by = car;
     return ride;
   },
+  /* For a taxi that has just finished something. Passengers hold out for a careful driver at first, then take anyone. */
   takeNearest(car) {
     let best = null;
-    for (const r of this.waiting) if (!best || dist(r.stop, car.pos) < dist(best.stop, car.pos)) best = r;
+    const food = orders.waiting.reduce((least, o) => orders.inRange(o, car) ? Math.min(least, dist(o.place, car.pos)) : least, Infinity);      // everyday passengers wait their turn with the food
+    for (const r of this.waiting) if (this.asks(r, car) && car.hasFuelFor(r) && (!r.everyday || dist(r.stop, car.pos) < food) && (r.left < RIDE_PATIENCE / 2 || Math.random() < RIDE_TRUST[car.habit] / RIDE_TRUST.careful) && (!best || dist(r.stop, car.pos) < dist(best.stop, car.pos))) best = r;
     return best && this.take(best, car);
+  },
+  /* One of the free taxis, at random: careful drivers and those close by are the most likely */
+  choose(ride) {
+    const free = cars.filter(c => c.available && this.asks(ride, c) && c.hasFuelFor(ride)).map(c => [c, RIDE_TRUST[c.habit] / (NEARBY_METERS + dist(c.pos, ride.stop))]);
+    let pick = Math.random() * free.reduce((sum, [, w]) => sum + w, 0);
+    for (const [c, w] of free) if ((pick -= w) < 0) return c;
+    return free.length ? free.at(-1)[0] : null;
   },
   onBoard(ride) { map.removeMarker(ride.marker); ride.marker = null; },
   /* The taxi can't finish it: the passenger waits for another, by the road if they were already on their way */
@@ -128,19 +171,20 @@ const rides = {
         this.create();
         this.due = RIDE_GAP - Math.log(1 - Math.random()) * (RIDE_HOURS - RIDE_GAP);
       }
+      this.everydayDue -= dt * this.everydayPerMinute / 60;
+      while (this.everydayDue <= 0) { this.createEveryday(); this.everydayDue -= Math.log(1 - Math.random()); }
     }
     for (const r of [...this.waiting]) {
       if ((r.left -= dt) > 0) continue;
       this.waiting.splice(this.waiting.indexOf(r), 1);
       this.onBoard(r);
-      news.add(`${r.to.emoji} No taxi was free, so the passenger to ${r.to.name} found another ride.`);
+      if (!r.everyday) news.add(`${r.to.emoji} No taxi was free, so the passenger to ${r.to.name} found another ride.`);
     }
     if ((this.sinceDispatch += dt) < 0.5) return;
     this.sinceDispatch = 0;
     for (const r of [...this.waiting]) {
-      let best = null;
-      for (const c of cars) if (c.available && c.runs > 0 && (!best || dist(c.pos, r.stop) < dist(best.pos, r.stop))) best = c;
-      if (best) best.startRide(this.take(r, best));
+      const chosen = this.choose(r);
+      if (chosen) chosen.startRide(this.take(r, chosen)); else orders.sendToFuel(r.stop, c => this.asks(r, c), r.everyday ? null : r);
     }
   },
 
@@ -149,7 +193,7 @@ const rides = {
     g.save();
     g.font = "bold 11px Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
     for (const c of cars) {
-      if (c.state !== "RIDE" || !map.markers.has(c.marker)) continue;
+      if (c.state !== "RIDE" || c.ride.everyday || !map.markers.has(c.marker)) continue;
       const { name, emoji } = c.rideTo, text = `${emoji} ${name.replace(/^the (.)/, (_, l) => l.toUpperCase()).replace("International", "Intl")}`;
       const s = m.toScreen(c.pos), w = g.measureText(text).width + 14, h = 19, y = s.y - m.sizeOf(c.marker) / 2 - h - 7;
       if (s.x < -w || s.y < -40 || s.x > m.w + w || s.y > m.h + 40) continue;
@@ -174,7 +218,7 @@ const rides = {
   info(r) {
     return {
       title: "🧍 Passenger", status: r.by ? r.by.pause > 0 ? "Getting in" : "Waiting for the taxi" : "Needs a taxi",
-      rows: [["Waiting at", addressOf(r.home, r.stop)], ["Going to", `${r.to.emoji} ${r.to.name}`], ["Trip", `${r.miles.toFixed(1)} mi`], ["Fare", `$${r.fare}`],
+      rows: [["Waiting at", addressOf(r.home, r.stop)], ["Going to", `${r.to.emoji} ${r.to.name}`], ["Trip", `${r.miles.toFixed(1)} mi`], ["Fare", `$${r.fare}`], ...(r.pet ? [["Brings a pet", r.pet], ["Pet fee", `$${PET_FEE}, in the fare`]] : []),
         ...(r.by ? [["Taxi", whoText(r.by)], ["Arriving", r.by.pause > 0 ? "Now" : etaText(r.by, r.stop)]] : [["Gives up in", minutes(r.left)]])]
     };
   },

@@ -5,7 +5,6 @@ const ICE_HOURS = { warning: 3, sleet: 1.5, icy: 6, thaw: 1 };
 const ICE_ROAD_SPEED = 0.35;                         // share of normal speed on fully iced roads
 const ICE_DEMAND = 1.5, ICE_PATIENCE = 1.5;          // people stay in and order more, and know it will be slow
 const STORM_PAY = 1.5;                               // customers pay this many times the usual while the roads are icy
-const COLD_BATTERY = 0.5;                            // chance that a delivery in the cold uses up two deliveries' worth of charge
 const LAST_ORDERS_HOURS = 0.5;                       // taxis that will stay home take no new orders this long before the sleet
 const ICE_CHOICES = { park: "All stay home", careful: "Careful ones drive", all: "All drive" };
 

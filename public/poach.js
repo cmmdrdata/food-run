@@ -47,12 +47,13 @@ const poach = {
   /* Hours until this chef can be asked again */
   wait(c) { return this.asked.has(c.name) ? Math.max(0, this.asked.get(c.name) + OFFER_GAP_HOURS - day.elapsed) : 0; },
 
-  offer(c) {
-    const b = this.goesTo, price = OFFER_PRICE[c.stars];
+  /* `b`: the restaurant they are for. The manager says which. */
+  offer(c, b = this.goesTo) {
+    const price = OFFER_PRICE[c.stars];
     if (!b || cash < price || this.wait(c) || Popularity.count(b) >= c.stars) return;
     if (Math.random() >= OFFER_LUCK[c.stars]) {
       this.asked.set(c.name, day.elapsed);
-      this.told = `🙅 ${c.name} turned you down. You can ask again in ${OFFER_GAP_HOURS} hours.`;
+      this.told = `🙅 ${c.name} turned ${manager.hired && b.chefGone ? `the job at ${b.name}` : "you"} down. You can ask again in ${OFFER_GAP_HOURS} hours.`;
     } else {
       const old = b.chefGone ? null : chefs.name(b);
       this.asked.delete(c.name);
@@ -61,7 +62,7 @@ const poach = {
       else { this.regional = this.regional.filter(o => o !== c); this.refillAt = day.elapsed + NEW_REGIONAL_HOURS; }
       chefs.setStars(b, c.stars, c.stars);
       Object.assign(b, { chefGone: false, chefShare: CHEF_SHARE, chefSince: day.elapsed, chefName: c.name });
-      this.target = null;
+      if (b === this.target) this.target = null;
       this.told = `🎉 ${c.name} said yes! ${b.name} now has ${c.stars} stars${old ? `, and ${old} was let go` : ""}.`;
       news.add(`🎉 ${c.name} left ${c.place} to cook at ${b.name}: ${c.stars} stars!`, b);
     }

@@ -225,7 +225,7 @@ function paintShopCount(g, m) {
   const n = vehiclesIn(m.shop).length;
   if (!n) return;
   g.beginPath(); g.arc(0, 0, 44, 0, 7);
-  g.fillStyle = "#dc2626"; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 9; g.stroke();
+  g.fillStyle = m.fill || "#dc2626"; g.fill(); g.strokeStyle = "#fff"; g.lineWidth = 9; g.stroke();
   g.fillStyle = "#fff"; g.font = `bold ${n > 9 ? 48 : 60}px Arial, sans-serif`;
   g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(n, 0, 4);
 }

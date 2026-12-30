@@ -8,6 +8,9 @@ const HABITS = {
   speeder: { share: 0.15, crash: 1.5, speed: 1.25, tickets: true, dependents: 2.5, ages: [18, 40], text: "Speeds, gets tickets" },
   auto: { share: 0, crash: 0.5, speed: 1, tickets: false, dependents: 0, ages: [0, 0], text: "Self-driving: calm and steady" }       // no driver at all
 };
+/* What passengers tip, as shares of the fare from and to. Nobody tips a self-driving taxi. */
+const RIDE_TIPS = { careful: [0.2, 0.4], steady: [0.1, 0.2], speeder: [0, 0.1], reckless: [0, 0.05], auto: [0, 0] };
+const CAREFUL_TIP = 1.5;                                    // tips for food are this much bigger for careful drivers, as it arrives in one piece
 /* Mostly towards the middle of the range for their habit */
 function newDriverAge(habit) {
   const [from, to] = HABITS[habit].ages;
@@ -19,6 +22,22 @@ function newDependents(habit) {
   let n = 0;
   for (let i = 0; i < MOST_DEPENDENTS; i++) if (Math.random() < HABITS[habit].dependents / MOST_DEPENDENTS) n++;
   return n;
+}
+/* What some drivers do in the taxi, whatever their driving style. share: how common. dirt: how much of the way to a wash it adds in a day on
+   the job; having passengers adds all of it in a day. */
+const QUIRKS = {
+  none: { share: 0.6, dirt: 0, text: "" },
+  messy: { share: 0.12, dirt: 0.6, text: "🗑️ Messy" },
+  smoker: { share: 0.12, dirt: 0.4, text: "🚬 Smokes" },
+  eater: { share: 0.1, dirt: 0.3, text: "🍟 Eats in it" },
+  dog: { share: 0.06, dirt: 0.5, text: "🐕 Brings a dog" }
+};
+/* Older saves don't say: those drivers get one now */
+function quirkOf(saved) {
+  if (QUIRKS[saved]) return saved;
+  let r = Math.random();
+  for (const name in QUIRKS) if ((r -= QUIRKS[name].share) < 0) return name;
+  return "none";
 }
 /* What a driver who takes a warning to heart becomes. Careful drivers have nothing to improve. */
 const BETTER_HABIT = { reckless: "steady", speeder: "steady", steady: "careful" };
