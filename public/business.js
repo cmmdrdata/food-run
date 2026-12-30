@@ -76,7 +76,7 @@ const businesses = {
       b.onclick = () => {
         this.choice = { kind, ...c };
         this.show(false);
-        startPlacing("business", `📍 Click the map where you want your new ${c.name} ($${commas(COST.business)})`);
+        startPlacing("business", `📍 Click the map where you want your new ${c.name} ($${commas(COST.business)}). Yours are green, others orange. Esc to cancel.`);
       };
       return b;
     }));

@@ -13,6 +13,7 @@ const SETTING_LIMITS = {                 // [min, max, step]
   crash: [0, 20, 1],                     // percent
   every: [1, 10, 1],                     // days on the clock between ice storms, on average
   maintenance: [0, 3, 0.5],              // multiple of the normal amount
+  wait: [2, 30, 1],                      // minutes of play between repair jobs offered to the player
   on: [0, 1, 1],                         // switch
   max: [5, 60, 5]                        // mph
 };
@@ -20,6 +21,7 @@ const SETTING_DEFAULTS = {
   player: { speed: 1, range: 5, runs: 5 },
   car: { speed: 1, range: 5, runs: 5, repair: 1, breakdowns: 1, tickets: 1 },
   drone: { speed: 1, range: 5, runs: 3, repair: 1, maintenance: 1 },
+  jobs: { on: 1, wait: 5 },
   orders: { amount: 1, day: 24 },
   wind: { on: 1, max: 30, droneCrash: 1 },
   rain: { on: 1, droneCrash: 0.5, crash: 3 },
@@ -32,6 +34,7 @@ const SETTING_GROUPS = [
   ["car", "🚖 Taxis", { speed: "Speed", range: "Max range from garage", runs: "Refuel after", repair: "Repairs after",
     breakdowns: "Breakdowns", tickets: "Speeding tickets" }],
   ["drone", "🚁 Drones", { speed: "Speed", range: "Max range from base", runs: "Recharge after", repair: "Repairs after", maintenance: "Base maintenance" }],
+  ["jobs", "🔧 Hands-on jobs", { on: "Offer me repairs to do myself", wait: "Repair offers at most every" }],
   ["orders", "🕒 Clock and orders", { amount: "Number of orders", day: "Length of a day" }],
   ["wind", "💨 Wind", { on: "Wind affects drones", max: "Maximum wind speed", droneCrash: "Drone crash chance per spell of high wind (5 days old; older ones crash more)" }],
   ["rain", "🌧️ Rain", { on: "Rain showers", droneCrash: "Drone crash chance per shower (5 days old; older ones crash more)", crash: "Taxi crash chance per shower" }],
@@ -57,7 +60,7 @@ const settings = (() => {
   const show = (what, v) => what === "on" ? (v ? "On" : "Off") : what === "max" ? `${v} mph` : ["speed", "amount", "breakdowns", "tickets", "maintenance"].includes(what) ? `${v.toFixed(1)}x`
     : what === "crash" || what === "droneCrash" ? `${v}%`
     : what === "every" ? `${v} day${v === 1 ? "" : "s"}`
-    : what === "day" ? `${v} min`
+    : what === "day" || what === "wait" ? `${v} min`
     : what === "repair" ? (v < 1 ? `${Math.round(v * 60)} min` : `${v.toFixed(1)} hr`) + " of play"
     : what === "range" ? `${v.toFixed(1)} mi` : `${v} deliver${v === 1 ? "y" : "ies"}`;
 

@@ -23,6 +23,7 @@ Open `public/index.html` in a browser. No server or API key needed, and no inter
 - `public/island.js`: the lake map's island: drone-only orders, ferry, docks, trees and lake houses
 - `public/island/`: the lake map's generated data, do not edit
 - `public/homes.js`: generated home, gas station, restaurant and repair shop positions, do not edit
+- `public/jobs.js`: repairs and drone base fixes the player can do as mini-games, and the mechanic
 - `public/business.js`: restaurants and gas stations the player opens, and what they earn
 - `public/picker.js`: the US map for picking a new place, and its download from OpenStreetMap's free Overpass server
 - `public/makemap.js`: turns that download into a map to play on, in the browser

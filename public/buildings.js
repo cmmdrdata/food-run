@@ -139,7 +139,7 @@ function drawRestaurant(g, b) {
   const { rect, shadow, line, sign } = buildingPen(g, b), colour = AWNINGS[b.id % AWNINGS.length];
   if (b.reach < 60) rect(-3.5, -b.reach, 7, b.reach - 12 * (b.scale || 1), "#8b9099");
   if (b.scale) g.scale(b.scale, b.scale);
-  rect(-17, -13, 34, 26, "#8b9099", 2);
+  rect(-17, -13, 34, 26, b.owned ? OWN_LOT : "#8b9099", 2);
   line("rgba(255,255,255,.75)", 0.3, ...[-15, -11.8, -8.6, 8.6, 11.8, 15].flatMap(x => [x, -12, x, -7]));
   shadow(-13, -3, 26, 14, 1.3);
   rect(-13, -3, 26, 14, "#cfc6b8", 0.5);

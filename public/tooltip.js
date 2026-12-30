@@ -17,15 +17,25 @@ const fuelGauge = (level, icon, text) => ({
 });
 
 const MOODS = [                          // frustration up to, face, words, colour, change to pay
-  [0.25, "😊", "Happy", "#22c55e", 0.25], [0.5, "🙂", "Patient", "#84cc16", 0.1], [0.75, "😐", "Getting impatient", "#f59e0b", 0],
+  [0.25, "😊", "Happy", "#22c55e", 0.25], [0.5, "🙂", "Patient", "#84cc16", 0.125], [0.75, "😐", "Getting impatient", "#f59e0b", 0],
   [1, "😠", "Annoyed", "#f97316", -0.25], [Infinity, "🤬", "Furious", "#ef4444", -0.5]
 ];
-const frustration = wait => Math.min(1, waited(wait) / wait.patience);
+/* 0 to 1. Once a driver has the order it grows quickly at first, then levels off, reaching 1 at about 3 times FRETTING. */
+function frustration(wait) {
+  const late = Math.max(0, waited(wait) - wanted(wait));
+  if (!wait.taken) return Math.min(1, late / temperOf(wait));
+  return Math.min(1, 1.05 * (1 - Math.exp(-late / (expected(wait) * FRETTING * (ice.cold ? ICE_PATIENCE : 1)))));
+}
+/* Seconds until an order that hasn't been picked up is cancelled */
+function cancelsIn(wait) {
+  const gone = wait.held ? clock - wait.heldSince : waited(wait);
+  return wanted(wait) + (wait.taken ? expected(wait) * FRETTING * (ice.cold ? ICE_PATIENCE : 1) * Math.log(21) : temperOf(wait)) - gone;
+}
 const moodOf = wait => MOODS.find(m => frustration(wait) < m[0]);
 const payFor = (base, wait) => Math.round(base * (1 + moodOf(wait)[4]) * ice.pay);
 function payText(wait) {
-  const change = Math.round(moodOf(wait)[4] * 100);
-  return change > 0 ? `+${change}% tip` : change < 0 ? `${change}%` : "Full price, no tip";
+  const change = moodOf(wait)[4];
+  return change > 0 ? `${change === MOODS[0][4] ? "Full" : "Half"} tip, +${change * 100}%` : change < 0 ? `${-change * 100}% taken off` : "No tip";
 }
 function moodGauge(wait) {
   const level = frustration(wait), [, face, words, color] = moodOf(wait);
@@ -111,37 +121,51 @@ function courierInfo(c) {
   };
 }
 
+const headingTo = stop => !!player.walker && dist(player.walker.route.pts.at(-1), stop) < 1;      // is the player on the way there?
+/* The usual time at the red lights still ahead */
+function lightsLeft(walker) {
+  const { stops, pts } = walker.route;
+  if (!settings.lights.on || !stops) return 0;
+  let long = 0;
+  for (let i = 1; i < pts.length; i++) long += dist(pts[i - 1], pts[i]);
+  const gone = long - metresLeft(walker);
+  return stops.filter(s => s.at > gone).length * GREEN_SECONDS / 4;
+}
 /* How long until a taxi or drone (or the player, when `by` is null) reaches where it is going. */
 function etaText(by, stop) {
   const { walker } = by || player;
   const pace = by ? by.mps * by.rules.speed * by.weatherFactor : PLAYER_MPS * settings.player.speed * roadFactor();
-  const onTheWay = walker && (by || dist(walker.route.pts.at(-1), stop) < 1);
-  return onTheWay ? `About ${seconds(metresLeft(walker) / pace)}` : "When you head over";
+  const onTheWay = by ? walker : headingTo(stop);
+  return onTheWay ? `About ${seconds(metresLeft(walker) / pace + lightsLeft(walker))}` : "When you head over";
 }
 /* A parked vehicle's place name */
 const homeName = c => c instanceof Drone ? "the base" : "home";
 const whoText = by => by ? courierInfo(by).title : "🚗 You";
 
-/* Orders waiting to be collected from a restaurant, most fed-up customer first. */
+/* Orders waiting to be collected from a restaurant: the player's own, then the most fed-up customer first. */
 function ordersAt(place) {
   const here = [...cars, ...drones].filter(c => c.state === "PICKUP" && c.place === place)
     .map(c => ({ dish: c.dish, wait: c.wait, to: c.to, who: whoText(c), eta: etaText(c, place.stop) }));
   if (goal.state === "PICKUP" && goal.place === place) {
-    here.push({ dish: goal.dish, wait: goal.wait, who: whoText(null), eta: etaText(null, place.stop) });
+    here.push({ mine: true, dish: goal.dish, wait: goal.wait, who: whoText(null), eta: etaText(null, place.stop) });
   }
   for (const o of orders.waiting) if (o.place === place) here.push({ dish: o.dish, wait: o.wait, to: o.to, who: "Nobody yet", eta: o.to ? "Needs a drone" : "Needs a vehicle" });
-  return here.sort((a, b) => frustration(b.wait) - frustration(a.wait));
+  return here.sort((a, b) => !!b.mine - !!a.mine || frustration(b.wait) - frustration(a.wait));
 }
 function restaurantInfo(place) {
   const here = ordersAt(place), n = here.length, street = Roads.segs[place.stop.seg].name, menu = menuOf(place);
   return {
     title: place.name ? `${menu[0].emoji} ${place.name}` : street ? `🍴 Restaurant on ${street}` : "🍴 Restaurant",
     status: n ? `${n} order${n > 1 ? "s" : ""} waiting for pickup` : "No orders waiting",
-    ...(n ? moodGauge(here[0].wait) : {}),
-    rows: [...(place.name ? [["Address", place.address || (street ? `Near ${street}` : "Unknown")], ["Serves", menu.map(d => d.name).join(", ")]] : []), ...businesses.rows(place), ...here.flatMap(({ dish, wait, to, who, eta }) => [
-      [`${dish.emoji} ${dish.name}${to ? " 🏝️" : ""}`, who],
-      [`Waiting ${minutes(waited(wait))}`, eta]
-    ])]
+    ...(n ? moodGauge(here.reduce((a, b) => frustration(b.wait) > frustration(a.wait) ? b : a).wait) : {}),
+    rows: [...(place.name ? [["Address", place.address || (street ? `Near ${street}` : "Unknown")], ["Serves", menu.map(d => d.name).join(", ")]] : []), ...businesses.rows(place)],
+    orders: here.map(({ mine, dish, wait, to, who, eta }) => ({ mine, texts: [
+      `${dish.emoji} ${dish.name}${to ? " 🏝️" : ""}`, who,
+      ...(wait.held ? [] : [wait.taken ? `Waiting ${minutes(waited(wait))}` : `${minutes(clock - wait.placed)} ago`, eta]),
+      ...(wait.taken ? ["Wants it within", minutes(wanted(wait))] : []),
+      ...(mine || who === "Nobody yet" ? ["Cancels in", minutes(Math.max(0, cancelsIn(wait)))] : []),
+      ...(mine && !headingTo(place.stop) ? ["👉 Click to drive there", ""] : [])
+    ] }))
   };
 }
 
@@ -168,7 +192,7 @@ function homeInfo(home, stop, dish, by) {
   return {
     title: `🏠 ${addressOf(home, stop)}`, status,
     ...moodGauge(wait),
-    rows: [...zipRow(home), ["Ordered", `${dish.emoji} ${dish.name}`], ...((by || goal).place && (by || goal).place.name ? [["From", (by || goal).place.name]] : []), ["Waiting for", minutes(waited(wait))], ["Brought by", who], ["Arriving", eta], ["Pay if delivered now", payText(wait)], ...(by && by.to ? [["Island delivery", `+${Math.round(ISLAND_PAY * 100 - 100)}%`]] : []), ...(ice.pay > 1 ? [["Ice storm pay", `+${Math.round(ice.pay * 100 - 100)}%`]] : [])]
+    rows: [...zipRow(home), ["Ordered", `${dish.emoji} ${dish.name}`], ...((by || goal).place && (by || goal).place.name ? [["From", (by || goal).place.name]] : []), ["Wants it within", minutes(wanted(wait))], ["Waiting for", minutes(waited(wait))], ["Brought by", who], ["Arriving", eta], ["Pay if delivered now", payText(wait)], ...(by && by.to ? [["Island delivery", `+${Math.round(ISLAND_PAY * 100 - 100)}%`]] : []), ...(ice.pay > 1 ? [["Ice storm pay", `+${Math.round(ice.pay * 100 - 100)}%`]] : [])]
   };
 }
 
@@ -337,8 +361,31 @@ const tooltip = {
     $("tip-name-input").hidden = true; $("tip-name").hidden = false;
     this.until = performance.now() + TIP_LINGER_MS;
   },
+  /* A restaurant's orders, in a box that scrolls. Text is changed in place so the box stays where it was scrolled to. */
+  drawOrders(list) {
+    const box = $("tip-orders"), fit = (el, n, tag) => {
+      while (el.children.length > n) el.lastChild.remove();
+      while (el.children.length < n) el.append(document.createElement(tag));
+    };
+    box.hidden = !list.length;
+    fit(box, list.length, "div");
+    list.forEach(({ mine, texts }, i) => {
+      const entry = box.children[i];
+      if (entry.classList.toggle("mine", !!mine)) { entry.tabIndex = 0; entry.setAttribute("role", "button"); }
+      else { entry.removeAttribute("tabindex"); entry.removeAttribute("role"); }
+      fit(entry, texts.length, "span");
+      texts.forEach((t, j) => { if (entry.children[j].textContent !== t) entry.children[j].textContent = t; });
+    });
+    if (this.listed !== this.marker) { this.listed = this.marker; box.scrollTop = 0; }
+  },
   draw() {
     const el = $("tip"), now = performance.now(), mouse = map.mouse;
+    if (placing) {                                          // nothing pops up while choosing a spot on the map
+      if (this.editing) this.endRename(true);
+      this.unpin();
+      this.marker = this.taxi = this.house = null; this.held = false; el.hidden = true;
+      return;
+    }
     const still = this.editing || this.held;                // stop following the taxi while the card is in use
     if (this.pinned && !this.canPin(this.pinned)) this.unpin();
     if (still || this.pinned) this.until = now + TIP_LINGER_MS;
@@ -382,6 +429,7 @@ const tooltip = {
         return [dt, dd];
       }));
     }
+    this.drawOrders(i.orders || []);
     const wasHidden = el.hidden;
     el.hidden = false;
     if (this.pinned) this.followPinned();
@@ -396,6 +444,13 @@ const tooltip = {
 
 /* Called once by game.js when everything has loaded */
 function listenToCard() {
+  const drive = e => {                                        // the player's own order on a restaurant's list
+    if (!e.target.closest(".mine") || goal.state !== "PICKUP") return;
+    tooltip.unpin();                                          // the map follows the car instead
+    drivePlayerTo(goal.pos);
+  };
+  $("tip-orders").onclick = drive;
+  $("tip-orders").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); drive(e); } };
   $("tip").addEventListener("pointermove", () => { if (tooltip.marker) tooltip.held = true; });
   $("tip").addEventListener("pointerleave", () => { tooltip.held = false; });
   $("tip-close").onclick = () => tooltip.close();

@@ -58,6 +58,10 @@
     .btn-business { background: #b45309; }
     .btn-business:hover { background: #92400e; }
 
+    .btn-hud.btn-mechanic { display: inline-block; background: #475569; }
+    .btn-hud.btn-mechanic:hover { background: #334155; }
+    #mechanic-row[hidden] { display: none; }
+
     .status-badge {
       display: inline-block;
       padding: 2px 8px;
@@ -189,6 +193,40 @@
     #picker-actions #picker-remove.sure { background: #b91c1c; color: #fff; }
     #picker-bottom small { color: #64748b; }
     #new-place { width: 100%; margin-top: 7px; }
+    #job { box-sizing: border-box; width: 100%; padding: 9px 12px; border-radius: 8px; background: #fef3c7; color: #713f12; box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 13px; }
+    #job[hidden], #job [hidden], #job-game[hidden], #job-board[hidden] { display: none; }
+    #job .pair { display: flex; gap: 6px; margin-top: 8px; }
+    #job button { flex: 1; padding: 6px 4px; border: 0; border-radius: 5px; background: rgba(0,0,0,0.1); color: inherit; font: inherit; cursor: pointer; }
+    #job #job-yes { background: #b45309; color: #fff; font-weight: bold; }
+    #job-game { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,0.6); }
+    #job-card { box-sizing: border-box; width: 340px; max-width: calc(100vw - 24px); max-height: calc(100vh - 24px); overflow-y: auto; padding: 18px; border-radius: 12px; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,0.4); text-align: center; }
+    #job-title { font-size: 19px; }
+    #job-how { margin: 6px 0 14px; color: #475569; font-size: 14px; }
+    #job-score { margin: 12px 0; color: #475569; font-size: 13px; font-variant-numeric: tabular-nums; }
+    #job-leave { width: 100%; padding: 9px; border: 0; border-radius: 7px; background: rgba(0,0,0,0.09); font: inherit; font-size: 14px; cursor: pointer; }
+    #job-board { user-select: none; border-radius: 12px; }
+    #job-board button { border: 2px solid #94a3b8; border-radius: 10px; background: #f8fafc; font: bold 20px Arial, sans-serif; cursor: pointer; touch-action: manipulation; }
+    #job-board button:hover { background: #e2e8f0; }
+    #job-board button:disabled { border-color: #15803d; background: #dcfce7; cursor: default; }
+    #job-board.good { animation: job-good 0.3s; }
+    #job-board.bad { animation: job-bad 0.35s; }
+    @keyframes job-good { from { background: #bbf7d0; } }
+    @keyframes job-bad { from { background: #fecaca; } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+    @media (prefers-reduced-motion: reduce) { #job-board.bad { animation-name: job-good-still; } @keyframes job-good-still { from { background: #fecaca; } } }
+    #job-board.bolts { position: relative; width: 230px; height: 230px; margin: 0 auto; border-radius: 50%; background: radial-gradient(circle, #64748b 0 13%, #cbd5e1 14% 66%, #1f2937 67%); }
+    #job-board.bolts button { position: absolute; width: 46px; height: 46px; margin: -23px; padding: 0; border-radius: 50%; }
+    #job-board.needle > div { position: relative; height: 44px; border-radius: 8px; background: #fee2e2; overflow: hidden; }
+    #job-board.needle i { position: absolute; top: 0; bottom: 0; background: #4ade80; }
+    #job-board.needle b { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #111827; }
+    #job-board.needle button { width: 100%; margin-top: 12px; padding: 13px; }
+    #job-board.cables { display: flex; justify-content: space-between; }
+    #job-board.cables div { display: flex; flex-direction: column; gap: 9px; width: 38%; }
+    #job-board.cables button { padding: 9px 0; }
+    #job-board.cables .held { border-color: #111827; background: #fde68a; }
+    #job-board.breakers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    #job-board.breakers button { height: 74px; font-size: 32px; }
+    #job-board.breakers.watching button { cursor: default; opacity: 0.55; }
+    #job-board.breakers button.lit { border-color: #111827; background: #fde047; opacity: 1; }
     #settings { position: absolute; top: 88px; right: 15px; z-index: 11; width: 300px; max-width: calc(100vw - 30px); max-height: calc(100vh - 103px); overflow-y: auto; box-sizing: border-box; padding: 14px 16px; border-radius: 8px; background: rgba(255,255,255,0.94); box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 13px; }
     #settings[hidden] { display: none; }
     #settings h3 { display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; font-size: 16px; }
@@ -210,6 +248,17 @@
     #tip-name { min-width: 0; padding: 2px 6px; border: 1px solid rgba(255,255,255,0.25); border-radius: 5px; background: rgba(255,255,255,0.08); color: #fff; font-family: inherit; font-size: 12px; font-weight: bold; text-align: right; overflow-wrap: anywhere; cursor: pointer; }
     #tip-name:hover, #tip-name:focus-visible { background: rgba(255,255,255,0.22); }
     #tip-name-input { width: 150px; box-sizing: border-box; padding: 2px 6px; border: 1px solid #60a5fa; border-radius: 5px; background: #fff; color: #111827; font-family: inherit; font-size: 12px; font-weight: bold; }
+    #tip-orders { max-height: 156px; margin-top: 8px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid rgba(255,255,255,0.18); border-radius: 6px; background: rgba(0,0,0,0.22); color-scheme: dark; }
+    #tip-orders::-webkit-scrollbar { width: 9px; }
+    #tip-orders::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 5px; background: rgba(255,255,255,0.45) padding-box; }
+    #tip-orders > div { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 5px 8px; color: #94a3b8; }
+    #tip-orders > div + div { border-top: 1px solid rgba(255,255,255,0.12); }
+    #tip-orders span:has(+ span:empty) { grid-column: 1 / -1; }
+    #tip-orders span:empty { display: none; }
+    #tip-orders > .mine { background: rgba(59,130,246,0.35); color: #dbeafe; cursor: pointer; }
+    #tip-orders > .mine:hover, #tip-orders > .mine:focus-visible { background: rgba(59,130,246,0.6); }
+    #tip-orders span:nth-child(even) { text-align: right; }
+    #tip-orders span:nth-child(-n+2) { color: #fff; font-weight: bold; }
     #tip-buttons { display: flex; gap: 6px; margin-top: 9px; }
     #tip-buttons button { flex: 1; padding: 4px 3px; border: 1px solid rgba(255,255,255,0.25); border-radius: 5px; background: rgba(255,255,255,0.08); color: #fff; font-family: inherit; font-size: 12px; cursor: pointer; }
     #tip-buttons button:hover, #tip-buttons button:focus-visible { background: rgba(255,255,255,0.22); }
@@ -297,6 +346,11 @@
       <button id="btn-business" class="btn-hud btn-business" title="Open a restaurant or gas station ($1,000)">+ Business ($1,000)</button>
     </div>
 
+    <div class="hire-container" id="mechanic-row" hidden>
+      <div>Mechanic: <strong id="mechanic-text"></strong></div>
+      <button id="btn-mechanic" class="btn-hud btn-mechanic" title="Does repairs for half the price and fixes drone bases, so you don't have to"></button>
+    </div>
+
     <div>In for Repairs: <strong id="repair-count">0</strong></div>
     <div>Deliveries Completed: <strong id="score">0</strong></div>
     <div>Current Goal: <span id="target">Locating road...</span></div>
@@ -329,6 +383,7 @@
     <div id="tip-gauge"><div id="tip-level"></div></div>
     <div id="tip-driver" hidden><span>Driver</span><button id="tip-name" title="Change this driver's name"></button><input id="tip-name-input" maxlength="24" aria-label="Driver's name" autocomplete="off" spellcheck="false" hidden></div>
     <dl id="tip-rows"></dl>
+    <div id="tip-orders" tabindex="0" role="group" aria-label="Orders waiting here" hidden></div>
     <div id="tip-buttons" hidden><button id="tip-warn" title="One in four warnings improves their driving style"></button><button id="tip-fire"></button></div>
   </div>
 
@@ -347,7 +402,7 @@
   </div>
   <div id="clock">
     <strong id="clock-time"></strong> <span id="clock-demand"></span>
-    <div id="clock-orders"></div>
+    <div id="clock-orders" title="Cancelled since midnight, because nobody picked them up in time"></div>
   </div>
   <div id="rain" role="status" hidden></div>
   <div id="ice" hidden>
@@ -355,6 +410,7 @@
     <div id="ice-count"></div>
     <div id="ice-choices" role="group" aria-label="Which taxis drive on the ice"><button id="ice-park"></button><button id="ice-careful"></button><button id="ice-all"></button></div>
   </div>
+  <div id="job" hidden><strong id="job-text" role="status"></strong><div class="pair"><button id="job-yes"></button><button id="job-no"></button></div></div>
   <div id="news" role="status" hidden></div>
   <div id="need-vehicles" role="status" hidden>🚨 <span id="need-text"></span></div>
   </div>
@@ -400,6 +456,16 @@
     <p class="who">Your cars fill up free at yours.</p>
   </div>
 
+  <div id="job-game" role="dialog" aria-modal="true" aria-labelledby="job-title" hidden>
+    <div id="job-card">
+      <strong id="job-title"></strong>
+      <p id="job-how"></p>
+      <div id="job-board"></div>
+      <div id="job-score" role="timer"></div>
+      <button id="job-leave"></button>
+    </div>
+  </div>
+
   <div id="review" role="dialog" aria-modal="true" aria-labelledby="review-step" hidden>
     <div id="review-card">
       <div id="review-step"></div>
@@ -440,7 +506,7 @@
   <script>
     /* Which map to play: each has its own data and its own saved game. Places the player picked are downloaded once and kept in the browser. */
     const MAPS = { fortworth: { name: "Fort Worth", folder: "", extra: ["places"] }, island: { name: "Lake island", folder: "island/" } };
-    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "ice", "maintenance", "orders", "business", "stats", "review", "sky", "tooltip", "traffic", "game"];
+    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "ice", "maintenance", "orders", "business", "jobs", "stats", "review", "sky", "tooltip", "traffic", "game"];
     let MAP_ID = "fortworth", newPlayer = false;
     /* Add scripts in order, waiting for the last */
     const loadScripts = files => Promise.all(files.map(file => new Promise((done, failed) => {

@@ -10,7 +10,7 @@ const TYPICAL_WEIGHT = 1500;               // busy seconds before the fleet's ow
 const MOVING_SHARE = 0.8;                  // of a taxi's working time: the rest is red lights and drop-offs, when nothing breaks
 const WORTH_SAYING = 0.005;                // ignore changes that would make less difference than this share of profit
 const STEP_SECONDS = 5;                    // of the forecast
-const QUEUE_SHARE = 0.15;                  // vehicles take the closest order, so those served have waited less than the whole queue
+const USUAL_TIP = 0.01;                    // average change to pay: tips and money taken off nearly cancel out, see HOPES
 const TRIP_SHARE = 0.55;                  // share of a vehicle's time per delivery that the customer waits through
 const USES = ["idle", "work", "service", "repair", "rain"];
 const KINDS = {
@@ -71,20 +71,10 @@ const stats = {
     };
   },
 
-  /* The average change to pay for this much frustration: customers differ, so it slides from one mood to the next */
-  usualTip(share) {
-    let last = null;
-    for (const [upTo, , , , tip] of MOODS) {
-      const middle = Math.min(1, upTo) - 0.125;
-      if (share <= middle || upTo >= 1) return last ? last.tip + (tip - last.tip) * Math.min(1, (share - last.middle) / (middle - last.middle)) : tip;
-      last = { middle, tip };
-    }
-  },
-
   /* Profit in a typical day with this many taxis and drones. Orders queue up, are served as fast as the fleet can manage, and
      are lost once customers run out of patience. */
   forecast(carCount, droneCount, pace, busier = 1) {
-    const { car, drone } = pace, patience = (PATIENCE_SECONDS[0] + PATIENCE_SECONDS[1]) / 2;
+    const { car, drone } = pace;
     const clear = (CLEAR_SECONDS[0] + CLEAR_SECONDS[1]) / 2 + CLOUD_SECONDS, cycle = clear + (RAIN_SECONDS[0] + RAIN_SECONDS[1]) / 2;
     const perSecond = orders.rushPerMinute / 60 * busier, length = this.daySeconds, start = 4;       // from the quietest hour
     const share = ISLAND && bases.length ? ISLAND_SHARE : 0;           // of orders that only drones can take
@@ -100,12 +90,13 @@ const stats = {
       const nearServed = Math.min(near, drones + taxis), served = farServed + nearServed;
       far -= farServed; near -= nearServed;
       const usual = carCount * car.trips + droneCount * drone.trips * (settings.rain.on ? clear / cycle : 1);
+      // Orders nobody takes are lost once their customers are out of patience
+      const trip = TRIP_SHARE * (carCount + droneCount) / (carCount * car.trips + droneCount * drone.trips), happy = trip * (HOPES[0] + HOPES[1]) / 2;
+      const temper = Math.max(LEAST_TEMPER, trip * (TEMPER[0] + TEMPER[1]) / 2), patience = happy + temper;
       far = Math.min(far, (usual - carCount * car.trips) * patience);
       near = Math.min(near, usual * patience);                           // the rest give up
       if (!served) continue;
-      const wait = QUEUE_SHARE * (near + far) / usual + TRIP_SHARE * (byCar / car.trips + byDrone / drone.trips) / able;
-      const tip = this.usualTip(wait / patience);
-      profit += 15 * (1 + tip) * (nearServed + farServed * ISLAND_PAY) - farServed * drone.cost
+      profit += 15 * (1 + USUAL_TIP) * (nearServed + farServed * ISLAND_PAY) - farServed * drone.cost
         - (nearServed ? nearServed * (taxis * car.cost + drones * drone.cost) / (taxis + drones) : 0);
     }
     return profit;

@@ -22,7 +22,12 @@ const CAR_METERS = 9;                // drawn length up close: about twice a rea
 const DRONE_METERS = 10;             // the same for drones: far bigger than real ones, or they would vanish
 const PICKUP_SECONDS = 1.5;           // how long drones hover at the restaurant
 const SPOTLIGHT_METERS = 180;         // a drone's light comes on this close to where it is going
-const PATIENCE_SECONDS = [90, 180];    // wait before a customer is fully fed up, random for each
+/* Tuned on 10,000 simulated deliveries so that about a quarter each get a full tip, half a tip, no tip, and money taken off */
+const HOPES = [0.5, 1];               // customers want their food in this share of the time the trip really takes, random for each
+const FRETTING = 0.6;                 // how fast frustration grows once it is late, as a share of the same time: higher is slower
+const TEMPER = [0.8, 1.6], LEAST_TEMPER = 40;      // while nobody has taken the order: how long after that until they give up, as a share of the same time, random for each, and at least this many seconds
+const PLAYER_THINKING = 5;            // seconds allowed for the player to click on the house after picking up the food
+const TYPICAL_DETOUR = 1.3;           // roads are about this much longer than a straight line
 const REACH_METERS = 33;              // how close counts as "arrived"
 const PLAYER_MPS = 180;               // before the speed settings
 const FLEET_MPS_AT_25MPH = 144;
@@ -64,11 +69,38 @@ const player = {
   pos: Roads.snap(MAP_DATA.start ? { x: MAP_DATA.start[0], y: MAP_DATA.start[1] } : World.fromLatLng(START)),
   walker: null, fuel: settings.player.runs, service: 0, pause: 0, marker: null, pin: null
 };
-/* A customer's wait starts when the order comes in, before the food is picked up. */
-const newWait = () => ({ since: clock, patience: randInt(...PATIENCE_SECONDS) * (ice.cold ? ICE_PATIENCE : 1) });
-const waited = wait => clock - wait.since;
+/* How long a customer has waited, and how long they expect to. The clock starts when a driver takes the order: `toFood` is the time
+   from where that driver is to the restaurant, `trip` from there to the door. Until then (`taken` is false) they only wait to hear
+   that someone is coming, for a typical delivery's time, and then give up. */
+const newWait = (place, to) => ({ since: clock, placed: clock, taken: false, ...typicalTimes(place, to), hope: HOPES[0] + Math.random() * (HOPES[1] - HOPES[0]), temper: (TEMPER[0] + Math.random() * (TEMPER[1] - TEMPER[0])) * (ice.cold ? ICE_PATIENCE : 1) });
+const expected = wait => wait.toFood + wait.trip;                 // what it should really take
+const wanted = wait => expected(wait) * wait.hope;                // how long the customer is happy to wait
+const temperOf = wait => Math.max(LEAST_TEMPER, expected(wait) * wait.temper);
+function typicalTimes(place, to) {
+  const fleet = [...cars, ...drones].filter(c => orders.inRange({ place, to }, c));
+  const c = fleet.length && fleet.reduce((a, b) => dist(b.pos, place) < dist(a.pos, place) ? b : a), flies = c instanceof Drone;
+  const speed = c ? FLEET_MPS_AT_25MPH * c.rules.speed * (flies ? 1 : roadFactor()) : PLAYER_MPS * settings.player.speed * roadFactor();
+  const far = to ? dist(place, to.home) : 0.6 * (c ? c.rules.range : settings.player.range) * 1609.34, extra = flies ? 1 : TYPICAL_DETOUR;
+  return { toFood: dist(c ? c.pos : player.pos, place) * extra / speed, trip: far * extra / speed };
+}
+/* How long a drive really takes: the road, plus the usual time at its red lights */
+const lightSeconds = route => settings.lights.on ? (route.stops || []).length * GREEN_SECONDS / 4 : 0;
+/* A driver sets off. If the food was lost on the way and this is another driver, the first promise stands. */
+function promise(wait, toFood, trip) {
+  if (!wait.taken) Object.assign(wait, { taken: true, held: false, since: clock, toFood, trip });
+}
+/* The player's order is promised when they set off, from wherever they are */
+function promisePlayer() {
+  if (goal.state !== "PICKUP" || goal.wait.taken) return;
+  const time = (from, to) => {
+    const route = planDrive(from, to);
+    return route ? route.meters / (PLAYER_MPS * settings.player.speed * roadFactor()) + lightSeconds(route) : 0;
+  };
+  promise(goal.wait, time(player.pos, goal.pos) + PLAYER_THINKING, time(goal.pos, goal.dest.stop) + DROP_OFF_SECONDS);
+}
+const waited = wait => wait.held ? 0 : clock - wait.since;      // held: the player has it but has not set off
 
-const newOrder = place => ({ place, dish: randomDish(place), wait: newWait() });
+const newOrder = (place, to) => ({ place, to, dish: randomDish(place), wait: newWait(place, to) });
 
 const goal = { dish: null, wait: null, state: "PICKUP", pos: null, marker: null };
 
@@ -83,7 +115,7 @@ function save() {
       droneInfo: drones.map(d => ({ number: d.number, born: d.born, place: bases.indexOf(d.home) })),
       bases: places(bases), garages: places(garages), businesses: businesses.toSave(),
       wear: { cars: cars.map(c => Math.round(c.wear)), drones: drones.map(d => Math.round(d.wear)) },
-      baseDown: bases.map(b => b.downUntil || null),
+      mechanic: jobs.toSave(), cancelled: orders.cancelled, baseDown: bases.map(b => b.downUntil || null),
       ice: ice.toSave(), stats: stats.toSave()
     }));
   } catch (e) { console.warn("Could not save the game:", e); }
@@ -128,7 +160,7 @@ function startPlacing(kind, text) { placing = kind; setText("controls-text", tex
 function buyCar() {
   if (cash < COST.car) return;
   if (cars.length >= garages.length * CARS_PER_GARAGE) {
-    startPlacing("garage", "🏬 Click ANYWHERE on the map to place your Garage for the new Car!");
+    startPlacing("garage", "🏬 Click ANYWHERE on the map to place your Garage for the new Car! Esc to cancel.");
     return;
   }
   cash -= COST.car;
@@ -213,9 +245,58 @@ function sellTaxis(taxis, keepDrivers) {
   bench.push(...keepDrivers.filter(c => cars.includes(c)).map(c => ({ ...c.driverInfo, house: c.house.id })));
   sell(cars, taxis);
 }
+function stopPlacing() { if (placing) { placing = null; setText("controls-text", HINT); } }
 function buyBase() {
+  if (placing === "base") { stopPlacing(); return; }          // a second click on the button
   if (cash < COST.base || drones.length < DRONES_FOR_BASE) return;
-  startPlacing("base", "📍 Click ANYWHERE on the map to place a new Drone Base!");
+  startPlacing("base", "📍 Click ANYWHERE on the map to place a new Drone Base! Yours are in purple. Esc to cancel.");
+}
+/* While choosing a spot, dim the map and point out what is already there of the same kind. The player's own get a pulsing ring and a
+   label, and show at the edge of the screen when out of view. Other people's restaurants or gas stations are plain orange. */
+const PLACE_LOOKS = {                 // fill, ring, glow, label background
+  base: ["#9333ea", "#a855f7", "216,180,254", "#7e22ce"], garage: ["#ca8a04", "#eab308", "253,230,138", "#854d0e"], business: ["#16a34a", "#22c55e", "134,239,172", "#166534"]
+};
+function placedAlready() {
+  const count = (n, what) => `${n} ${what}${n === 1 ? "" : "s"}`;
+  if (placing === "base") return { icon: "H", own: bases.map(b => [b, count(drones.filter(d => d.home === b).length, "drone")]), others: [] };
+  if (placing === "garage") return { icon: "G", own: garages.map(b => [b, count(cars.filter(c => c.home === b).length, "taxi")]), others: [] };
+  const { list } = businesses.choice.kind === "station" ? Stations : Restaurants;
+  return { icon: "★", own: list.filter(b => b.owned).map(b => [b, b.name]), others: list.filter(b => !b.owned) };
+}
+function highlightPlaced() {
+  $("map").style.cursor = placing ? "crosshair" : "";
+  if (!placing) return;
+  const g = map.ctx, pulse = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.5 : (Math.sin(performance.now() / 300) + 1) / 2;
+  const [fill, ring, glow, dark] = PLACE_LOOKS[placing], { icon: letter, own, others } = placedAlready();
+  const lot = 26 * map.scale, circle = (x, y, r) => { g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); };
+  const spots = own.map(([b, text]) => {
+    const s = map.toScreen(b), x = Math.min(map.w - 24, Math.max(24, s.x)), y = Math.min(map.h - 24, Math.max(24, s.y));
+    const away = Math.hypot(s.x - x, s.y - y) > lot;
+    return { text, x: away ? x : s.x, y: away ? y : s.y, away, r: away ? 13 : Math.max(18, lot), icon: away || lot < 18 };
+  });
+  const small = lot < 12, dots = others.map(b => map.toScreen(b)).filter(s => s.x > -lot && s.y > -lot && s.x < map.w + lot && s.y < map.h + lot);
+  g.save();
+  g.beginPath(); g.rect(0, 0, map.w, map.h);
+  g.fillStyle = "rgba(15,23,42,0.4)"; g.fill();
+  g.beginPath();
+  for (const s of dots) circle(s.x, s.y, small ? 5 : lot);
+  if (small) { g.fillStyle = "#f97316"; g.fill(); }
+  g.strokeStyle = small ? "#fff" : "#fb923c"; g.lineWidth = small ? 1.5 : 4; g.stroke();
+  g.textAlign = "center"; g.textBaseline = "middle";
+  for (const { text, x, y, away, r, icon } of spots) {
+    g.beginPath(); g.arc(x, y, r + 5 + 7 * pulse, 0, 7);
+    g.strokeStyle = `rgba(${glow},${0.9 - 0.6 * pulse})`; g.lineWidth = 5; g.stroke();
+    g.beginPath(); g.arc(x, y, r, 0, 7);
+    if (icon) { g.fillStyle = fill; g.fill(); }
+    g.strokeStyle = icon ? "#fff" : ring; g.lineWidth = icon ? 2.5 : 5; g.stroke();
+    if (icon) { g.font = `bold ${Math.round(r * 1.1)}px Arial, sans-serif`; g.fillStyle = "#fff"; g.fillText(letter, x, y + 1); }
+    if (away) continue;
+    g.font = "bold 13px Arial, sans-serif";
+    const w = g.measureText(text).width + 14, top = y + r + 16;
+    g.fillStyle = dark; g.beginPath(); g.roundRect(x - w / 2, top, w, 21, 10); g.fill();
+    g.fillStyle = "#fff"; g.fillText(text, x, top + 11);
+  }
+  g.restore();
 }
 function placeAt(pos) {
   if (inWater(pos)) { setText("controls-text", "🌊 That's in the water. Pick a spot on land."); return; }
@@ -257,6 +338,9 @@ function drivePlayerTo(pos) {
   if (goal.state === "REFUEL" && dist(pos, goal.pos) < 45) pos = goal.pos;   // clicked the station
   const route = planDrive(player.pos, pos);
   if (!route) { setStatus("No road path found!", "error"); return; }
+  jobs.going = null;                                         // off somewhere else, unless jobs says otherwise
+  promisePlayer();
+  goal.told = false;
   player.walker = new Walker(route);
   map.removeMarker(player.pin);
   player.pin = map.addMarker({ pos, emoji: "🎯", size: 28, z: 2, fixed: true, info: pinInfo });
@@ -268,16 +352,16 @@ function addHomeMarker(home, glow, size, zoomRange, z, info) {
   return map.addMarker({ pos: { x: home.x, y: home.y }, heading: home.heading, home, glow, paint: paintGoalHome, size, zoomRange, z, info });
 }
 
-function addStationMarker({ x, y, heading, reach }, extra) {
-  return map.addMarker({ pos: { x, y }, heading, reach, paint: paintStation, size: STATION_MARKER_SIZE * START_SCALE, zoomRange: [0, Infinity], z: 0, ...extra });
+function addStationMarker({ x, y, heading, reach, owned }, extra) {
+  return map.addMarker({ pos: { x, y }, heading, reach, owned, paint: paintStation, size: STATION_MARKER_SIZE * START_SCALE, zoomRange: [0, Infinity], z: 0, ...extra });
 }
 
-function setGoal(state, emoji, text, miles, extra = {}) {
+function setGoal(state, emoji, text, extra = {}) {
   map.removeMarker(goal.marker);
   goal.state = state;
   player.marker.cargo = state === "DELIVERY";
   if (state === "DELIVERY") {
-    const { home, stop } = Homes.randomNear(player.pos, miles);
+    const { home, stop } = goal.dest;
     goal.pos = stop;                        // the kerb outside the customer's home
     goal.marker = addHomeMarker(home, "#f59e0b", 52, [44, 110], 3, () => homeInfo(home, stop, goal.dish, null));
   } else if (state === "REFUEL") {
@@ -299,9 +383,27 @@ function spawnFood() {
   const { emoji, name } = goal.dish = order.dish;
   goal.wait = order.wait;
   goal.place = order.place;
-  setGoal("PICKUP", emoji, `Pick up ${emoji} ${name}${order.place.name ? ` from ${order.place.name}` : ""}`, settings.player.range, { size: 28, zoomRange: [18, 56] });
+  goal.dest = order.dest || Homes.randomNear(order.place, settings.player.range);
+  goal.wait.held = !goal.wait.taken;
+  goal.wait.heldSince = clock;
+  setGoal("PICKUP", emoji, `Pick up ${emoji} ${name}${order.place.name ? ` from ${order.place.name}` : ""}`, { size: 28, zoomRange: [18, 56] });
 }
-function spawnDelivery() { setGoal("DELIVERY", null, `Deliver ${goal.dish.emoji} ${goal.dish.name} 🏠`, settings.player.range); }
+/* The player's customer cancels if the food isn't picked up in time, whether or not they have set off */
+function checkPickup() {
+  if (goal.state !== "PICKUP" || cancelsIn(goal.wait) > 0) return;
+  const { dish, place, marker } = goal, spot = map.buildings.find(b => b.info && dist(b.pos, place) < 2);
+  if (tooltip.pinned === marker) tooltip.unpin();
+  player.walker = null;
+  map.removeMarker(player.pin);
+  orders.cancelled++;
+  if (!goal.told) news.add(`❌ Your order was cancelled: the ${dish.name.toLowerCase()}${place.name ? ` from ${place.name}` : ""} wasn't picked up in time.`, spot);
+  goal.told = true;                                         // once is enough until they drive again
+  setStatus("Order cancelled", "error");
+  spawnFood();
+}
+function spawnDelivery() {
+  setGoal("DELIVERY", null, `Deliver ${goal.dish.emoji} ${goal.dish.name} 🏠`);
+}
 function spawnGasStation() {
   setGoal("REFUEL", null, `Drive to Gas Station ⛽ (${Stations.nearestPump(player.pos).station.owned ? "yours, free" : `$${ENERGY.gas * (settings.player.runs - Math.max(0, player.fuel))}`})`);
   drivePlayerTo(goal.pos);
@@ -350,11 +452,12 @@ function updatePlayer(dt) {
       setStatus("Arrived!", "idle");
     }
   }
-  if (dist(player.pos, goal.pos) > (goal.state === "REFUEL" ? 2 : REACH_METERS)) return;
+  if (dist(player.pos, goal.pos) > (goal.state === "REFUEL" ? 2 : REACH_METERS)) { checkPickup(); return; }
   // If this trip ends at the goal, pull right up to it first.
   if (player.walker && dist(player.walker.route.pts.at(-1), goal.pos) < 1) return;
 
   if (goal.state === "PICKUP") {
+    promisePlayer();                                        // in case it was close enough without driving
     spawnDelivery();
   } else if (goal.state === "DELIVERY") {
     player.walker = null;
@@ -409,12 +512,16 @@ class Courier {
     const { place } = order, pos = { x: place.x, y: place.y };
     this.place = place;
     this.to = order.to || null;             // set for island orders
+    this.dest = order.to || order.dest || Homes.randomNear(this.home, this.rules.range);
     this.dish = order.dish;
     this.wait = order.wait;
     this.targetMarker = map.addMarker({ pos, emoji: this.dish.emoji, ...(this.to ? ISLAND_BADGE : {}), size: 20, zoomRange: [11, 40], z: 2 });
     this.travelTo(this.look.toDoor ? pos : place.stop);
+    if (this.wait.taken) return;
+    const door = this.look.toDoor ? this.dest.home : this.dest.stop;
+    promise(this.wait, this.travelSeconds + (this.look.pickupSeconds || 0), this.secondsBetween(this.look.toDoor ? pos : place.stop, door) + (this.look.dropOffSeconds || 0));
   }
-  nextDelivery(order = this.to || Homes.randomNear(this.home, this.rules.range)) {
+  nextDelivery(order = this.dest) {
     map.removeMarker(this.targetMarker);
     this.state = "DELIVERY";
     this.order = order;
@@ -430,6 +537,8 @@ class Courier {
     this.travelTo(this.servicePlace());
   }
   servicePlace() { return this.spot; }
+  /* How long the trip it is starting will take, in today's weather */
+  get travelSeconds() { return metresLeft(this.walker) / (this.mps * this.rules.speed * this.weatherFactor) + lightSeconds(this.walker.route); }
 
   // --- No orders: go home or to the base, or get a repair that is nearly due out of the way at night ---
   get wantsEarlyRepair() {
@@ -461,13 +570,17 @@ class Courier {
     this.travelTo(this.look.toDoor ? { x: this.shop.x, y: this.shop.y } : Shops.door(this.shop));
   }
   /* Give a customer whose food never arrived a new order at the same restaurant. They keep waiting. */
-  returnOrder() { orders.add({ place: this.place, dish: this.dish, wait: this.wait, to: this.to }); }
+  returnOrder() {
+    if (this.state === "PICKUP") Object.assign(this.wait, { taken: false, since: this.wait.placed });      // nothing lost: the next driver makes a new promise
+    orders.add({ place: this.place, dish: this.dish, wait: this.wait, to: this.to, dest: this.dest });
+  }
   get hasOrder() { return this.state === "PICKUP" || this.state === "DELIVERY" || !!this.undelivered; }
   enterShop() {
     this.state = "REPAIR";
     this.marker.towed = false;
     this.repairLeft = REPAIR_SECONDS[0] + Math.random() * (REPAIR_SECONDS[1] - REPAIR_SECONDS[0]);
     this.bill = randInt(...REPAIR_COST);
+    this.jobPassed = false;                 // the player can be offered this one: see jobs
     map.removeMarker(this.marker);          // out of sight, inside the building
   }
   repair(dt) {
@@ -624,10 +737,14 @@ class Car extends Courier {
   }
   travelTo(pos) {
     const route = planDrive(this.pos, pos);
-    const mph = Math.min(65, Math.max(25, route.meters / Math.max(1, route.seconds) * 2.23694));
-    this.mps = FLEET_MPS_AT_25MPH * mph / 25;
+    this.mps = Car.paceOn(route);
     this.walker = new Walker(route);
     this.marker.cargo = this.state === "DELIVERY";
+  }
+  static paceOn(route) { return FLEET_MPS_AT_25MPH * Math.min(65, Math.max(25, route.meters / Math.max(1, route.seconds) * 2.23694)) / 25; }
+  secondsBetween(from, to) {
+    const route = planDrive(from, to);
+    return route ? route.meters / (Car.paceOn(route) * this.rules.speed * this.weatherFactor) + lightSeconds(route) : 0;
   }
   servicePlace() { return Stations.nearestPump(this.pos); }
   get weatherFactor() { return roadFactor() * (this.state === "TOWED" ? 1 : HABITS[this.habit].speed); }
@@ -767,6 +884,7 @@ class Drone extends Courier {
     this.walker = new Walker({ pts: [this.pos, pos], segs: [undefined] });
   }
   get weatherFactor() { return wind.speedFactor(this.marker.heading); }
+  secondsBetween(from, to) { return dist(from, to) / (FLEET_MPS_AT_25MPH * this.rules.speed * wind.speedFactor(Math.atan2(to.x - from.x, to.y - from.y))); }
   plugged = false; queuedAt = null;                        // at a charger, and since when it has needed one: see chargers
   get wantsCharge() {
     return this.service > 0 || (this.marker.parked && this.runs < this.rules.runs && (this.state === "IDLE" || this.state === "SHELTER"));
@@ -954,6 +1072,7 @@ function updateHUD() {
   show("btn-base", cash >= COST.base && drones.length >= DRONES_FOR_BASE);
   show("btn-business", cash >= COST.business);
   businesses.draw();
+  jobs.draw();
 
   wind.draw();
   rain.drawBadge();
@@ -968,7 +1087,8 @@ function updateHUD() {
   } else {
     const deg = Math.atan2(goal.pos.x - map.center.x, goal.pos.y - map.center.y) * 180 / Math.PI;
     arrow.style.display = "block";
-    arrow.style.transform = `rotate(${deg}deg) translateY(-85px)`;
+    const size = Math.min(1.2, Math.max(0.4, Math.sqrt(map.scale)));      // grows and shrinks with the map, but stays easy to see
+    arrow.style.transform = `rotate(${deg}deg) translateY(${-Math.max(45, 85 * size)}px) scale(${size})`;
   }
 }
 
@@ -1013,6 +1133,8 @@ function setUpGame() {
     restoreAge(drones.at(-1), info);
   }
   spreadDrones();
+  orders.cancelled = s.cancelled || 0;
+  jobs.restore(s.mechanic);
   if (Array.isArray(s.baseDown)) bases.forEach((b, i) => maintenance.restore(b, s.baseDown[i]));
   // Older saves have no wear: spread it out so they don't all need the shop at once.
   const restore = (list, wear) => list.forEach((c, i) => {
@@ -1031,6 +1153,7 @@ function update(dt) {
   maintenance.update(dt);
   chargers.update();
   businesses.update(dt);
+  jobs.update(dt);
   if (wind.update(dt)) drones.forEach(d => d.windRises());
   if (rain.update(dt)) {
     drones.forEach(d => d.recall());
@@ -1051,11 +1174,12 @@ let lastFrame = performance.now();
 function frame(now) {
   const dt = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000));
   lastFrame = now;
-  update(dt * gameSpeed);
+  if (jobs.game) jobs.tick(dt); else update(dt * gameSpeed);      // paused during a mini-game
   updateHUD();
   tooltip.draw();
   map.setFrost(ice.cover);
   map.draw(player.walker && [player.pos, ...player.walker.route.pts.slice(player.walker.i + 1)]);
+  highlightPlaced();
   requestAnimationFrame(frame);
 }
 
@@ -1124,7 +1248,7 @@ for (const kind in KINDS) {
 }
 $("btn-settings").onclick = () => showSettings($("settings").hidden);
 $("settings").querySelector(".settings-close").onclick = () => showSettings(false);
-addEventListener("keydown", e => { if (e.key === "Escape") { showSettings(false); showReport(false); businesses.show(false); tooltip.unpin(); } });
+addEventListener("keydown", e => { if (e.key === "Escape") { stopPlacing(); showSettings(false); showReport(false); businesses.show(false); tooltip.unpin(); } });
 
 // A bigger or smaller tank counts straight away, except for anyone already due a stop.
 settings.buildPanel($("settings"), (who, change) => {
@@ -1135,6 +1259,7 @@ settings.buildPanel($("settings"), (who, change) => {
 
 listenToCard();
 businesses.listen();
+jobs.listen();
 review.listen();
 ice.listen();
 for (const id in MAPS) {

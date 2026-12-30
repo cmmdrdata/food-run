@@ -44,6 +44,7 @@ const ISLAND_BADGE = { color: "#e0f2fe", ring: "#0284c7" };  // around food that
 
 const orders = {
   waiting: [],                                       // { place, dish, wait, marker } nobody has taken yet
+  cancelled: 0, lastHour: 0,                         // orders cancelled since midnight
   due: 0, short: 0, sinceDispatch: 0, forIsland: 0,
 
   get perMinute() { return this.rushPerMinute * day.demand * (cars.length + drones.length ? 1 : ALONE_DEMAND); },
@@ -57,7 +58,7 @@ const orders = {
   create() {
     const fleet = [...cars, ...drones];
     const far = islandOrder();
-    if (far) { this.add({ ...newOrder(far.place), to: far.to }); return; }
+    if (far) { this.add(newOrder(far.place, far.to)); return; }
     if (!fleet.length) { this.add(newOrder(Restaurants.randomNear(bases[0], settings.player.range))); return; }      // just the player so far
     const c = fleet[Math.floor(Math.random() * fleet.length)];
     this.add(newOrder(Restaurants.randomNear(c.home, c.rules.range)));
@@ -88,10 +89,12 @@ const orders = {
     }
   },
   update(dt) {
+    if (day.hour < this.lastHour) this.cancelled = 0;
+    this.lastHour = day.hour;
     this.due -= dt * this.perMinute / 60;
     while (this.due <= 0) { this.create(); this.due -= Math.log(1 - Math.random()); }
-    // Customers nobody has got to by the time they are furious give up.
-    for (const o of [...this.waiting]) if (frustration(o.wait) >= 1) this.remove(o);
+    // Customers nobody has got to by the time they are furious cancel.
+    for (const o of [...this.waiting]) if (frustration(o.wait) >= 1) { this.remove(o); this.cancelled++; }
     if ((this.sinceDispatch += dt) >= 0.5) { this.dispatch(); stats.sample(this.sinceDispatch); this.sinceDispatch = 0; }
 
     const free = [...cars, ...drones].filter(c => c.available).length, freeDrones = drones.filter(c => c.available).length;
@@ -105,7 +108,7 @@ const orders = {
     const n = this.waiting.length, icon = day.night ? "🌙" : day.hour < 8 ? "🌅" : day.hour >= 19 ? "🌆" : "☀️";
     setText("clock-time", `${icon} ${day.text}`);
     setText("clock-demand", day.label);
-    setText("clock-orders", `${n} order${n === 1 ? "" : "s"} waiting`);
+    setText("clock-orders", `${n} order${n === 1 ? "" : "s"} waiting${this.cancelled ? ` · ${commas(this.cancelled)} cancelled` : ""}`);
     $("clock").classList.toggle("busy", day.busy);
     $("need-vehicles").hidden = !this.warning;
     if (this.warning) {

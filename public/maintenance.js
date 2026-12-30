@@ -28,13 +28,15 @@ const maintenance = {
   isDown: base => base.downUntil > day.elapsed,
   start(base) {
     base.downUntil = day.elapsed + MAINTENANCE_HOURS[0] + Math.random() * (MAINTENANCE_HOURS[1] - MAINTENANCE_HOURS[0]);
-    base.sign = map.addMarker({ pos: { x: base.x + 9, y: base.y + 9 }, emoji: "🚧", size: 22, zoomRange: [12, 60], z: 7 });
+    base.sign = map.addMarker({ pos: { x: base.x + 9, y: base.y + 9 }, emoji: "🚧", size: 22, zoomRange: [12, 60], z: 7,
+      onClick: () => { if (jobs.offer && jobs.offer.base === base) jobs.accept(); else drivePlayerTo(base.stop); } });
     const n = drones.filter(d => d.home === base).length;
     news.add(`🚧 Drone base ${bases.indexOf(base) + 1} is down for maintenance. Its ${n} drone${n === 1 ? "" : "s"} can't charge for about ${Math.round(base.downUntil - day.elapsed)} hours.`, base);
     save();
   },
   finish(base) {
-    base.downUntil = null;
+    base.downUntil = base.mechanicAt = null;
+    base.jobPassed = false;
     map.removeMarker(base.sign);
     base.sign = null;
   },

@@ -50,6 +50,7 @@ function paintStation(g, m) {
 }
 
 /* The building itself, in metres. Drawn into the map like the houses. */
+const OWN_LOT = "#22a05a";            // the ground at restaurants and gas stations the player owns
 function drawStation(g, m) {
   const rect = (x, y, w, h, fill, r = 0) => { g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = fill; g.fill(); };
   const shadow = (x, y, w, h, d) => {                      // falls to the south-east on screen
@@ -60,7 +61,7 @@ function drawStation(g, m) {
   // Lot, kerb islands and parking bays
   const reach = m.reach || 24;
   if (reach < 60) for (const x of [-15, 8]) rect(x, -reach, 7, reach - 13, "#8b9099");     // driveways to the road
-  rect(-18, -14, 36, 28, "#8b9099", 2);
+  rect(-18, -14, 36, 28, m.owned ? OWN_LOT : "#8b9099", 2);
   rect(-6, -14, 12, 1.6, "#6fa35c", 0.6);
   g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 0.3; g.beginPath();
   for (let x = -16.5; x <= -9.9; x += 3.2) { g.moveTo(x, 4); g.lineTo(x, 9); }
