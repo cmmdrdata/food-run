@@ -50,14 +50,67 @@ const chargers = {
   }
 };
 
+/* Ice storms bring down power lines: several drone bases and gas stations can be out at once. A base needs a mechanic or the player, as always.
+   A gas station gets its power back by itself, and until then nobody can fill up or charge there. */
+const OUTAGE_CHANCE = { sleet: 0.15, icy: 0.035 };         // an hour on the clock, for each of them. Over a whole storm that is about one in three.
+const OUTAGE_HOURS = [3, 7];                               // for a gas station
+const OUTAGE_LEAVES = 0.4;                                 // the share of bases, and of gas stations, that a storm never touches
+
+const outages = {
+  out: () => Stations.list.filter(s => s.outUntil),
+  /* Is there room for one more to go down? Never the last one. */
+  spare: (all, down) => down + 1 <= all - Math.max(1, Math.ceil(all * OUTAGE_LEAVES)),
+  update(hours) {
+    for (const s of this.out()) if (day.elapsed >= s.outUntil) this.end(s);
+    const chance = OUTAGE_CHANCE[ice.phase] * hours;
+    if (!chance) return;
+    for (const s of Stations.list) if (!s.outUntil && Math.random() < chance && this.spare(Stations.list.length, this.out().length)) this.start(s);
+    for (const b of bases) if (!b.downUntil && Math.random() < chance && this.spare(bases.length, bases.filter(maintenance.isDown).length)) maintenance.start(b, true);
+  },
+  start(s, until = day.elapsed + OUTAGE_HOURS[0] + Math.random() * (OUTAGE_HOURS[1] - OUTAGE_HOURS[0]), quiet) {
+    s.outUntil = until;
+    s.outSign = map.addMarker({ pos: { x: s.x + 12, y: s.y + 12 }, emoji: "🚧", size: 22, zoomRange: [12, 60], z: 7, onClick: () => tooltip.goTo(s) });
+    if (quiet) return;
+    if (s.owned) news.add(`⚡ The ice cut the power at your ${s.name} on ${streetOf(s)}. It's closed for about ${Math.round(this.left(s))} hours.`, s);
+    // Whoever was on the way goes to another one. Those already filling up finish.
+    for (const c of cars) if (c.state === "HOME" && c.service <= 0 && c.walker && dist(c.walker.route.pts.at(-1), s) < 20) c.goHome();
+    if (goal.state === "REFUEL" && goal.pos.station === s && player.service <= 0) spawnGasStation();
+    save();
+  },
+  end(s) {
+    s.outUntil = null;
+    map.removeMarker(s.outSign);
+    s.outSign = null;
+    if (s.owned) news.add(`✅ The power is back at your ${s.name} on ${streetOf(s)}.`, s);
+    save();
+  },
+  left: s => Math.max(0, s.outUntil - day.elapsed),
+  text: s => { const h = outages.left(s); return h >= 1 ? `back in ${Math.ceil(h)}h` : "back within the hour"; },
+  /* On the ice storm's card */
+  summary() {
+    const b = bases.filter(maintenance.isDown).length, s = this.out().length, many = (n, what) => n ? [`${n} ${what}${n === 1 ? "" : "s"}`] : [];
+    const list = [...many(b, "drone base"), ...many(s, "gas station")];
+    return list.length ? `⚡ Down: ${list.join(" and ")}` : "";
+  },
+  toSave() { return this.out().map(s => ({ ...World.toLatLng(s), until: s.outUntil })); },
+  restore(saved) {
+    if (!Array.isArray(saved)) return;
+    for (const o of saved) {
+      if (!o || !(o.until > day.elapsed)) continue;
+      const pos = World.fromLatLng(o), s = Stations.list.find(s => !s.outUntil && dist(s, pos) < 5);
+      if (s) this.start(s, o.until, true);
+    }
+  }
+};
+
 const maintenance = {
   isDown: base => !!base.downUntil,
-  start(base) {
+  start(base, iced) {
     base.downUntil = day.elapsed + MAINTENANCE_HOURS[0] + Math.random() * (MAINTENANCE_HOURS[1] - MAINTENANCE_HOURS[0]);
     base.sign = map.addMarker({ pos: { x: base.x + 9, y: base.y + 9 }, emoji: "🚧", size: 22, zoomRange: [12, 60], z: 7,
       onClick: () => { if (jobs.offer && jobs.offer.base === base) jobs.accept(); else drivePlayerTo(base.stop); } });
     const n = drones.filter(d => d.home === base).length;
-    news.add(`🚧 ${lotName(base)} is down for maintenance. Its ${n} drone${n === 1 ? "" : "s"} can't charge until ${jobs.crew.length ? "a mechanic has fixed it, in about an hour" : "you hire a mechanic or fix it yourself"}.`, base);
+    news.add(`${iced ? `🧊 Ice knocked out ${lotName(base)}.` : `🚧 ${lotName(base)} is down for maintenance.`} Its ${n} drone${n === 1 ? "" : "s"} can't charge until ${jobs.crew.length ? "a mechanic has fixed it, in about an hour" : "you hire a mechanic or fix it yourself"}.`, base);
     save();
   },
   finish(base) {
@@ -68,6 +121,7 @@ const maintenance = {
   },
   update(dt) {
     const hours = dt * 24 / day.seconds;
+    outages.update(hours);
     for (const base of bases) {
       if (base.downUntil) {
         if (!jobs.crew.length) {                             // nobody is working on it: the time only counts from when a mechanic starts

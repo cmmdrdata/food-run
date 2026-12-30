@@ -54,7 +54,7 @@ const orders = {
   /* More are waiting than the fleet gets to soon */
   get piling() { return this.waiting.length >= Math.max(5, (cars.length + drones.length) * PILING_SHARE); },
   /* Orders with a `to` are for the island: drones only */
-  inRange: (order, c) => [order.place, order.to && order.to.home].every(p => !p || dist(p, c.home) <= c.rules.range * 1609.34) && !(order.to && c instanceof Car),
+  inRange: (order, c) => [order.place, order.to && order.to.home, crowds.isFor(order) && order.dest.home].every(p => !p || dist(p, c.home) <= c.rules.range * 1609.34) && !(order.to && c instanceof Car),
 
   /* New orders come from restaurants around the bases and garages. */
   create() {
@@ -68,7 +68,7 @@ const orders = {
   add(order) {
     if (order.dish.fee) { packages.add(order); return; }
     const { x, y } = order.place;
-    order.marker = map.addMarker({ pos: { x, y }, emoji: order.dish.emoji, ...(order.to ? ISLAND_BADGE : {}), size: 20, zoomRange: [11, 40], z: 2 });
+    order.marker = map.addMarker({ pos: { x, y }, emoji: order.dish.emoji, ...(order.to ? ISLAND_BADGE : crowds.isFor(order) ? CROWD_BADGE : {}), size: 20, zoomRange: [11, 40], z: 2 });
     this.waiting.push(order);
   },
   remove(order) {
@@ -83,10 +83,12 @@ const orders = {
     return best && this.remove(best);
   },
   dispatch() {
-    for (const order of [...this.waiting]) {
+    const all = [...this.waiting], forCrowd = all.filter(crowds.isFor);
+    for (const order of forCrowd.length ? [...forCrowd, ...all.filter(o => !crowds.isFor(o))] : all) {
       let best = null;
+      const crowd = crowds.isFor(order), far = c => dist(c.pos, order.place) + (crowd && !crowds.local(c) ? 1e6 : 0);      // those from around there first
       for (const c of [...cars, ...drones]) {
-        if (c.available && this.inRange(order, c) && (!best || dist(c.pos, order.place) < dist(best.pos, order.place)) && c.hasFuelFor(order)) best = c;
+        if (c.available && this.inRange(order, c) && (!best || far(c) < far(best)) && c.hasFuelFor(order)) best = c;
       }
       if (best) best.nextPickup(this.remove(order)); else this.sendToFuel(order.place, c => this.inRange(order, c));
     }

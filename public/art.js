@@ -13,62 +13,82 @@ function paintSpotlight(g, strength) {
   g.restore();
 }
 
-const DRONE_COLOURS = ["#e8ebef", "#7dd3fc", "#fbbf24", "#c084fc"];      // by version
+const DRONE_COLOURS = ["#e8ebef", "#7dd3fc", "#fbbf24", "#c084fc", "#4ade80"];      // by version
+const DRONE_DEPTH = 0.011;                    // how much bigger a part looks for each unit it is nearer to the viewer
+const roundedBox = (x, y, w, h, r) => [[x + w - r, y + r, -1], [x + w - r, y + h - r, 0], [x + r, y + h - r, 1], [x + r, y + r, 2]]
+  .flatMap(([cx, cy, q]) => [0, 1, 2, 3, 4].map(k => { const a = (q + k / 4) * Math.PI / 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; }));
+const DRONE_SHAPES = { body: roundedBox(-11, -20, 22, 40, 9), hatch: roundedBox(-6, -4, 12, 18, 3), box: roundedBox(-23, -13, 46, 30, 1) };
+const DRONE_ROTORS = [[-30, -28], [30, -28], [-30, 28], [30, 28]];
+const ROUND = Array.from({ length: 18 }, (_, i) => [Math.cos(i * Math.PI / 9), Math.sin(i * Math.PI / 9)]);
+
+/* One solid thing, seen from above: every part goes through at(), so all of it tilts together.
+   m.lean: { side, front } in radians, to the right and forward */
 function paintDrone(g, m, now) {
   if (m.spotlight > 0 && sky.darkness > 0.01) paintSpotlight(g, m.spotlight);
   const spinning = m.battery !== "charging" && !m.parked && !m.landed;
   const lift = spinning ? 9 : 2;                // shadow sits further away in flight
-  const rotors = [[-30, -28], [30, -28], [-30, 28], [30, 28]];
-  const circle = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); };
-  const arms = () => {
-    g.beginPath();
-    for (const [x, y] of rotors) { g.moveTo(x * 0.25, y * 0.3); g.lineTo(x, y); }
-    g.stroke();
-  };
-  const body = () => { g.beginPath(); g.roundRect(-11, -20, 22, 40, 9); };
-  g.lineCap = "round";
+  const { side, front } = m.lean || { side: 0, front: 0 }, ss = Math.sin(side), sf = Math.sin(front), cs = Math.cos(side), cf = Math.cos(front);
+  /* Where a point of the drone shows up. z: height above the middle of the body. The low side is further away, so smaller. */
+  const at = (x, y, z = 0) => { const near = 1 + (y * sf - x * ss + z * cs * cf) * DRONE_DEPTH; return [(x * cs + z * ss) * near, (y * cf - z * sf) * near]; };
+  const line = (points, z) => { points.forEach(([x, y], i) => { const [a, b] = at(x, y, z); i ? g.lineTo(a, b) : g.moveTo(a, b); }); };
+  const shape = (points, z) => { g.beginPath(); line(points, z); g.closePath(); };
+  const circle = (x, y, r, z) => shape(ROUND.map(([a, b]) => [x + a * r, y + b * r]), z);
+  const solid = (points, from, to, fill) => { g.fillStyle = fill; for (let z = from; z < to; z += 2) { shape(points, z); g.fill(); } };      // its sides
+  const arms = () => { g.beginPath(); for (const [x, y] of DRONE_ROTORS) line([[x * 0.25, y * 0.3], [x, y]], 0); g.stroke(); };
+  g.lineCap = "round"; g.lineJoin = "round";
   if (m.hovering) { const bob = 1 + 0.06 * Math.sin(now * 0.012); g.scale(bob, bob); }
 
   // Ground shadow, always cast down-right on screen whatever the heading
   g.save();
   g.rotate(-m.heading); g.translate(lift, lift * 1.3); g.rotate(m.heading);
   g.fillStyle = g.strokeStyle = "rgba(0,0,0,.22)";
-  g.lineWidth = 7; arms(); body(); g.fill();
-  for (const [x, y] of rotors) { circle(x, y, 13); g.fill(); }
+  g.lineWidth = 7; arms(); shape(DRONE_SHAPES.body, 0); g.fill();
+  for (const [x, y] of DRONE_ROTORS) { circle(x, y, 13, 0); g.fill(); }
   g.restore();
-
-  // Arms
-  g.strokeStyle = "#1f2329"; g.lineWidth = 8; arms();
-  g.strokeStyle = "#4b525c"; g.lineWidth = 3.5; arms();
 
   // Delivery box slung under the body
   if (m.cargo) {
-    g.fillStyle = "#c08a4e"; g.strokeStyle = "#7c5326"; g.lineWidth = 2;
-    g.beginPath(); g.rect(-23, -13, 46, 30); g.fill(); g.stroke();
+    solid(DRONE_SHAPES.box, -26, -10, "#7c5326");
+    shape(DRONE_SHAPES.box, -10); g.fillStyle = "#c08a4e"; g.fill();
+    g.strokeStyle = "#7c5326"; g.lineWidth = 2; g.stroke();
   }
 
-  // Body shell, top highlight and battery hatch
-  body(); g.fillStyle = DRONE_COLOURS[(m.version || 1) - 1]; g.fill();
+  // Underside of the body, then the arms
+  solid(DRONE_SHAPES.body, -10, 0, "#23282f");
+  g.strokeStyle = "#1f2329"; g.lineWidth = 8; arms();
+  g.strokeStyle = "#4b525c"; g.lineWidth = 3.5; arms();
+
+  // Body shell and battery hatch
+  const TOP = 8, colour = DRONE_COLOURS[(m.version || 1) - 1];
+  solid(DRONE_SHAPES.body, 0, TOP, "#3a4048");
+  shape(DRONE_SHAPES.body, TOP); g.fillStyle = colour; g.fill();
+  const steep = Math.hypot(ss, sf);
+  if (steep > 0.02) {                           // light on the high end, shade on the low one
+    const [x, y] = [ss / steep * 20, -sf / steep * 20], f = g.createLinearGradient(-x, -y, x, y), much = Math.min(0.5, steep * 1.3);
+    f.addColorStop(0, `rgba(255,255,255,${much})`); f.addColorStop(0.45, "rgba(255,255,255,0)"); f.addColorStop(1, `rgba(0,0,0,${much})`);
+    g.fillStyle = f; g.fill();
+  }
   g.strokeStyle = "#3a4048"; g.lineWidth = 2.5; g.stroke();
-  g.fillStyle = "#aab1bb"; g.beginPath(); g.roundRect(-6, -4, 12, 18, 3); g.fill();
+  shape(DRONE_SHAPES.hatch, TOP); g.fillStyle = "#aab1bb"; g.fill();
 
   // Camera at the nose, battery light at the tail
-  g.fillStyle = "#14171b"; circle(0, -17, 5.5); g.fill();
-  g.fillStyle = "#6aa9e0"; circle(-1.2, -18.2, 1.9); g.fill();
-  g.fillStyle = BATTERY_LIGHT[m.battery]; circle(0, 15, 4); g.fill();
+  g.fillStyle = "#14171b"; circle(0, -17, 5.5, TOP); g.fill();
+  g.fillStyle = "#6aa9e0"; circle(-1.2, -18.2, 1.9, TOP); g.fill();
+  g.fillStyle = BATTERY_LIGHT[m.battery]; circle(0, 15, 4, TOP); g.fill();
 
   // Motors and propellers
-  rotors.forEach(([x, y], i) => {
+  DRONE_ROTORS.forEach(([x, y], i) => {
+    solid(ROUND.map(([a, b]) => [x + a * 5, y + b * 5]), 0, TOP, "#14171b");
     if (spinning) {
-      circle(x, y, 19); g.fillStyle = "rgba(70,80,95,.16)"; g.fill();
+      circle(x, y, 19, TOP); g.fillStyle = "rgba(70,80,95,.16)"; g.fill();
       g.strokeStyle = "rgba(50,58,70,.35)"; g.lineWidth = 1; g.stroke();
     }
     const dir = i === 0 || i === 3 ? 1 : -1;
     const a = spinning ? dir * now * 0.021 + i : dir * 0.6;
     const dx = Math.cos(a) * 18, dy = Math.sin(a) * 18;
     g.strokeStyle = spinning ? "rgba(25,29,35,.6)" : "#23272d"; g.lineWidth = 3.5;
-    g.beginPath(); g.moveTo(x - dx, y - dy); g.lineTo(x + dx, y + dy); g.stroke();
-    g.fillStyle = "#14171b"; circle(x, y, 5); g.fill();
+    g.beginPath(); line([[x - dx, y - dy], [x + dx, y + dy]], TOP); g.stroke();
+    g.fillStyle = "#14171b"; circle(x, y, 5, TOP); g.fill();
   });
 }
 

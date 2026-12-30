@@ -109,7 +109,7 @@ const Roads = (() => {
   /* Route between two places. Keeps a vehicle on the segment it is already
      driving (from.seg), so it never hops between a bridge and the road below.
      Returns { pts, segs, meters, seconds }; segs[i] joins pts[i] to pts[i+1]. */
-  function route(from, to) {
+  function route(from, to, closed = null) {              // closed: segments to stay off, or get off soon
     const a = from.seg === undefined ? snap(from) : project(from.seg, from);
     const b = to.seg === undefined ? snap(to) : project(to.seg, to);
     const sa = segs[a.seg], sb = segs[b.seg];
@@ -146,7 +146,7 @@ const Roads = (() => {
       }
       for (const e of adj[v]) {
         const s = segs[e.seg];
-        if (done[e.to] !== run) relax(e.to, cost[v] + s.len / s.mps, v, e.seg);
+        if (done[e.to] !== run) relax(e.to, cost[v] + s.len / s.mps * (closed && closed.has(e.seg) ? 50 : 1), v, e.seg);
       }
     }
     if (endNode < 0) return null;
@@ -158,9 +158,9 @@ const Roads = (() => {
     }
     pts.push(a);
     pts.reverse(); used.reverse();
-    let meters = 0;
-    for (let i = 1; i < pts.length; i++) meters += dist(pts[i - 1], pts[i]);
-    return { pts, segs: used, meters, seconds: endCost };
+    let meters = 0, seconds = 0;
+    for (let i = 1; i < pts.length; i++) { const m = dist(pts[i - 1], pts[i]); meters += m; seconds += m / segs[used[i - 1]].mps; }
+    return { pts, segs: used, meters, seconds: closed ? seconds : endCost };
   }
 
   /* Driving time from a place to every node, in seconds, with no traffic */
@@ -201,11 +201,15 @@ class Walker {
   constructor(route) {
     this.route = route; this.i = 0; this.along = 0;
     this.gone = 0; this.nextStop = 0; this.atRed = false;
+    this.barrier = null; this.held = false;             // see closures
   }
   /* Like advance, but holds at red lights listed in route.stops. */
   drive(meters) {
     const stops = this.route.stops || [];
     this.atRed = false;
+    const room = this.barrier ? Math.max(0, this.barrier.stop - this.gone) : Infinity;
+    this.held = meters >= room;
+    if (this.held) meters = room;
     while (this.nextStop < stops.length && this.gone + meters >= stops[this.nextStop].at) {
       const s = stops[this.nextStop];
       if (Lights.isRed(s.light, s.heading)) {
@@ -220,9 +224,9 @@ class Walker {
   }
   /* Metres to the first red light within reach, or Infinity */
   toRed(reach) {
-    const stops = this.route.stops || [];
-    for (let n = this.nextStop; n < stops.length && stops[n].at - this.gone <= reach; n++) if (Lights.isRed(stops[n].light, stops[n].heading)) return Math.max(0, stops[n].at - this.gone);
-    return Infinity;
+    const stops = this.route.stops || [], room = this.barrier ? Math.max(0, this.barrier.stop - this.gone) : Infinity;
+    for (let n = this.nextStop; n < stops.length && stops[n].at - this.gone <= reach; n++) if (Lights.isRed(stops[n].light, stops[n].heading)) return Math.min(room, Math.max(0, stops[n].at - this.gone));
+    return room;
   }
   get finished() { return this.i >= this.route.pts.length - 1; }
   advance(meters) {

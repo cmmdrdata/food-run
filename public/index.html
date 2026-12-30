@@ -356,8 +356,9 @@
     #loan-payments td:last-child { text-align: right; font-weight: bold; }
     :is(#bid-text, #loan-text) { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: bold; text-align: left; cursor: pointer; }
     :is(#bid-text, #loan-text):hover { text-decoration: underline; }
-    #bid .pair #bid-yes { flex: 1.4; background: #15803d; color: #fff; font-weight: bold; }
-    #bid .pair #bid-yes.sure { background: #b45309; }
+    #donation { background: #fce7f3; color: #831843; }
+    :is(#donation, #bid) .pair :is(#donation-yes, #bid-yes) { flex: 1.4; background: #15803d; color: #fff; font-weight: bold; }
+    :is(#donation, #bid) .pair :is(#donation-yes, #bid-yes).sure { background: #b45309; }
     .card.warn { background: #fee2e2; color: #7f1d1d; }
     .card.warn strong { display: block; padding-right: 22px; }
     .card .close { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 5px; background: none; color: inherit; font: inherit; cursor: pointer; }
@@ -476,7 +477,15 @@
     #need-vehicles[hidden], #news[hidden] { display: none; }
     #news { box-sizing: border-box; width: 100%; padding: 8px 12px; border-radius: 8px; background: rgba(30,41,59,0.93); color: #fff; font-size: 13px; font-weight: bold; white-space: pre-line; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
     #ice { box-sizing: border-box; width: 100%; padding: 9px 12px; border-radius: 8px; background: rgba(224,242,254,0.95); color: #0c4a6e; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
-    #ice[hidden] { display: none; }
+    #ice-down { margin-top: 3px; font-weight: bold; }
+    #ice-down[hidden], #ice[hidden] { display: none; }
+    #crowd { box-sizing: border-box; width: 100%; padding: 9px 12px; border-radius: 8px; background: rgba(255,237,213,0.96); color: #7c2d12; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+    #closure { box-sizing: border-box; width: 100%; padding: 9px 12px; border-radius: 8px; background: rgba(255,237,213,0.96); color: #7c2d12; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+    #crowd { background: rgba(254,243,199,0.96); }
+    #crowd[hidden], #closure[hidden] { display: none; }
+    #crowd-text, #closure-text { display: block; padding: 0; border: 0; background: none; color: inherit; font: bold 13px Arial, sans-serif; text-align: left; cursor: pointer; }
+    #crowd-text:hover, #closure-text:hover { text-decoration: underline; }
+    #crowd-more, #closure-left { margin-top: 3px; font-variant-numeric: tabular-nums; }
     #ice-count { margin: 3px 0 7px; }
     #ice-choices { display: flex; flex-direction: column; gap: 4px; }
     #ice button { padding: 5px 8px; border: 1px solid #7dd3fc; border-radius: 5px; background: #fff; color: #0c4a6e; font: inherit; cursor: pointer; }
@@ -486,7 +495,7 @@
     #map-choices button { flex: 1; }
     #map-choices button[aria-pressed=true] { background: #0369a1; color: #fff; font-weight: bold; }
     #maps .who { color: #555; font-size: 12px; }
-    #ice-now { margin-bottom: 4px; }
+    #ice-now, #crowd-now, #closure-now { margin-bottom: 4px; }
     #news > * { display: block; }
     #news button { width: 100%; margin: 0 0 4px; padding: 0; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
     #news button:hover, #news button:focus-visible { text-decoration: underline; }
@@ -547,7 +556,7 @@
 
     <div class="hire-container">
       <div>Drone Versions: <strong id="drone-versions"></strong> <span class="charging-text" id="drones-upgrading"></span></div>
-      <button id="btn-upgrade" class="btn-hud btn-drone" title="Faster drones. v3 carries two orders and flies in any wind, and v4 in the rain too">⬆ Upgrade</button>
+      <button id="btn-upgrade" class="btn-hud btn-drone" title="Faster drones. v3 carries two orders and flies in any wind, v4 in the rain too, and v5 is 20% faster still">⬆ Upgrade</button>
     </div>
 
     <div class="hire-container">
@@ -634,13 +643,17 @@
   <div id="rain" role="status" hidden></div>
   <div id="ice" hidden>
     <strong id="ice-text" role="status"></strong>
+    <div id="ice-down" hidden></div>
     <div id="ice-count"></div>
     <div id="ice-choices" role="group" aria-label="Which taxis drive on the ice"><button id="ice-park"></button><button id="ice-careful"></button><button id="ice-all"></button></div>
   </div>
+  <div id="crowd" hidden><button id="crowd-text" title="Find it on the map"></button><div id="crowd-more"></div></div>
+  <div id="closure" hidden><button id="closure-text" title="Find it on the map"></button><div id="closure-left"></div></div>
   <div id="job" hidden><strong id="job-text" role="status"></strong><div class="pair"><button id="job-yes"></button><button id="job-no"></button></div></div>
   <div id="loan" class="card" hidden><button id="loan-text" title="Find it on the map"></button><table><tbody id="loan-rows"></tbody></table><div id="loan-said" role="status" hidden></div>
     <div class="pair"><label>Your rate <input id="loan-rate" type="number" min="0.1" max="999" step="0.1" aria-label="Interest a year, in percent">%</label><button id="loan-ask">Offer</button></div>
     <div class="pair"><button id="loan-yes"></button><button id="loan-no">Reject</button></div></div>
+  <div id="donation" class="card" hidden><strong id="donation-text" role="status"></strong><table><tbody id="donation-rows"></tbody></table><div class="pair"><button id="donation-yes"></button><button id="donation-no">No, thanks</button></div></div>
   <div id="bid" class="card" hidden><button id="bid-text" title="Find it on the map"></button><table><tbody id="bid-rows"></tbody></table><div class="pair"><button id="bid-yes"></button><button id="bid-no">Reject</button></div></div>
   <div id="supplies" class="card warn" role="alert" hidden><button id="supplies-close" class="close" aria-label="Close this warning" title="Close">✕</button><strong id="supplies-text"></strong><table><tbody id="supplies-rows"></tbody></table><div class="pair"><button id="supplies-refill"></button></div></div>
   <div id="no-chef" class="card warn" role="alert" hidden><button id="no-chef-close" class="close" aria-label="Close this warning" title="Close">✕</button><strong id="no-chef-text"></strong><table><tbody id="no-chef-rows"></tbody></table><div class="pair"><button id="no-chef-find">Find a chef</button></div></div>
@@ -658,6 +671,8 @@
       <button id="file-undo" hidden>↩ Undo the last load</button></fieldset>
     <div class="settings-body"></div>
     <button id="ice-now">🧊 Start an ice storm now</button>
+    <button id="crowd-now">🎪 Bring a crowd to a landmark now</button>
+    <button id="closure-now">🚴 Start a race or parade now</button>
     <p>Range changes apply from the next order.</p>
     <button class="settings-reset">Reset to defaults</button>
   </div>
@@ -775,7 +790,7 @@
     <p>Electric ones use 333 Wh a mile instead of gas, spend half as long in the shop and break down half as often. They can also pick up two orders before delivering them. Self-driving ones are electric too, always drive calmly, need no driver, and never go out on ice. Each step takes a day in a repair shop, so going from gas to self-driving takes two.</p>
     <div id="upgrade-taxi-rows"></div>
     <h4>🚁 Drones</h4>
-    <p>Top speeds are 20 knots for v1, 30 for v2, 45 for v3 and 65 for v4. v3 and v4 can pick up two orders before delivering them. v4 also flies in the rain, though lightning can strike any drone in the air. v1 can't fly when the wind reaches 60% of the maximum, or v2 at 70%: they land where they are and wait. v3 and v4 fly in any wind. v1 also stays at its base at night, from 8:30 PM to 6 AM. Drones fly to their base and spend 2–3 minutes there for each version.</p>
+    <p>Top speeds are 20 knots for v1, 30 for v2, 45 for v3, 65 for v4 and 78 for v5. v3 and newer can pick up two orders before delivering them. v4 and v5 also fly in the rain, though lightning can strike any drone in the air. v1 can't fly when the wind reaches 60% of the maximum, or v2 at 70%: they land where they are and wait. v3 and newer fly in any wind. v1 also stays at its base at night, from 8:30 PM to 6 AM. Drones fly to their base and spend 2–3 minutes there for each version.</p>
     <div id="upgrade-rows"></div>
     <div id="upgrades-done" role="status"></div>
     <div id="upgrades-now" hidden></div>
@@ -853,7 +868,7 @@
   <script>
     /* Which map to play: each has its own data and its own saved game. Places the player picked are downloaded once and kept in the browser. */
     const MAPS = { fortworth: { name: "Fort Worth", folder: "", extra: ["places"] }, island: { name: "Lake island", folder: "island/" } };
-    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "lightning", "ice", "maintenance", "orders", "orderlog", "bank", "washes", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "savefile", "staff", "firmware", "hangar", "poach", "manager", "washmanager", "dronemanager", "fleetmanager", "bids", "loans", "managers", "attendants", "landmarks", "rides", "packages", "game"];
+    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "lightning", "ice", "maintenance", "orders", "orderlog", "bank", "washes", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "closures", "crowds", "savefile", "staff", "firmware", "hangar", "poach", "manager", "washmanager", "dronemanager", "fleetmanager", "bids", "loans", "donations", "managers", "attendants", "landmarks", "rides", "packages", "game"];
     let MAP_ID = "fortworth", newPlayer = false;
     /* Add scripts in order, waiting for the last */
     const loadScripts = files => Promise.all(files.map(file => new Promise((done, failed) => {

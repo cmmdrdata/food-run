@@ -33,6 +33,9 @@ const SETTING_DEFAULTS = {
   wind: { on: 1, max: 30, droneCrash: 1 },
   rain: { on: 1, droneCrash: 0.5, lightning: 0.2, crash: 3 },
   ice: { on: 1, every: 4, crash: 4 },
+  donations: { on: 1 },
+  crowds: { on: 1 },
+  closures: { on: 1 },
   clouds: { on: 1 },
   lights: { on: 1 }
 };
@@ -44,11 +47,14 @@ const SETTING_GROUPS = [
   ["jobs", "🔧 Hands-on jobs", { on: "Offer me repairs to do myself", wait: "Repair offers at most every" }],
   ["rides", "🧍 Passengers", { on: "Taxi rides", flat: "Everyday rides: flat fee", perMile: "Everyday rides: plus, for each mile", pets: "Passengers who bring a pet" }],
   ["wash", "🧽 Car washes", { on: "Taxis get dirty and need washing", messy: "Passengers who leave a mess", minutes: "A wash takes about" }],
-  ["packages", "📦 Special packages", { on: "v3 and v4 drones carry urgent packages" }],
+  ["packages", "📦 Special packages", { on: "v3 and newer drones carry urgent packages" }],
   ["orders", "🕒 Clock and orders", { amount: "Number of orders", day: "Length of a day" }],
   ["wind", "💨 Wind", { on: "Wind affects drones", max: "Maximum wind speed", droneCrash: "Drone crash chance per spell of high wind (5 days old; older ones crash more)" }],
   ["rain", "🌧️ Rain", { on: "Rain showers", droneCrash: "Drone crash chance per shower (5 days old; older ones crash more)", lightning: "Lightning strike chance per shower, for each drone in the air", crash: "Taxi crash chance per shower" }],
   ["ice", "🧊 Ice storms", { on: "Ice storms", every: "About one every", crash: "Taxi crash chance per minute on the ice" }],
+  ["donations", "💝 Charity", { on: "Charities ask for donations" }],
+  ["crowds", "🎪 Crowds", { on: "Crowds gather at landmarks" }],
+  ["closures", "🚴 Races and parades", { on: "Close the main highway now and then" }],
   ["clouds", "☁️ Clouds", { on: "Clouds drift over by day" }],
   ["lights", "🚦 Traffic lights", { on: "Cars stop at red lights" }]
 ];

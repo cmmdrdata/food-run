@@ -1,4 +1,4 @@
-/* Special packages: now and then something urgent has to go by air, for a premium fee. Only v3 and v4 drones can carry them.
+/* Special packages: now and then something urgent has to go by air, for a premium fee. Only v3 drones and newer can carry them.
    One of these is an order like any other whose "dish" has a fee, so the drone that has it handles it like food. */
 const PACKAGE_VERSION = 3;                           // drones from this version on
 const PACKAGE_HOURS = 2, SUPPLY_HOURS = 1;           // on the game clock, between packages on average: usually, and during an ice storm
@@ -45,7 +45,7 @@ const packages = {
       const { flat, perMile, most, vary } = PACKAGE_FEE, fee = Math.round(Math.min(most, (flat + perMile * metres / 1609.34) * (1 - vary + 2 * vary * Math.random())));
       const order = { place, to: null, dest, dish: { ...PACKAGES[k], fee }, wait: newWait(place, dest), left: PACKAGE_PATIENCE };
       this.add(order);
-      news.add(`${order.dish.emoji} Special package for a v${PACKAGE_VERSION} or v${DRONE_VERSIONS} drone: ${order.dish.name.toLowerCase()} from ${place.name} to ${this.goesTo(order)}, $${fee}.`, order.marker);
+      news.add(`${order.dish.emoji} Special package for a v${PACKAGE_VERSION} or newer drone: ${order.dish.name.toLowerCase()} from ${place.name} to ${this.goesTo(order)}, $${fee}.`, order.marker);
       return order;
     }
     return null;
@@ -115,7 +115,7 @@ const packages = {
 
   info(o) {
     const d = drones.find(d => d.chargedFor === o);
-    return { title: `${o.dish.emoji} ${o.dish.name}`, status: d ? `${droneName(d.number)} is charging up for it` : `Needs a v${PACKAGE_VERSION} or v${DRONE_VERSIONS} drone`,
+    return { title: `${o.dish.emoji} ${o.dish.name}`, status: d ? `${droneName(d.number)} is charging up for it` : `Needs a v${PACKAGE_VERSION} or newer drone`,
       rows: [["Pick up at", o.place.name], ["Goes to", this.goesTo(o)], ["Distance", `${(dist(o.place, o.dest.home) / 1609.34).toFixed(1)} mi`], ["Fee", `$${o.dish.fee}`], ["Waits for", minutes(Math.max(0, o.left))]] };
   },
   /* The hospital or airport a package is on its way to */

@@ -17,7 +17,7 @@ const HOVER_USE = 0.25;               // a drone waiting in the air to land uses
 const FUEL_RESERVE = 0.03;            // of a full tank or battery, kept for the trip to the gas station or the base
 const COLD_DRAIN = 1.5;               // drones' batteries drain this much faster in an ice storm
 const REPAIR_SECONDS = [120, 300];     // a repair takes a random time in this range
-const DRONE_KNOTS = [20, 30, 45, 65];     // top speed of each version in still air
+const DRONE_KNOTS = [20, 30, 45, 65, 78];     // top speed of each version in still air
 const DRONE_VERSIONS = DRONE_KNOTS.length, RAINPROOF = 4, TWO_ORDERS = 3;         // from these versions on they fly in the rain, and carry two orders
 const SECOND_ORDER = { saves: 0.15, late: 1.5, tries: 8 };           // worth picking up when it cuts the time for both by this share, and the first customer waits no longer than this many times what their food should take; how many of the closest to look at
 const UPGRADE_SECONDS = [120, 180];  // at the base, for each version
@@ -151,7 +151,7 @@ function save() {
       firmware: firmware.toSave(), crashedDrones: hangar.crashed,
       bases: places(bases), garages: places(garages), washes: CarWashes.toSave(), washBook: CarWashes.bookToSave(), washManager: washManager.toSave(), droneManager: droneManager.toSave(), fleetManager: fleetManager.toSave(), managers: managers.toSave(), attendants: attendants.toSave(), openedPlaces: businesses.openedToSave(), bids: bids.toSave(), businesses: businesses.toSave(), refusals: businesses.refusalsToSave(), chefs: chefs.toSave(), poach: poach.toSave(), manager: manager.toSave(),
       wear: { cars: cars.map(c => Math.round(c.wear)), drones: drones.map(d => Math.round(d.wear)) },
-      mechanic: jobs.toSave(), orderLog: orderLog.toSave(), bank: bank.toSave(), loans: loans.toSave(), baseDown: bases.map(b => b.downUntil || null),
+      mechanic: jobs.toSave(), orderLog: orderLog.toSave(), outages: outages.toSave(), closures: closures.toSave(), crowds: crowds.toSave(), bank: bank.toSave(), loans: loans.toSave(), donations: donations.toSave(), baseDown: bases.map(b => b.downUntil || null),
       ice: ice.toSave(), stats: stats.toSave()
     }));
   } catch (e) { console.warn("Could not save the game:", e); }
@@ -547,8 +547,8 @@ function placeAt(pos) {
 
 /* A drive to a place. If the place is off the road (it has a `stop` on the road),
    the car turns in from there; if the car itself is off the road, it pulls out first. */
-function planDrive(from, to) {
-  const route = Roads.route(from, to.stop || to);
+function planDrive(from, to, closed) {
+  const route = Roads.route(from, to.stop || to, closed);
   if (!route) return null;
   if (dist(from, route.pts[0]) > 1) { route.pts.unshift({ x: from.x, y: from.y }); route.segs.unshift(route.segs[0]); }
   if (to.stop) { route.pts.push(to); route.segs.push(route.segs.at(-1)); }
@@ -581,7 +581,9 @@ function drivePlayerTo(pos) {
   setStatus(jobs.drivingText(), "driving");
 }
 
+const HOME_ZOOM = [8, 90];               // smallest and largest, in pixels, of the homes the fleet delivers to: zoomed out, no bigger than the vehicles
 function addHomeMarker(home, glow, size, zoomRange, z, info) {
+  if (home.at) return map.addMarker({ pos: { x: home.x, y: home.y }, emoji: "🙋", color: "#fff", ring: glow, size: size * 0.7, zoomRange: [Math.max(8, zoomRange[0] * 0.6), zoomRange[1] * 0.6], z, info });      // in a crowd
   return map.addMarker({ pos: { x: home.x, y: home.y }, heading: home.heading, home, glow, paint: paintGoalHome, size, zoomRange, z, info });
 }
 
@@ -596,7 +598,7 @@ function setGoal(state, emoji, text, extra = {}) {
   if (state === "DELIVERY") {
     const { home, stop } = goal.dest;
     goal.pos = stop;                        // the kerb outside the customer's home
-    goal.marker = addHomeMarker(home, "#f59e0b", 52, [44, 110], 3, () => homeInfo(home, stop, goal.dish, null));
+    goal.marker = addHomeMarker(home, "#f59e0b", 52, [20, 110], 3, () => homeInfo(home, stop, goal.dish, null));
   } else if (state === "REFUEL") {
     goal.pos = Stations.nearestPump(player.pos);
     goal.marker = addStationMarker(goal.pos.station, { glow: "#f59e0b", z: 2 });
@@ -646,6 +648,7 @@ function finishDropOff() {
   const base = Math.round(randInt(10, 40) * starPay(goal.place)), pay = payFor(base, goal.wait), extra = pay - base;
   earn(pay);
   orderLog.settle(goal.wait, "filled");
+  crowds.served(goal.dest, pay);
   businesses.sold(goal.place);
   deliveries++;
   player.fuel--;
@@ -745,7 +748,7 @@ class Courier {
       this.goForRepair();
       return;
     }
-    order = order || orders.takeNearest(this.pos, o => orders.inRange(o, this) && this.hasFuelFor(o));
+    order = order || crowds.takeFor(this) || orders.takeNearest(this.pos, o => orders.inRange(o, this) && this.hasFuelFor(o));
     if (!order) {
       if (this.wantsEarlyRepair) this.goForRepair(); else this.goIdle();
       return;
@@ -803,7 +806,7 @@ class Courier {
     this.dest = order.to || order.dest || Homes.randomNear(this.home, this.rules.range);
     this.dish = order.dish;
     this.wait = order.wait;
-    this.targetMarker = map.addMarker({ pos, emoji: this.dish.emoji, ...(this.dish.fee ? PACKAGE_BADGE : this.to ? ISLAND_BADGE : {}), size: 20, zoomRange: [11, 40], z: 2 });
+    this.targetMarker = map.addMarker({ pos, emoji: this.dish.emoji, ...(this.dish.fee ? PACKAGE_BADGE : this.to ? ISLAND_BADGE : crowds.isFor(order) ? CROWD_BADGE : {}), size: 20, zoomRange: [11, 40], z: 2 });
     this.travelTo(this.look.toDoor ? pos : place.stop);
     if (this.wait.taken) return;
     const door = d => this.look.toDoor ? d.home : d.stop, from = this.look.toDoor ? pos : place.stop, drop = this.look.dropOffSeconds || 0;
@@ -852,7 +855,7 @@ class Courier {
     const { place, to, dest, dish, wait } = this, order = { place, to, dest, dish, wait };
     this.bag.push(order);
     map.removeMarker(this.bagMarker);
-    this.bagMarker = addHomeMarker(dest.home, this.look.glow, 34, [22, 90], 2, () => homeInfo(dest.home, dest.stop, dish, this, order));
+    this.bagMarker = addHomeMarker(dest.home, this.look.glow, 34, HOME_ZOOM, 2, () => homeInfo(dest.home, dest.stop, dish, this, order));
   }
   takeOut() {
     Object.assign(this, this.bag.shift());
@@ -876,7 +879,7 @@ class Courier {
     this.order = order;
     const { home, stop } = order;
     this.targetMarker = order.name ? map.addMarker({ pos: { x: home.x, y: home.y }, emoji: order.emoji, ...PACKAGE_BADGE, size: 24, zoomRange: [16, 46], z: 2, info: () => packages.siteInfo(this, order) })
-      : addHomeMarker(home, this.look.glow, 34, [22, 90], 2, () => homeInfo(home, stop, this.dish, this));
+      : addHomeMarker(home, this.look.glow, 34, HOME_ZOOM, 2, () => homeInfo(home, stop, this.dish, this));
     this.travelTo(this.look.toDoor ? { x: home.x, y: home.y } : stop);   // drones land at the house
   }
   goHome() {
@@ -973,6 +976,7 @@ class Courier {
     if (this.record) this.record.tips = (this.record.tips || 0) + tip;
     earn(pay);
     orderLog.settle(this.wait, "filled");
+    crowds.served(this.dest, pay);
     businesses.sold(this.place);
     this.earned += pay;
     if (this instanceof Drone) droneManager.earned(pay); else if (this instanceof Car) fleetManager.earned(this, pay);
@@ -1230,11 +1234,11 @@ class Car extends Courier {
   goIdle() {
     if (!this.staysPut && !this.fuelFor([this.spot])) this.goHome(); else super.goIdle();
   }
-  toFuel(from) { return Stations.list.reduce((least, s) => Math.min(least, dist(from, s)), Infinity); }
+  toFuel(from) { return Stations.open().reduce((least, s) => Math.min(least, dist(from, s)), Infinity); }
   /* The distances so far were guesses. When it could be close, look at the real roads before setting off. */
   sureOfFuel(from, to, more = 0) {
     if (this.fuelFor([from, to, from], more)) return true;
-    const pump = Stations.list.reduce((a, b) => dist(b, to) < dist(a, to) ? b : a), stops = [this.pos, from, to, pump.stop];
+    const pump = Stations.open().reduce((a, b) => dist(b, to) < dist(a, to) ? b : a), stops = [this.pos, from, to, pump.stop];
     let metres = more;
     for (let i = 0; i < 3; i++) { const route = Roads.route(stops[i], stops[i + 1]); metres += route ? route.meters : 0; }
     return this.runs - this.rules.runs * FUEL_RESERVE >= metres / this.metresPerRun;
@@ -1351,6 +1355,9 @@ class Car extends Courier {
     this.marker.passenger = true;
     this.state = "RIDE";
     this.travelTo(this.rideTo.stop);
+    this.leadOff();
+  }
+  leadOff() {
     if (!this.rideTo.off) return;
     const { route } = this.walker;                           // on past the edge of the map
     route.pts.push(this.rideTo.past);
@@ -1415,10 +1422,12 @@ class Car extends Courier {
     else if (["TO_WASH", "TO_UPDATE"].includes(this.state) || this.state === "HOME" && this.runs > 0) super.goIdle();
   }
   travelTo(pos) {
-    const route = planDrive(this.pos, pos);
+    const route = closures.plan(this, pos);
+    this.bound = pos;
     this.mps = Car.paceOn(route);
     this.room = Infinity;
     this.walker = new Walker(route);
+    closures.block(this);
     this.marker.cargo = this.state === "DELIVERY" || this.bag.length > 0;
   }
   static paceOn(route) { return FLEET_MPS_AT_25MPH * Math.min(65, Math.max(25, route.meters / Math.max(1, route.seconds) * 2.23694)) / 25; }
@@ -1426,12 +1435,13 @@ class Car extends Courier {
     const route = planDrive(from, to);
     return route ? tripSeconds(route.meters, Car.paceOn(route) * this.rules.speed * this.weatherFactor) + lightSeconds(route) + restartSeconds((route.stops || []).length) : 0;
   }
+  get travelSeconds() { return super.travelSeconds + closures.delay(this); }
   servicePlace() { return Stations.nearestPump(this.pos); }
   get weatherFactor() { return roadFactor() * (this.state === "TOWED" ? 1 : HABITS[this.habit].speed); }
   /* Called when rain starts: a few taxis will crash if they are driving when their moment comes. */
   rainStarts() { this.crashIn = !rain.sleet && Math.random() * 100 < settings.rain.crash * HABITS[this.habit].crash ? Math.random() * 25 : null; }
   get driving() {
-    return !this.marker.parked && this.service <= 0 && this.pause <= 0 && !this.pulledOver && !this.walker.atRed && !["REPAIR", "TOWED", "AWAY", "WASH", "UPDATE"].includes(this.state);
+    return !this.marker.parked && this.service <= 0 && this.pause <= 0 && !this.pulledOver && !this.walker.atRed && !this.walker.held && !["REPAIR", "TOWED", "AWAY", "WASH", "UPDATE"].includes(this.state);
   }
   crash(cause = "in the rain") {
     this.crashCause = cause;
@@ -1521,13 +1531,15 @@ class Car extends Courier {
     const walker = this.walker, from = this.pos, towed = this.state === "TOWED";
     super.update(dt);
     if (!towed) { this.meters += dist(from, this.pos); this.burn(dist(from, this.pos)); if (this.electric) this.unbilled += dist(from, this.pos); }
-    this.marker.braking = this.walker.atRed || this.slowing;
+    this.marker.braking = this.walker.atRed || this.walker.held || this.slowing;
     if (this.service <= 0) steer(this.marker, walker, dt);
     const past = rides.outside(this.pos);                    // fades as it leaves the map, and as it comes back
     if (past || rides.outside(from)) this.marker.opacity = Math.max(0, 1 - past / EXIT_METERS);
   }
 }
 
+const LEVEL_SECONDS = 3;                 // before it arrives, a drone starts to level out
+const FLY_LEAN = 0.24, WIND_LEAN = 0.34, WIND_LEAN_MPH = 40, MOST_LEAN = 0.6;      // radians: a v4 at full speed (and half as much for flying at all), in wind of so many mph, and the most forward
 const NIGHT_VERSION = 2;                  // the first drones that fly in the dark
 const WIND_LANDING_SECONDS = 2, WIND_GIVE_UP_SECONDS = 10;      // to come down or go up when it is too windy; on the ground before leaving an order for others
 const LANDED = { size: 5, zoomRange: [5, 40] };     // drones on the pad are drawn small enough to sit side by side
@@ -1542,7 +1554,7 @@ class Drone extends Courier {
     }, settings.drone, ENERGY.charge, { version, due, upgradeLeft, fuel, at: base, cleared: null });       // due: versions paid for but not fitted yet
     this.marker.version = version;
   }
-  /* Each version flies faster, and the last one flies in the rain */
+  /* Each version flies faster, and v4 and v5 fly in the rain */
   get boost() { return DRONE_KNOTS[this.version - 1] / FLEET_KNOTS; }
   get topKnots() { return DRONE_KNOTS[this.version - 1] * this.rules.speed; }
   get canTakeTwo() { return this.version >= TWO_ORDERS && !this.due && !this.grounded && !this.tooWindy && !this.tooDark; }
@@ -1689,12 +1701,23 @@ class Drone extends Courier {
     this.walker = new Walker({ pts: [this.pos, pos], segs: [undefined] });
   }
   get weatherFactor() { return wind.speedFactor(this.marker.heading); }
+  /* Tilts forward to fly, more the faster it goes, and into the wind to hold its course. Slowly levels out as it arrives, and tilts again as it speeds up. */
+  lean(dt) {
+    const m = this.marker, now = m.lean = m.lean || { side: 0, front: 0 }, flying = !m.parked && !m.landed && !this.at && this.service <= 0, full = this.fullSpeed;
+    const near = flying && this.v > 0 && this.walker ? Math.min(1, tripSeconds(metresLeft(this.walker), full, this.v) / LEVEL_SECONDS) : 0;
+    const share = Math.min(this.v / full, near * near * (3 - 2 * near));                 // 0 is level
+    const from = wind.heading - m.heading, push = WIND_LEAN * Math.min(1, wind.mph / WIND_LEAN_MPH);
+    const fly = FLY_LEAN * (0.5 + Math.min(1.2, full / (FLEET_MPS_AT_25MPH * DRONE_KNOTS[3] / FLEET_KNOTS)));
+    const ease = Math.min(1, dt * 5);
+    now.side += (-Math.sin(from) * push * share - now.side) * ease;
+    now.front += (Math.min(MOST_LEAN, Math.max(fly * 0.4, fly - Math.cos(from) * push)) * share - now.front) * ease;
+  }
   secondsBetween(from, to) { return tripSeconds(dist(from, to), FLEET_MPS_AT_25MPH * this.boost * this.rules.speed * wind.speedFactor(Math.atan2(to.x - from.x, to.y - from.y))); }
   plugged = false; queuedAt = null;                        // at a charger, and since when it has needed one: see chargers
   get wantsCharge() {
     return this.service > 0 || (this.marker.parked && this.runs < this.fullAt && ["IDLE", "SHELTER", "UPGRADE"].includes(this.state));
   }
-  /* Smart ones (v3 and v4) finish charging first when orders are piling up: one longer stop costs less time than many short ones.
+  /* Smart ones (v3 and up) finish charging first when orders are piling up: one longer stop costs less time than many short ones.
      Otherwise, and for the others, just enough for the order will do. */
   get fillingUp() { return this.version >= SMART_CHARGING && orders.piling && this.marker.parked && this.plugged && this.runs < this.fullAt * 0.98; }
   hasFuelFor(job) { return !this.fillingUp && super.hasFuelFor(job); }
@@ -1945,7 +1968,7 @@ function drawWorth() {
   setText("net-worth", commas(Math.round(total)));
   if ($("worth").hidden) return;
   fillTable($("worth-rows"), [...rows, ["Net worth", "", total, true]]);
-  fillTable($("worth-past"), [["Money earned", bank.paid ? `with $${commas(bank.paid)} interest` : "", gross - loans.book.interest], ...loans.worthRows(), ["Running costs", "fuel, charging, repairs, wages, fines", loans.book.lost - expenses], ["Profit", "before buying anything", gross - expenses, true]]);
+  fillTable($("worth-past"), [["Money earned", bank.paid ? `with $${commas(bank.paid)} interest` : "", gross - loans.book.interest], ...loans.worthRows(), ["Running costs", "fuel, charging, repairs, wages, fines", loans.book.lost + donations.given - expenses], ...donations.worthRows(), ["Profit", "before buying anything", gross - expenses, true]]);
 }
 
 // --- HUD ---
@@ -2001,6 +2024,8 @@ function updateHUD() {
   wind.draw();
   rain.drawBadge();
   ice.draw();
+  closures.drawCard();
+  crowds.drawCard();
   orders.draw();
   orderLog.draw();
   bank.draw();
@@ -2065,6 +2090,7 @@ function setUpGame() {
   businesses.restore(s.businesses);
   bids.restore(s.bids);
   loans.restore(s.loans);
+  donations.restore(s.donations);
   washManager.restore(s.washManager);
   droneManager.restore(s.droneManager);
   fleetManager.restore(s.fleetManager);
@@ -2074,6 +2100,9 @@ function setUpGame() {
   if (!s.washes) CarWashes.setUp();                          // a save from before there were any: they go where there is room
   CarWashes.restoreBook(s.washBook);
   businesses.restoreRefusals(s.refusals);
+  outages.restore(s.outages);
+  closures.restore(s.closures);
+  crowds.restore(s.crowds);
   for (let i = 0; i < s.cars; i++) addCar(s.taxiHouses && s.taxiHouses[i], (s.drivers && s.drivers[i]) || {});
   cars.forEach((c, i) => firmware.restoreVehicle(c, s.drivers && s.drivers[i]));
   for (let i = 0; i < s.drones; i++) {
@@ -2103,6 +2132,7 @@ function update(dt) {
   sky.update(dt);
   rides.update(dt);
   packages.update(dt);
+  crowds.update(dt);
   orders.update(dt);
   ice.update();
   maintenance.update(dt);
@@ -2114,6 +2144,7 @@ function update(dt) {
   droneManager.update();
   bids.update();
   loans.update();
+  donations.update();
   managers.update();
   attendants.update();
   firmware.update(dt);
@@ -2133,9 +2164,10 @@ function update(dt) {
   }
   ferry.update();
   queues.update();
+  closures.update(dt);
   updatePlayer(dt);
   cars.forEach(c => c.update(dt));
-  [...drones].forEach(d => d.update(dt));     // a copy, since a crash removes one
+  [...drones].forEach(d => { d.update(dt); d.lean(dt); });     // a copy, since a crash removes one
 }
 
 let lastFrame = performance.now();
@@ -2284,6 +2316,8 @@ businesses.listen();
 jobs.listen();
 review.listen();
 ice.listen();
+closures.listen();
+crowds.listen();
 savefile.listen();
 staff.listen();
 hangar.listen();
@@ -2294,6 +2328,7 @@ droneManager.listen();
 fleetManager.listen();
 bids.listen();
 loans.listen();
+donations.listen();
 managers.listen();
 attendants.listen();
 orderLog.listen();
@@ -2337,8 +2372,8 @@ $("speedSlider").oninput = e => {
   gameSpeed = parseFloat(e.target.value);
   setText("speedVal", gameSpeed.toFixed(1));
 };
-map.drawGround = (g, m) => { sky.drawGround(g, m); rain.drawShadows(g, m); };
-map.drawSky = (g, m) => { sky.drawAbove(g, m); rain.drawDrops(g, m); lightning.draw(g, m); ice.drawSky(g, m); rides.drawSigns(g, m); };
+map.drawGround = (g, m) => { closures.drawGround(g, m); sky.drawGround(g, m); rain.drawShadows(g, m); };
+map.drawSky = (g, m) => { closures.draw(g, m); crowds.draw(g, m); sky.drawAbove(g, m); rain.drawDrops(g, m); lightning.draw(g, m); ice.drawSky(g, m); rides.drawSigns(g, m); };
 map.onDrag = () => { following = false; tooltip.unpin(); };
 /* The taxi, drone or player's car drawn at this spot. Drones on the pad only count once they are big enough to tell apart. */
 const PARKED_DRONE_PIXELS = 10;
@@ -2370,7 +2405,7 @@ $("new-place").onclick = () => { showSettings(false); openPicker({ leave: save }
 player.marker = map.addMarker({ pos: player.pos, paint: paintCar, body: "#2563eb", dark: "#14357f", size: 46, zoomRange: [22, 26], metres: CAR_METERS, z: 5, info: playerInfo });
 map.setCenter(player.pos);
 for (const light of Lights.list) {
-  const m = map.addMarker({ pos: light, light, heading: light.axis, paint: paintLight, size: 42, zoomRange: [24, 90], z: 1, fixed: true, info: () => lightInfo(light) });
+  const m = map.addMarker({ pos: light, light, heading: light.axis, paint: paintLight, size: 26, zoomRange: [10, 40], z: 1, fixed: true, info: () => lightInfo(light) });
   Object.defineProperty(m, "minScale", { get: () => settings.lights.on ? 0.1 : Infinity });   // hidden when switched off
 }
 for (const shop of Shops.list) {
@@ -2378,6 +2413,7 @@ for (const shop of Shops.list) {
 }
 ferry.setUp();
 setUpGame();
+crowds.setUp();
 rides.setUp();
 for (let i = Math.max(4, (cars.length + drones.length) * day.demand); i > 0; i--) orders.create();   // some orders are already in
 if (player.fuel <= 0) spawnGasStation(); else spawnFood();

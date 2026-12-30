@@ -191,7 +191,7 @@ const businesses = {
   /* How many of the player's are within a mile, counting itself once it is theirs */
   close(b) { return this.list.filter(o => o.kind === businessKind(b) && dist(o, b) < CROWDED_METERS).length; },
   perDay(b) {
-    if (b.kind === "wash" && CarWashes.closed(b)) return 0;
+    if (b.kind === "wash" && CarWashes.closed(b) || b.outUntil) return 0;
     const sharing = this.close(b);
     return (b.bought ? this.walkIn(b) : WALK_IN[b.kind] * starPay(b) * this.incomeOf(b)) * attendants.draws(b) / sharing;
   },

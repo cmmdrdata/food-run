@@ -59,7 +59,7 @@ const ice = {
       this.next("sleet");
       rain.startSleet();
       cars.forEach(c => c.obeyIce());
-      news.add("🌨️ Sleet is falling. Drones are grounded and the roads are freezing over.");
+      news.add("🌨️ Sleet is falling. Drones are grounded, the roads are freezing over, and drone bases and gas stations may lose power.");
     } else if (this.phase === "sleet") {
       this.next("icy");
       rain.endSleet();
@@ -109,6 +109,8 @@ const ice = {
     for (const c in ICE_CHOICES) $(`ice-${c}`).setAttribute("aria-pressed", String(this.choice === c));
     const n = cars.filter(c => !c.auto && !c.needsDriver && (ice.choice === "all" || (ice.choice === "careful" && c.habit === "careful"))).length;
     setText("ice-count", cars.length ? `${n} of ${cars.length} taxis on the road` : "You have no taxis to worry about");
+    setText("ice-down", outages.summary());
+    $("ice-down").hidden = !outages.summary();
   },
   /* Called once by game.js when everything has loaded */
   listen() {

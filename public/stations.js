@@ -32,15 +32,18 @@ const Stations = (() => {
     return Object.assign(station, { draw: drawStation, pos: station, size: 36 * START_SCALE, zoomRange: [0, Infinity], info: () => stationInfo(station) });
   }
 
-  /* A pump at the closest station. `stop` is the place on the road to turn in from. */
+  /* Those that have power: see outages */
+  function open() { const on = list.filter(s => !s.outUntil); return on.length ? on : list; }
+  /* A pump at the closest station that is open. `stop` is the place on the road to turn in from. */
   function nearestPump(from) {
-    let best = list[0];
-    for (const s of list) if (dist(from, s) < dist(from, best)) best = s;
+    const on = open();
+    let best = on[0];
+    for (const s of on) if (dist(from, s) < dist(from, best)) best = s;
     const [px, py] = PUMP_SPOTS[Math.floor(Math.random() * PUMP_SPOTS.length)];
     const c = Math.cos(best.heading), n = Math.sin(best.heading);
     return { x: best.x + px * c - py * n, y: best.y - px * n - py * c, stop: best.stop, station: best };
   }
-  return { list, nearestPump };
+  return { list, open, nearestPump };
 })();
 
 /* Marker painter for the station the player is heading to: same place, same size, plus a glow. */

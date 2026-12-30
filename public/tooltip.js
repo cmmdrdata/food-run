@@ -98,7 +98,7 @@ function courierInfo(c) {
   else if (c.state === "WASH") status = `${WASH_WORDS[c.washFor]} at ${c.wash.name}, ${minutes(Math.ceil(c.washLeft))} left`;
   else if (c.pause > 0) status = `${c.state === "PICKUP" ? "Loading" : "Dropping off"} ${dish}`;
   else if (c.state === "PICKUP") status = `Picking up ${dish}${c.place.name ? ` from ${c.place.name}` : ""}`;
-  else if (c.state === "DELIVERY") status = `Delivering ${dish}${c.to ? ` to ${ISLAND.name}` : c.order && c.order.name ? ` to ${c.order.name}` : ""}`;
+  else if (c.state === "DELIVERY") status = `Delivering ${dish}${c.to ? ` to ${ISLAND.name}` : c.order && c.order.name ? ` to ${c.order.name}` : c.dest && c.dest.crowd ? ` to the ${c.dest.home.at.replace(/^\S+ (.)/, (_, l) => l.toLowerCase())}` : ""}`;
   else if (c.state === "HOME") status = isDrone ? "Returning to base to charge" : c.electric ? "Heading to a charger" : "Heading to a gas station";
   else if (c.state === "IDLE") status = c.empty ? "Parked: needs a driver" : c.leaving ? "The driver quit, and is parking it at home" : !isDrone && ice.staysHome(c) ? (parked ? "Parked at home until the ice melts" : "Heading home before it gets worse") : parked ? `Parked at ${homeName(c)}, no orders` : isDrone ? "No orders, returning to the base" : "No orders, heading home";
   else if (c.converting) status = `In the shop to be made ${TAXI_TIERS[c.tier + 1].name}, ${Math.ceil(c.convertHours)}h left`;
@@ -121,7 +121,9 @@ function courierInfo(c) {
   const atRed = !isDrone && c.walker.atRed && c.service <= 0 && c.pause <= 0;
   if (c.pulledOver) status = "Pulled over for speeding";
   if (atRed) status += " (red light)";
-  const still = atRed || !!c.waitingTo || c.down > 0 || ["REPAIR", "WASH", "UPDATE"].includes(c.state) || c.pulledOver > 0 || (c.state === "TOWED" && c.wreckLeft > 0) || c.service > 0 || c.pause > 0 || parked || c.state === "AWAY";
+  const held = !isDrone && c.walker.held && !!closures.now && c.service <= 0 && c.pause <= 0;
+  if (held) status += ` (held up by the ${CLOSURE_KINDS[closures.now.kind].name})`;
+  const still = atRed || held || !!c.waitingTo || c.down > 0 || ["REPAIR", "WASH", "UPDATE"].includes(c.state) || c.pulledOver > 0 || (c.state === "TOWED" && c.wreckLeft > 0) || c.service > 0 || c.pause > 0 || parked || c.state === "AWAY";
   return {
     title: isDrone ? `🚁 ${droneName(c.number)} · v${c.version}` : `🚖 Taxi ${c.number}${c.auto ? " · Self-driving" : c.electric ? " · Electric" : ""}`,
     status, taxi: isDrone || c.auto ? null : c, drone: isDrone ? c : null, car: isDrone ? null : c,
@@ -129,7 +131,7 @@ function courierInfo(c) {
     rows: [
       ...(c.hasOrder && c.dish.fee ? [["Fee", `$${c.dish.fee}`]] : []),
       ...(c.ride ? [["Fare", `$${c.ride.fare} for ${c.ride.miles.toFixed(1)} mi`], ...(c.ride.pet ? [["Pet on board", c.ride.pet]] : [])] : []),
-      ["Distance to go", still && !atRed ? "–" : miles(metresLeft(c.walker))],
+      ["Distance to go", still && !atRed && !held ? "–" : miles(metresLeft(c.walker))],
       ["Speed", c.state === "AWAY" ? `${OFF_MAP_MPH} mph` : still ? "Stopped" : isDrone ? `${Math.round(c.topKnots * c.weatherFactor)} kn${c.weatherFactor < 0.98 ? " (headwind)" : c.weatherFactor > 1.02 ? " (tailwind)" : ""}`
         : speedText(c.rules.speed, c.weatherFactor, slowRoads(), "speeding")],
       ...(isDrone ? [] : [...(c.electric ? [["Runs on", `Electricity, ${KWH_PER_MILE * 1000} Wh a mile`]] : []), ...(c.auto || c.empty ? [] : [["Driver's age", c.driverAge]]), ...(c.empty ? [] : [["Driving style", HABITS[c.habit].text], ...(QUIRKS[c.quirk].text ? [["In the taxi", QUIRKS[c.quirk].text]] : [])]), ["Record", recordText(c.record)], ...(c.auto ? [["Parks at", c.home.name || "Its garage"]] : c.empty ? [["Parked at", addressOf(c.house, c.house.stop)]] : [["Warnings", c.warnings], ["Dependents", c.dependents], ["Home", addressOf(c.house, c.house.stop)]]), ["Miles driven", (c.meters / 1609.34).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })]]),
@@ -216,7 +218,7 @@ function homeInfo(home, stop, dish, by, later) {
   else if (by && by.down) { status = "Delayed by wind"; eta = "After the wind drops"; }
   else if (sheltering) { const what = rain.sleet ? "sleet" : "rain"; status = `Delayed by ${what}`; eta = `After the ${what}`; }
   return {
-    title: `🏠 ${addressOf(home, stop)}`, status,
+    title: home.at || `🏠 ${addressOf(home, stop)}`, status,
     ...moodGauge(wait),
     rows: [...zipRow(home), ["Ordered", `${dish.emoji} ${dish.name}`], ...(order.place && order.place.name ? [["From", order.place.name]] : []), ["Wants it within", minutes(wanted(wait))], ["Waiting for", minutes(waited(wait))], ["Brought by", who], ["Arriving", eta], ["Pay if delivered now", payText(wait)], ...(by && order.to ? [["Island delivery", `+${Math.round(ISLAND_PAY * 100 - 100)}%`]] : []), ...(ice.pay > 1 ? [["Ice storm pay", `+${Math.round(ice.pay * 100 - 100)}%`]] : [])]
   };
@@ -234,7 +236,7 @@ function stationInfo(station) {
   return {
     shop: station,
     title: station.name ? `⛽ ${station.name}` : `⛽ Gas station on ${streetOf(station)}`,
-    status: busy.length ? `${busy.length} car${busy.length > 1 ? "s" : ""} refueling` : "No cars refueling",
+    status: station.outUntil ? `🚧 No power because of the ice: ${outages.text(station)}` : busy.length ? `${busy.length} car${busy.length > 1 ? "s" : ""} refueling` : "No cars refueling",
     rows: [...(station.name || station.address ? [["Address", station.address || `Near ${streetOf(station)}`]] : []), ...businesses.rows(station), ...busy, ["On the way", coming], ...(station.owned ? [["Gas for your cars", "Free"]] : [["Gas price", `$${ENERGY.gas} per delivery`], ["Full taxi tank", `$${ENERGY.gas * settings.car.runs}`]])]
   };
 }
@@ -497,7 +499,7 @@ const tooltip = {
     }
     if (next) {
       const v = i.drone.planned, cost = upgradeCost(v);
-      setText("tip-buy", `Upgrade to v${v + 1} for $${commas(cost)}${v + 1 === RAINPROOF ? ": flies in rain" : ""}`);
+      setText("tip-buy", `Upgrade to v${v + 1} for $${commas(cost)}${v + 1 === RAINPROOF ? ": flies in rain" : v + 1 > RAINPROOF ? `: ${Math.round((DRONE_KNOTS[v] / DRONE_KNOTS[v - 1] - 1) * 100)}% faster` : ""}`);
       $("tip-buy").disabled = cash < cost;
       $("tip-buy").classList.remove("sure");
     }

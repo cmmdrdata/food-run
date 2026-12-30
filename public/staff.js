@@ -32,7 +32,7 @@ const staff = {
       ["Attendant", b => b.attendant ? b.attendant.name : "", b => b.attendant ? [b.attendant.name, `${manager.time(b.attendant.since)} here`] : ["Nobody", b.attendantQuit ? "The last one quit" : "", b.attendantQuit ? "bad" : ""],
         { what: "attendant", most: 24, now: b => b.attendant ? b.attendant.name : null, set: (b, name) => { b.attendant.name = name; save(); } }],
       ["Stars", b => b.attendant ? b.attendant.stars : 0, b => b.attendant ? [starText(b.attendant.stars), "", "stars"] : ["–", ""]],
-      ["Income", b => staff.income(b), b => [`$${commas(Math.round(staff.income(b)))} a day`, `$${commas(b.earned)} so far`]],
+      ["Income", b => staff.income(b), b => b.outUntil ? ["No power", `Ice: ${outages.text(b)}`, "bad"] : [`$${commas(Math.round(staff.income(b)))} a day`, `$${commas(b.earned)} so far`]],
       ["Pay", b => attendants.share(b), b => b.attendant ? [percentText(attendants.share(b)), `$${commas(b.attendant.cost)} so far`] : ["–", ""]],
       ["Fill-up", b => attendants.timeAt(b), b => [`${Math.round(SERVICE_SECONDS * attendants.timeAt(b))}s`, b.attendant ? `${commas(b.attendant.served)} taxi${b.attendant.served === 1 ? "" : "s"} so far` : ""]],
       ["Location", b => locationOf(b), b => [b.bought ? LOCATIONS[Math.min(4, Math.floor(locationOf(b) * 5))] : "New", `${commas(Popularity.homesNear(b))} homes near`]]
@@ -102,8 +102,9 @@ const staff = {
     if (d.circling) return ["Circling", "Every base is full", "bad"];
     if (d.state === "SHELTER") return [parked ? `Waiting out the ${wet}` : "Going to the base", d.undelivered ? `With ${dish}` : parked ? "" : `Because of the ${wet}`];
     if (d.chargedFor) return ["Going to charge", `For ${d.chargedFor.dish.name.toLowerCase()}`];
-    if (d.state === "PICKUP") return ["Picking up", dish];
-    if (d.state === "DELIVERY") return ["Delivering", d.bag.length ? `${dish}, then ${d.bag[0].dish.emoji}` : dish];
+    const crowd = d.dest && d.dest.crowd && crowds.serves(d) ? "For the crowd: " : "";
+    if (d.state === "PICKUP") return ["Picking up", crowd + dish];
+    if (d.state === "DELIVERY") return ["Delivering", crowd + (d.bag.length ? `${dish}, then ${d.bag[0].dish.emoji}` : dish)];
     if (d.state === "HOME") return ["Going to charge", ""];
     return [parked ? "At the base" : "Going to the base", d.tooWindy ? "Too windy" : d.tooDark ? "Until morning" : d.grounded ? `Because of the ${wet}` : "No orders"];
   },
@@ -118,9 +119,11 @@ const staff = {
     if (update) return update;
     if (c.service > 0) return [c.electric ? "Charging" : "Getting gas", left(c.service)];
     const pet = c.ride && c.ride.pet ? ` + ${c.ride.pet.split(" ")[0]}` : "";
+    if (closures.now && c.walker.held && closures.stops(c)) return ["Held up", `By the ${CLOSURE_KINDS[closures.now.kind].name}`, "bad"];
+    const crowd = c.dest && c.dest.crowd ? "For the crowd: " : "";
     switch (c.state) {
-      case "PICKUP": return ["Picking up", dish];
-      case "DELIVERY": return ["Delivering", c.bag.length ? `${dish}, then ${c.bag[0].dish.emoji}` : dish];
+      case "PICKUP": return ["Picking up", crowd + dish];
+      case "DELIVERY": return ["Delivering", crowd + (c.bag.length ? `${dish}, then ${c.bag[0].dish.emoji}` : dish)];
       case "FETCH": return [`Passenger${pet}`, "Picking them up"];
       case "RIDE": return [`Passenger${pet}`, `To ${c.rideTo.emoji === "🏠" ? c.rideTo.name : c.rideTo.emoji === "🏥" ? "the hospital" : "the airport"}`];
       case "AWAY": return ["Off the map", `Back in ${minutes(Math.ceil(c.awayLeft))}`];
