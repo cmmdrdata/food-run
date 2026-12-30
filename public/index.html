@@ -703,7 +703,7 @@
   <script>
     /* Which map to play: each has its own data and its own saved game. Places the player picked are downloaded once and kept in the browser. */
     const MAPS = { fortworth: { name: "Fort Worth", folder: "", extra: ["places"] }, island: { name: "Lake island", folder: "island/" } };
-    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "lightning", "ice", "maintenance", "orders", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "savefile", "staff", "hangar", "poach", "game"];
+    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "lightning", "ice", "maintenance", "orders", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "savefile", "staff", "hangar", "poach", "landmarks", "rides", "game"];
     let MAP_ID = "fortworth", newPlayer = false;
     /* Add scripts in order, waiting for the last */
     const loadScripts = files => Promise.all(files.map(file => new Promise((done, failed) => {

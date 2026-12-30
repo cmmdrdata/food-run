@@ -14,6 +14,7 @@ Open `public/index.html` in a browser. No server or API key needed, and no inter
 - `public/stats.js`: how vehicles spend their time, and advice on fleet size
 - `public/staff.js`: the Restaurants and Drivers tabs of the report
 - `public/hangar.js`: the Drones tab of the report: ages, crash risk, and retiring or replacing drones
+- `public/rides.js`: passengers who need a taxi to the nearest hospital or airport, on the map or past its edge
 - `public/poach.js`: hiring chefs away from competitors
 - `public/review.js`: choosing which drivers to keep when taxis are sold
 - `public/drivers.js`: names and driving habits for taxi drivers
@@ -36,6 +37,7 @@ Open `public/index.html` in a browser. No server or API key needed, and no inter
 - `public/areas.js`: keeps downloaded places in the browser (IndexedDB)
 - `public/usmap.js`: generated state outlines and towns, do not edit
 - `public/places.js`: generated from real restaurants, gas stations and repair shops on OpenStreetMap, do not edit
+- `public/landmarks.js`: generated from real hospitals and airports on OpenStreetMap, do not edit
 - `public/addresses.js`: generated house numbers, do not edit
 - `public/mapdata.js`: generated street data, do not edit
 - `tools/build_map.py`: rebuilds `mapdata.js` from `data/osm-raw.json`
@@ -43,6 +45,7 @@ Open `public/index.html` in a browser. No server or API key needed, and no inter
 - `tools/build_places.py`: rebuilds `places.js` from `data/restaurants-raw.json`, `data/stations-raw.json` and `data/shops-raw.json` (queries in `data/*-query.txt`); run it after `build_homes.py`
 - `tools/build_island.py`: rebuilds `public/island/` (an invented town, needs no data)
 - `tools/build_usmap.py`: rebuilds `usmap.js` from the state outlines and place list in `data/census/`
+- `tools/build_landmarks.py`: rebuilds `landmarks.js` from `data/rides-raw.json` (query in `data/rides-query.txt`, then cut down to the tags it uses)
 - `tools/build_addresses.py`: rebuilds `addresses.js`; run it after `build_homes.py`
 - `data/census/`: street address ranges, state outlines and the 2025 list of places from the US Census Bureau (public domain)
 - `data/query.txt`: the Overpass query the raw data came from
@@ -53,5 +56,5 @@ Custom start (replaces your save): `index.html?cash=1000&cars=3&drones=12`
 
 ## Map data
 
-Streets, water, parks, restaurants, gas stations and repair shops are © OpenStreetMap contributors, under the Open Database License (ODbL): https://www.openstreetmap.org/copyright. The on-screen credit must stay.
+Streets, water, parks, restaurants, gas stations, repair shops, hospitals and airports are © OpenStreetMap contributors, under the Open Database License (ODbL): https://www.openstreetmap.org/copyright. The on-screen credit must stay.
 Street address ranges are from the US Census Bureau (TIGER), public domain. Houses, orders and the lake island map are invented.

@@ -1,0 +1,7 @@
+[out:json][timeout:280];
+area["ISO3166-1"="US"][admin_level=2]->.us;
+(
+  nwr["amenity"="hospital"]["emergency"="yes"](area.us);
+  nwr["aeroway"="aerodrome"]["iata"](area.us);
+);
+out tags center;

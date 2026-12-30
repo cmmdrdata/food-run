@@ -89,6 +89,7 @@ function courierInfo(c) {
   if (isDrone && c.pad && maintenance.isDown(c.pad) && c.runs < max && (c.service > 0 || (parked && !["REPAIR", "UPGRADE"].includes(c.state)))) status = "Can't charge: base is down for maintenance";
   else if (isDrone && c.wantsCharge && !c.plugged && c.state !== "UPGRADE") status = "Waiting for a charger";
   else if (c.service > 0) status = `${isDrone || c.electric ? "Charging" : "Refueling"}, ${seconds(c.service)} left`;
+  else if (["FETCH", "RIDE", "AWAY"].includes(c.state)) status = rides.status(c);
   else if (c.pause > 0) status = `${c.state === "PICKUP" ? "Loading" : "Dropping off"} ${dish}`;
   else if (c.state === "PICKUP") status = `Picking up ${dish}${c.place.name ? ` from ${c.place.name}` : ""}`;
   else if (c.state === "DELIVERY") status = `Delivering ${dish}${c.to ? ` to ${ISLAND.name}` : ""}`;
@@ -110,14 +111,15 @@ function courierInfo(c) {
   const atRed = !isDrone && c.walker.atRed && c.service <= 0 && c.pause <= 0;
   if (c.pulledOver) status = "Pulled over for speeding";
   if (atRed) status += " (red light)";
-  const still = atRed || !!c.waitingTo || c.down > 0 || c.state === "REPAIR" || c.pulledOver > 0 || (c.state === "TOWED" && c.wreckLeft > 0) || c.service > 0 || c.pause > 0 || parked;
+  const still = atRed || !!c.waitingTo || c.down > 0 || c.state === "REPAIR" || c.pulledOver > 0 || (c.state === "TOWED" && c.wreckLeft > 0) || c.service > 0 || c.pause > 0 || parked || c.state === "AWAY";
   return {
     title: isDrone ? `🚁 Drone ${c.number} · v${c.version}` : `🚖 Taxi ${c.number}${c.auto ? " · Self-driving" : c.electric ? " · Electric" : ""}`,
     status, taxi: isDrone || c.auto ? null : c, drone: isDrone ? c : null, car: isDrone ? null : c,
     ...fuelGauge(Math.max(0, level), isDrone || c.electric ? "🔋" : "⛽", `${Math.max(0, c.runs)} of ${max} deliveries left`),
     rows: [
+      ...(c.ride ? [["Fare", `$${c.ride.fare} for ${c.ride.miles.toFixed(1)} mi`]] : []),
       ["Distance to go", still && !atRed ? "–" : miles(metresLeft(c.walker))],
-      ["Speed", still ? "Stopped" : isDrone ? `${Math.round(c.topKnots * c.weatherFactor)} kn${c.weatherFactor < 0.98 ? " (headwind)" : c.weatherFactor > 1.02 ? " (tailwind)" : ""}`
+      ["Speed", c.state === "AWAY" ? `${OFF_MAP_MPH} mph` : still ? "Stopped" : isDrone ? `${Math.round(c.topKnots * c.weatherFactor)} kn${c.weatherFactor < 0.98 ? " (headwind)" : c.weatherFactor > 1.02 ? " (tailwind)" : ""}`
         : speedText(c.rules.speed, c.weatherFactor, slowRoads(), "speeding")],
       ...(isDrone ? [] : [...(c.electric ? [["Runs on", `Electricity, ${KWH_PER_MILE * 1000} Wh a mile`]] : []), ...(c.auto || c.empty ? [] : [["Driver's age", c.driverAge]]), ...(c.empty ? [] : [["Driving style", HABITS[c.habit].text]]), ["Record", recordText(c.record)], ...(c.auto ? [["Parks at", c.home.name || "Its garage"]] : c.empty ? [["Parked at", addressOf(c.house, c.house.stop)]] : [["Warnings", c.warnings], ["Dependents", c.dependents], ["Home", addressOf(c.house, c.house.stop)]]), ["Miles driven", (c.meters / 1609.34).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })]]),
       ...(isDrone && c.due ? [["Upgrading to", `v${c.planned}${c.state === "UPGRADE" ? "" : ", after this trip"}`]] : []),

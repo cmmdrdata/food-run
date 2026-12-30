@@ -127,6 +127,10 @@ function paintCar(g, m) {
     box(-8, 7, 16, 14, 2, "#c2301f");
     g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-8, 14); g.lineTo(8, 14); g.stroke();
   }
+  if (m.passenger) {                            // someone in the back seat
+    g.fillStyle = "#7c3aed"; g.beginPath(); g.arc(5, 25, 6.5, 0, 7); g.fill();
+    g.fillStyle = "#f2c9a1"; g.beginPath(); g.arc(5, 23, 4, 0, 7); g.fill();
+  }
   if (m.towed) {                                // tow truck in front, facing the same way
     for (const x of [-25, 18]) for (const y of [-136, -80]) box(x, y, 7, 18, 2, "#17191d");
     box(-3, -72, 6, 30, 1, "#4b5563");          // tow bar

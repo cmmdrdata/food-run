@@ -929,11 +929,12 @@ class Courier {
     this.wear += dt;
     if (this.pause > 0) {
       this.pause -= dt;
-      if (this.pause <= 0) { if (this.state === "PICKUP") this.loaded(); else this.finishDropOff(); }
+      if (this.pause <= 0) { if (this.state === "PICKUP") this.loaded(); else if (this.ride) this.rideReady(); else this.finishDropOff(); }
       return;
     }
     this.move(dt);
     if (!this.walker.finished) return;
+    if (this.ride) { this.rideArrived(); return; }
 
     if (this.state === "PICKUP") {
       if (this.look.pickupSeconds) this.pause = this.look.pickupSeconds;
@@ -1056,6 +1057,7 @@ class Car extends Courier {
       this.leaving = true;
       news.add(`👋 ${old} quit. Taxi ${this.number} needs a new driver: hire one from its card or the 📊 report.`, this.marker);
       if (this.state === "PICKUP" && this.service <= 0 && !this.pulledOver && !this.dropPickup()) super.goIdle();
+      else if (this.state === "FETCH" && !this.pulledOver) this.dropRide();
     }
     save();
   }
@@ -1089,14 +1091,83 @@ class Car extends Courier {
   get available() { return super.available && !this.staysPut; }
   get wantsEarlyRepair() { return super.wantsEarlyRepair && !this.staysPut; }
   nextPickup(order) {
-    if (!this.staysPut) { super.nextPickup(order); return; }
+    if (!this.staysPut) {
+      const ride = !order && this.runs > 0 && this.wear < this.rules.repair * 3600 && rides.takeNearest(this);
+      if (ride) this.startRide(ride); else super.nextPickup(order);
+      return;
+    }
     if (order) orders.add(order);
     super.goIdle();
   }
+  // --- Passengers: see rides ---
+  startRide(ride) {
+    this.unpark();
+    map.removeMarker(this.targetMarker);
+    this.targetMarker = null;
+    this.ride = ride;
+    this.rideTo = ride.to;
+    this.state = "FETCH";
+    this.travelTo(ride.stop);
+  }
+  rideArrived() {
+    if (this.state === "RIDE" && this.rideTo.off) this.leaveMap(); else this.pause = BOARD_SECONDS;
+  }
+  /* The passenger has got in or out */
+  rideReady() {
+    if (this.state === "RIDE") { this.payRide(); this.afterRide(); return; }
+    rides.onBoard(this.ride);
+    this.marker.passenger = true;
+    this.state = "RIDE";
+    this.travelTo(this.rideTo.stop);
+    if (!this.rideTo.off) return;
+    const { route } = this.walker;                           // on past the edge of the map
+    route.pts.push(this.rideTo.past);
+    route.segs.push(route.segs.at(-1));
+  }
+  leaveMap() {
+    this.state = "AWAY";
+    this.v = 0;
+    this.mps = FLEET_MPS_AT_25MPH * OFF_MAP_MPH / 25;
+    this.awayMeters = 2 * this.rideTo.off;                   // there and back
+    map.removeMarker(this.marker);
+  }
+  get awayLeft() { return this.awayMeters / this.fullSpeed; }      // seconds
+  away(dt) {
+    this.wear += dt;
+    const gone = Math.min(this.awayMeters, this.fullSpeed * dt);
+    this.awayMeters -= gone;
+    this.meters += gone;
+    if (this.electric) this.unbilled += gone;
+    if (this.ride && this.awayMeters <= this.rideTo.off) this.payRide();
+    if (this.awayMeters > 0) return;
+    this.marker.heading += Math.PI;
+    map.markers.add(this.marker);
+    news.add(`🚖 Taxi ${this.number} is back from ${this.rideTo.name}.`, this.marker);
+    this.afterRide();
+  }
+  payRide() {
+    const { fare, miles, to } = this.ride;
+    this.ride = null;
+    this.marker.passenger = false;
+    earn(fare);
+    this.earned += fare;
+    this.done++;
+    stats.add(this, "pay", fare);
+    stats.add(this, "done", 1);
+    this.runs = Math.max(0, this.runs - Math.max(1, Math.round(miles / MILES_PER_CHARGE)));
+    news.add(`${to.emoji} Taxi ${this.number} took a passenger to ${to.name}: $${fare}.`, to.off ? null : this.marker);
+    save();
+  }
+  afterRide() { if (this.runs <= 0) this.goHome(); else this.nextPickup(); }
+  get hasOrder() { return super.hasOrder || !!this.ride; }
+  returnOrder() { if (this.ride) rides.giveBack(this); else super.returnOrder(); }
+  /* On its way to a passenger, but it can't go on: they wait for another taxi */
+  dropRide() { this.returnOrder(); this.pause = 0; super.goIdle(); }
   /* Called when the ice arrives, or the player changes who drives */
   obeyIce() {
     if (!ice.staysHome(this) || this.service > 0 || this.pulledOver) return;
     if (this.state === "PICKUP") { if (!this.dropPickup()) super.goIdle(); }
+    else if (this.state === "FETCH") this.dropRide();
     else if (this.state === "HOME" && this.runs > 0) super.goIdle();
   }
   travelTo(pos) {
@@ -1116,7 +1187,7 @@ class Car extends Courier {
   /* Called when rain starts: a few taxis will crash if they are driving when their moment comes. */
   rainStarts() { this.crashIn = !rain.sleet && Math.random() * 100 < settings.rain.crash * HABITS[this.habit].crash ? Math.random() * 25 : null; }
   get driving() {
-    return !this.marker.parked && this.service <= 0 && this.pause <= 0 && !this.pulledOver && !this.walker.atRed && !["REPAIR", "TOWED"].includes(this.state);
+    return !this.marker.parked && this.service <= 0 && this.pause <= 0 && !this.pulledOver && !this.walker.atRed && !["REPAIR", "TOWED", "AWAY"].includes(this.state);
   }
   crash(cause = "in the rain") {
     this.crashCause = cause;
@@ -1161,7 +1232,8 @@ class Car extends Courier {
     this.towedFor = reason;
     this.v = 0;
     this.crashIn = null;
-    if (this.state === "PICKUP" || this.state === "DELIVERY") this.returnOrder();
+    if (this.hasOrder) this.returnOrder();
+    this.pause = 0;
     map.removeMarker(this.targetMarker);
     this.targetMarker = null;
     this.state = "TOWED";
@@ -1175,6 +1247,7 @@ class Car extends Courier {
     Object.assign(this.marker, { wrecked: false, broken: false, towed: true });
   }
   update(dt) {
+    if (this.state === "AWAY") { this.away(dt); return; }
     if (!rain.falling) this.crashIn = null;
     if (this.crashIn !== null && (this.crashIn -= dt) <= 0 && this.driving) this.crash();
     if (ice.cover > 0 && this.driving && Math.random() < settings.ice.crash / 100 * HABITS[this.habit].crash * ice.cover * dt / 60) this.crash("on the ice");
@@ -1199,6 +1272,8 @@ class Car extends Courier {
     if (!towed) { this.meters += dist(from, this.pos); if (this.electric) this.unbilled += dist(from, this.pos); }
     this.marker.braking = this.walker.atRed || this.slowing;
     if (this.service <= 0) steer(this.marker, walker, dt);
+    const past = rides.outside(this.pos);                    // fades as it leaves the map, and as it comes back
+    if (past || rides.outside(from)) this.marker.opacity = Math.max(0, 1 - past / EXIT_METERS);
   }
 }
 
@@ -1717,6 +1792,7 @@ function update(dt) {
   clock += dt;
   day.update(dt);
   sky.update(dt);
+  rides.update(dt);
   orders.update(dt);
   ice.update();
   maintenance.update(dt);
@@ -1930,7 +2006,7 @@ $("speedSlider").oninput = e => {
   setText("speedVal", gameSpeed.toFixed(1));
 };
 map.drawGround = (g, m) => { sky.drawGround(g, m); rain.drawShadows(g, m); };
-map.drawSky = (g, m) => { sky.drawAbove(g, m); rain.drawDrops(g, m); lightning.draw(g, m); ice.drawSky(g, m); };
+map.drawSky = (g, m) => { sky.drawAbove(g, m); rain.drawDrops(g, m); lightning.draw(g, m); ice.drawSky(g, m); rides.drawSigns(g, m); };
 map.onDrag = () => { following = false; tooltip.unpin(); };
 /* The taxi, drone or player's car drawn at this spot. Drones on the pad only count once they are big enough to tell apart. */
 const PARKED_DRONE_PIXELS = 10;
@@ -1970,6 +2046,7 @@ for (const shop of Shops.list) {
 }
 ferry.setUp();
 setUpGame();
+rides.setUp();
 for (let i = Math.max(4, (cars.length + drones.length) * day.demand); i > 0; i--) orders.create();   // some orders are already in
 if (player.fuel <= 0) spawnGasStation(); else spawnFood();
 requestAnimationFrame(frame);
