@@ -111,8 +111,13 @@ const rain = {
     g.strokeStyle = this.sleet ? "rgba(255,255,255,.9)" : "rgba(214,230,250,.6)"; g.lineWidth = this.sleet ? 2.4 : 1.2; g.lineCap = "round"; g.stroke();
   },
 
+  groundedText() {
+    if (!drones.length) return "Drones grounded";
+    const down = drones.filter(d => d.grounded).length, up = drones.length - down;
+    return `🚁 ${down} drone${down === 1 ? "" : "s"} grounded, ${up} can fly`;
+  },
   drawBadge() {
-    const text = { clear: "", clouding: "☁️ Clouds rolling in", rain: "🌧️ Raining: drones grounded, roads slow", clearing: "🌦️ Rain ending soon" }[this.phase];
+    const text = { clear: "", clouding: "☁️ Clouds rolling in", rain: `🌧️ Raining, roads slow. ${this.groundedText()}`, clearing: `🌦️ Rain ending soon.${this.falling ? ` ${this.groundedText()}` : ""}` }[this.phase];
     $("rain").hidden = !text || this.sleet;           // the ice storm has its own panel
     if (text) setText("rain", text);
   }

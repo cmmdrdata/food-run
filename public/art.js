@@ -13,6 +13,7 @@ function paintSpotlight(g, strength) {
   g.restore();
 }
 
+const DRONE_COLOURS = ["#e8ebef", "#7dd3fc", "#fbbf24", "#c084fc"];      // by version
 function paintDrone(g, m, now) {
   if (m.spotlight > 0 && sky.darkness > 0.01) paintSpotlight(g, m.spotlight);
   const spinning = m.battery !== "charging" && !m.parked;
@@ -47,7 +48,7 @@ function paintDrone(g, m, now) {
   }
 
   // Body shell, top highlight and battery hatch
-  body(); g.fillStyle = "#e8ebef"; g.fill();
+  body(); g.fillStyle = DRONE_COLOURS[(m.version || 1) - 1]; g.fill();
   g.strokeStyle = "#3a4048"; g.lineWidth = 2.5; g.stroke();
   g.fillStyle = "#aab1bb"; g.beginPath(); g.roundRect(-6, -4, 12, 18, 3); g.fill();
 
@@ -114,7 +115,10 @@ function paintCar(g, m) {
     }
   }
 
-  if (m.taxi) {
+  if (m.auto) {                                 // sensors on the roof instead of a taxi sign
+    box(-11, -4, 22, 9, 3, "#1e293b");
+    g.fillStyle = "#38bdf8"; g.beginPath(); g.arc(0, 0.5, 3.5, 0, 7); g.fill();
+  } else if (m.taxi) {
     for (let i = 0; i < 6; i++) for (const x of [-14, 10.5]) box(x, -6 + i * 5, 3.5, 2.5, 0, "#1f2329");
     box(-8, -3, 16, 7, 2, "#fffbe6");
     g.strokeStyle = "#1f2329"; g.lineWidth = 1; g.stroke();

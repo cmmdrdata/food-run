@@ -25,7 +25,7 @@ const ice = {
   /* Is this taxi's driver told to stay off the roads? */
   staysHome(car) {
     if (!this.cold && !(this.phase === "warning" && this.left < LAST_ORDERS_HOURS)) return false;
-    return this.choice === "park" || (this.choice === "careful" && car.habit !== "careful");
+    return car.auto || this.choice === "park" || (this.choice === "careful" && car.habit !== "careful");
   },
   choose(choice) {
     this.choice = choice;
@@ -105,10 +105,10 @@ const ice = {
     $("ice").hidden = this.phase === "clear";
     if (this.phase === "clear") return;
     const h = this.left, time = h >= 1 ? `${Math.round(h * 2) / 2}h` : `${Math.max(1, Math.ceil(h * 60))} min`;
-    setText("ice-text", { warning: `🧊 Ice storm in ${time}`, sleet: `🌨️ Sleet, ${time} left. Drones grounded`,
+    setText("ice-text", { warning: `🧊 Ice storm in ${time}`, sleet: `🌨️ Sleet, ${time} left. ${rain.groundedText()}`,
       icy: `🧊 Icy roads for ${time}. Drones can fly`, thaw: `🌤️ Ice melting, ${time} left` }[this.phase]);
     for (const c in ICE_CHOICES) $(`ice-${c}`).setAttribute("aria-pressed", String(this.choice === c));
-    const n = cars.filter(c => ice.choice === "all" || (ice.choice === "careful" && c.habit === "careful")).length;
+    const n = cars.filter(c => !c.auto && (ice.choice === "all" || (ice.choice === "careful" && c.habit === "careful"))).length;
     setText("ice-count", cars.length ? `${n} of ${cars.length} taxis on the road` : "You have no taxis to worry about");
   },
   /* Called once by game.js when everything has loaded */

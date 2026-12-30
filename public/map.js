@@ -163,6 +163,21 @@ const Roads = (() => {
     return { pts, segs: used, meters, seconds: endCost };
   }
 
+  /* Driving time from a place to every node, in seconds, with no traffic */
+  function secondsFrom(from) {
+    const a = from.seg === undefined ? snap(from) : project(from.seg, from), sa = segs[a.seg];
+    const best = new Float64Array(scc).fill(Infinity), heap = [];
+    const relax = (v, c) => { if (c < best[v]) { best[v] = c; push(heap, c, v); } };
+    relax(sa.b, (1 - a.t) * sa.len / sa.mps);
+    if (!sa.oneway) relax(sa.a, a.t * sa.len / sa.mps);
+    while (heap.length) {
+      const [c, v] = pop(heap);
+      if (c > best[v]) continue;
+      for (const e of adj[v]) relax(e.to, c + segs[e.seg].len / segs[e.seg].mps);
+    }
+    return best;
+  }
+
   /* Random street location between 0.2 and maxMiles away (straight line). */
   function randomNear(from, maxMiles) {
     let fallback = null;
@@ -178,7 +193,7 @@ const Roads = (() => {
     return fallback || snap(from, true);
   }
 
-  return { X, Y, segs, snap, route, randomNear };
+  return { X, Y, segs, snap, route, randomNear, secondsFrom };
 })();
 
 /* Moves along a route at a given speed. */
@@ -202,6 +217,12 @@ class Walker {
     }
     this.gone += meters;
     return this.advance(meters);
+  }
+  /* Metres to the first red light within reach, or Infinity */
+  toRed(reach) {
+    const stops = this.route.stops || [];
+    for (let n = this.nextStop; n < stops.length && stops[n].at - this.gone <= reach; n++) if (Lights.isRed(stops[n].light, stops[n].heading)) return Math.max(0, stops[n].at - this.gone);
+    return Infinity;
   }
   get finished() { return this.i >= this.route.pts.length - 1; }
   advance(meters) {
@@ -520,13 +541,13 @@ class MapView {
     g.font = "bold 11px Arial, sans-serif"; g.textAlign = "center"; g.textBaseline = "top"; g.lineWidth = 3;
     for (const b of this.buildings) {
       if (!b.name) continue;
-      const x = sx(b.x), y = sy(b.y) + 17 * b.scale * k + 2;
+      const x = sx(b.x), y = sy(b.y) + 17 * (b.scale || 1) * k + 2;
       if (x < 0 || y < 0 || x > w || y > h) continue;
       const label = b.owned ? `★ ${b.name}` : b.name, tw = g.measureText(label).width;
       if (placed.some(p => Math.abs(p.x - x) < (p.tw + tw) / 2 + 4 && Math.abs(p.y - y) < 13)) continue;
       placed.push({ x, y, tw });
       g.strokeStyle = "rgba(255,255,255,.95)"; g.strokeText(label, x, y);
-      g.fillStyle = b.owned ? "#15803d" : "#9a3412"; g.fillText(label, x, y);
+      g.fillStyle = b.draw === drawDroneBase ? "#7e22ce" : b.draw === drawGarage ? "#854d0e" : b.owned ? "#15803d" : "#9a3412"; g.fillText(label, x, y);
     }
   }
 

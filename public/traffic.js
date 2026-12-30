@@ -68,6 +68,44 @@ const Lights = (() => {
   return { list, colour, untilChange, isRed, stopsOn };
 })();
 
+/* Cars coming up to the same light from the same side keep behind one another: they line up while it is red and pull away one after
+   the other when it changes. Sets each car's `room`: how far it can go before it is too close to the one in front. */
+const queues = {
+  REACH: 260,                                     // metres before a light where this starts
+  /* From one car to the next: nose to tail as they are drawn, which is longer on the ground when zoomed out */
+  get spacing() { return cars.length ? Math.min(34, Math.max(11, map.sizeOf(cars[0].marker) / map.scale * 1.12)) : 11; },
+  onRoad: c => c.walker && !c.walker.finished && (c === player || !(c.marker.parked || c.service > 0 || c.pause > 0 || c.pulledOver > 0 || c.wreckLeft > 0 || c.state === "REPAIR")),
+  update() {
+    for (const c of [player, ...cars]) c.room = Infinity;
+    if (!settings.lights.on) return;
+    const lines = new Map(), gap = this.spacing;  // light -> [{ heading, cars: [{ c, left }] }], one for each side
+    for (const c of [player, ...cars]) {
+      if (!this.onRoad(c)) continue;
+      const { route, nextStop, gone } = c.walker, stop = (route.stops || [])[nextStop];
+      if (!stop || stop.at - gone > this.REACH) continue;
+      if (!lines.has(stop.light)) lines.set(stop.light, []);
+      const sides = lines.get(stop.light);
+      let side = sides.find(s => Math.cos(s.heading - stop.heading) > Math.SQRT1_2);
+      if (!side) sides.push(side = { heading: stop.heading, cars: [] });
+      side.cars.push({ c, left: stop.at - gone });
+    }
+    for (const side of [...lines.values()].flat()) {
+      side.cars.sort((a, b) => a.left - b.left);
+      side.cars.forEach(({ c, left }, i) => {
+        if (!i) return;
+        const front = side.cars[i - 1], v = front.c === player ? 0 : front.c.v;
+        const rolls = v ? v * v * RAMP_SECONDS / 2 / front.c.fullSpeed : 0;      // how far the one in front still goes if it brakes now
+        c.room = Math.max(0, left - front.left - gap + rolls);
+      });
+    }
+  },
+  /* Standing in line at a red light, though not at the front */
+  heldAtRed(w) {
+    const stop = (w.route.stops || [])[w.nextStop];
+    return !!stop && Lights.isRed(stop.light, stop.heading);
+  }
+};
+
 /* Marker painter: a signal on each side of the junction. */
 function paintLight(g, m) {
   const SHADE = { green: "#22c55e", yellow: "#facc15", red: "#ef4444" };

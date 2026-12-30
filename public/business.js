@@ -2,11 +2,102 @@
 
 const ORDER_PROFIT = 6;                              // for each order delivered from the player's own restaurant, on top of the delivery
 const WALK_IN = { restaurant: 150, station: 200 };     // dollars a day on the clock from its own customers
+const BUY_PRICE = [10000, 20000];                    // for a restaurant that is already open: each has its own price in this range
+const BUY_WALK_IN = [250, 700];                      // and what it takes a day: from the least popular to the most
+const STATION_PRICE = [10000, 25000], STATION_WALK_IN = [250, 625];      // for a gas station that is already there: from the worst location to the best
+const LOCATIONS = ["Quiet", "Fair", "Good", "Great", "Prime"];
+const NEW_PRICE_INCOME = 3;                          // those bought at these prices take this many times as much; ones from when they were cheaper don't
+const OLD_PRICE = 1000;                              // what opening one cost in saves that don't say
 const CROWDED_METERS = 1609.34;                      // the player's own businesses of the same kind this close share their customers
 const CHOICES = 24;                                  // most names to offer
 const MADE_UP = {                                    // for a map with no real ones
   restaurant: [["Harbor Burgers", ["burger", "fries"]], ["Captain's Catch", ["shrimp", "fries"]], ["Lakeside Pizza", ["pizza", "pasta"]], ["Taco Landing", ["taco", "burrito"]]],
   station: [["Lakeside Gas"], ["Quick Stop"]]
+};
+
+/* Food from better restaurants earns more: this many times the usual, for 1 to 5 stars */
+const STAR_PAY = [0.7, 0.85, 1, 1.25, 1.5];
+const starPay = place => place && Restaurants.list.includes(place) ? STAR_PAY[Popularity.count(place) - 1] : 1;
+
+/* Chefs. Now and then one quits a restaurant with 4 or 5 stars, which drops it to 2 or 3. A new chef might bring the stars back. */
+const CHEF_STAYS_DAYS = 8;                           // on average, on the game clock
+const CHEF_SHARE = 0.01, CHEF_LUCK = 0.3;            // what a chef the player hired takes of the restaurant's income for each star it has, and the chance of 4 or 5 stars
+const CHEF_TRIAL_HOURS = 12;                         // how long a new chef gets before being fired
+const CHEF_CHECK_SECONDS = 5;
+const chefs = {
+  since: 0,
+  setStars(r, least, most) { r.popularity = (randInt(least, most) - 1 + 0.1 + 0.8 * Math.random()) / 5; r.chefChanged = true; },
+  update(dt) {
+    if ((this.since += dt) < CHEF_CHECK_SECONDS) return;
+    const days = this.since / day.seconds;
+    this.since = 0;
+    for (const r of Restaurants.list) {
+      if (Popularity.count(r) >= 4) { if (Math.random() < days / CHEF_STAYS_DAYS) this.quit(r); }
+      else if (r.chefGone && !r.owned && Math.random() < days) {     // the game's restaurants try a new one about once a day
+        if (Math.random() < CHEF_LUCK) { this.setStars(r, 4, 5); r.chefGone = false; }
+      }
+    }
+  },
+  quit(r) {
+    const before = Popularity.count(r);
+    this.setStars(r, 2, 3);
+    Object.assign(r, { chefGone: true, chefShare: 0, chefSince: null });
+    if (!r.owned) return;
+    news.add(`👨‍🍳 The chef quit at ${r.name}! It dropped from ${before} to ${Popularity.count(r)} stars. Click here to hire a new one.`, r);
+    save();
+  },
+  /* Hours until the new chef can be fired */
+  trial: r => Number.isFinite(r.chefSince) ? Math.max(0, r.chefSince + CHEF_TRIAL_HOURS - day.elapsed) : 0,
+  canReplace(r) { return r.owned && r.kind === "restaurant" && (r.chefGone || Popularity.count(r) <= 3); },
+  /* The part of the income that goes to the chef. The one who came with the restaurant takes none. `chefShare` is over 0 for one the player hired. */
+  share: r => r.chefShare > 0 ? CHEF_SHARE * Popularity.count(r) : 0,
+  /* What the button on the card says */
+  offer(r) {
+    const wait = r.chefGone ? 0 : this.trial(r), share = `${CHEF_SHARE * 100}% of income per star`;
+    if (wait) return { text: `New chef on trial, ${Math.ceil(wait)}h left`, off: true };
+    if (r.chefGone) return { text: `Hire a chef: ${share}` };
+    return businesses.asked(r) ? { text: `Click again: takes ${share}`, sure: true } : { text: `Fire the chef: ${CHEF_LUCK * 100}% chance of 4–5 stars` };
+  },
+  /* Hire one, firing the chef who is there now after a second click */
+  replace(r) {
+    if (!this.canReplace(r) || this.offer(r).off) return;
+    if (!r.chefGone && !businesses.asked(r)) { businesses.buying = { place: r, until: performance.now() + 5000 }; return; }
+    businesses.buying = null;
+    Object.assign(r, { chefGone: false, chefShare: CHEF_SHARE, chefSince: day.elapsed });
+    if (Math.random() < CHEF_LUCK) {
+      this.setStars(r, 4, 5);
+      news.add(`🎉 The new chef at ${r.name} is a hit: ${Popularity.count(r)} stars!`, r);
+    } else news.add(`😕 The new chef at ${r.name} is nothing special. Still ${Popularity.count(r)} star${Popularity.count(r) === 1 ? "" : "s"}.`, r);
+    save();
+  },
+  text: r => r.chefGone ? "None: the last one quit" : r.chefShare ? `Takes ${Math.round(chefs.share(r) * 100)}% of its income` : "Been here from the start",
+  /* The game's restaurants that have changed; the player's are saved with the businesses */
+  toSave: () => Restaurants.list.flatMap((r, i) => r.chefChanged && !r.owned ? [[i, +r.popularity.toFixed(3), r.chefGone ? 1 : 0]] : []),
+  restore(saved) {
+    if (!Array.isArray(saved)) return;
+    for (const [i, popularity, gone] of saved) {
+      const r = Restaurants.list[i];
+      if (r && popularity >= 0 && popularity <= 1) Object.assign(r, { popularity, chefGone: !!gone, chefChanged: true });
+    }
+  }
+};
+const chefInfo = b => ({ chefGone: !!b.chefGone, chefShare: +b.chefShare || 0, chefSince: Number.isFinite(b.chefSince) ? b.chefSince : null });
+
+const GROWTH = 0.03, GROWTH_MINUTES = 10;              // businesses gain value: this share every so many minutes of play at normal speed
+
+const businessKind = b => b.kind || (Stations.list.includes(b) ? "station" : "restaurant");
+
+/* How good the location of a gas station is, from 0 to 1: its place among those that came with the map, going by the homes within a
+   mile (70%) and how fast its street is (30%) */
+const locationOf = station => {
+  if (station.location === undefined) {
+    const all = Stations.list.filter(s => !s.owned || s.bought), speed = s => Roads.segs[s.stop.seg] ? Roads.segs[s.stop.seg].mps : 0;
+    const most = f => Math.max(1e-9, ...all.map(f)), homes = most(Popularity.homesNear), fastest = most(speed);
+    const score = s => 0.7 * Popularity.homesNear(s) / homes + 0.3 * speed(s) / fastest;
+    const scored = all.map(s => [s, score(s)]).sort((a, b) => a[1] - b[1]);
+    scored.forEach(([s], i) => { s.location = scored.length > 1 ? i / (scored.length - 1) : 0.5; });
+  }
+  return station.location;
 };
 
 const businesses = {
@@ -27,21 +118,79 @@ const businesses = {
     return found.length ? found : MADE_UP[kind].map(([name, foods]) => ({ name, foods, branches: 0 }));
   },
 
+  /* The level when the player got it. Older saves don't say: count from now. */
+  levelOf(saved) { return saved.level > 0 ? saved.level : this.level; },
   add(kind, name, foods, pos, saved = {}) {
     const lot = claimLot(map, pos, kind === "station" ? drawStation : drawRestaurant, kind === "station" ? stationInfo : restaurantInfo);
     const list = (kind === "station" ? Stations : Restaurants).list;
-    Object.assign(lot, { kind, name, foods, address: "", id: list.length, scale: 1, owned: true, earned: saved.earned || 0, till: 0 });
+    Object.assign(lot, { kind, name, foods, address: "", id: list.length, scale: 1, owned: true, earned: saved.earned || 0, till: 0, popularity: saved.popularity, level: this.levelOf(saved), paid: saved.paid ?? COST.business, ...chefInfo(saved) });
     list.push(lot);
     this.list.push(lot);
     return lot;
   },
+  /* How many of the player's are within a mile, counting itself once it is theirs */
+  close(b) { return this.list.filter(o => o.kind === businessKind(b) && dist(o, b) < CROWDED_METERS).length; },
   perDay(b) {
-    const sharing = this.list.filter(o => o.kind === b.kind && dist(o, b) < CROWDED_METERS).length;
-    return WALK_IN[b.kind] / sharing;
+    const sharing = this.close(b);
+    return (b.bought ? this.walkIn(b) : WALK_IN[b.kind] * starPay(b) * this.incomeOf(b)) / sharing;
   },
-  take(b, amount) { cash += amount; gross += amount; b.earned += amount; },
+  between: ([least, most], b) => least + (most - least) * (businessKind(b) === "station" ? locationOf(b) : Popularity.of(b)),
+  /* What opening one at `p` (which has its `stop`) would add to the player's income a day. `draw` settles ties: more customers around. */
+  forecast({ kind, name }, p) {
+    const near = this.list.filter(o => o.kind === kind && dist(o, p) < CROWDED_METERS), place = { ...p, name };
+    const stars = kind === "restaurant" ? Popularity.count(place) : 0;
+    const own = WALK_IN[kind] * NEW_PRICE_INCOME * (stars ? STAR_PAY[stars - 1] : 1) / (near.length + 1);
+    const lost = near.reduce((sum, o) => sum + this.perDay(o) * (1 - chefs.share(o)) / (this.close(o) + 1), 0);
+    return { stars, gain: own - lost, draw: stars ? Popularity.of(place) : Popularity.homesNear(place) };
+  },
+  incomeOf: b => b.owned && b.paid < BUY_PRICE[0] ? 1 : NEW_PRICE_INCOME,
+  walkIn(b) { return this.between(businessKind(b) === "station" ? STATION_WALK_IN : BUY_WALK_IN, b) * this.incomeOf(b); },
+  level: 1,                                               // how far values and prices have risen since the game began
+  /* What the game wants for one of its businesses, and more the longer the game has been going. Gas stations go by location; a restaurant's
+     is picked at random but always the same for that one. */
+  priceOf(b) {
+    if (businessKind(b) === "station") return Math.round(this.between(STATION_PRICE, b) * this.level / 50) * 50;
+    const roll = Math.abs(Math.sin(Math.round(b.x) * 12.9898 + Math.round(b.y) * 78.233) * 43758.5453) % 1;
+    return Math.round((BUY_PRICE[0] + (BUY_PRICE[1] - BUY_PRICE[0]) * roll) * this.level / 50) * 50;
+  },
+  /* What one of the player's is worth now: what it cost, growing for as long as they have had it */
+  worth(b) {
+    return b.paid * this.level / b.level;
+  },
+  /* Make a restaurant or gas station on the map the player's */
+  own(place, name, saved = {}) {
+    if (saved.popularity >= 0) Object.assign(place, { popularity: saved.popularity, ...chefInfo(saved) });
+    const kind = businessKind(place);
+    if (kind === "station") locationOf(place); else Popularity.of(place);        // while it has its first name
+    Object.assign(place, { kind, name: name || place.name || (kind === "station" ? "My Gas Station" : "My Restaurant"), owned: true, bought: true, earned: saved.earned || 0, till: 0, level: this.levelOf(saved) });
+    place.paid = Number.isFinite(saved.paid) ? saved.paid : this.priceOf(place);
+    this.list.push(place);
+    map.drawn = null;                                       // redraw it in the player's colour
+  },
+  /* Takes a second click, as it is a lot of money */
+  asked(place) { return !!this.buying && this.buying.place === place && performance.now() < this.buying.until; },
+  buy(place) {
+    const price = this.priceOf(place);
+    if (place.owned || cash < price) return;
+    if (!this.asked(place)) { this.buying = { place, until: performance.now() + 5000 }; return; }
+    this.buying = null;
+    cash -= price;
+    this.own(place, null, { paid: price });
+    news.add(`🎉 You bought ${place.name} for $${commas(price)}!`, place);
+    save();
+  },
+  rename(b, name) { b.name = name; map.drawn = null; save(); },
+  /* Income, less the chef's share. Cents are carried over. */
+  take(b, amount) {
+    b.chefOwed = (b.chefOwed || 0) + amount * chefs.share(b);
+    const chef = Math.floor(b.chefOwed);
+    b.chefOwed -= chef;
+    cash += amount - chef; gross += amount; expenses += chef; b.earned += amount - chef;
+  },
   /* Customers come at the same times of day as orders do */
   update(dt) {
+    chefs.update(dt);
+    this.level *= (1 + GROWTH) ** (dt / 60 / GROWTH_MINUTES);
     if (!this.list.length) return;
     const share = day.demandAt(day.hour, false) / AVERAGE_DEMAND * dt / day.seconds;
     for (const b of this.list) {
@@ -51,19 +200,29 @@ const businesses = {
     }
     if ((this.sinceSaved += dt) > 30) { this.sinceSaved = 0; save(); }
   },
-  sold(place) { if (place && place.owned) this.take(place, ORDER_PROFIT); },
+  sold(place) { if (place && place.owned) this.take(place, Math.round(ORDER_PROFIT * starPay(place))); },
   ownStationAt(pos) { return this.list.some(b => b.kind === "station" && dist(b, pos) < 20); },
-  rows(b) { return b.owned ? [["Owner", "You"], ["Earned so far", `$${commas(b.earned)}`], ["From its customers", `About $${Math.round(this.perDay(b))} a day`]] : []; },
+  rows(b) {
+    const popular = Restaurants.list.includes(b) ? [["Popularity", Popularity.stars(b)], ["Its food earns", starPay(b) === 1 ? "The usual" : `${Math.round(Math.abs(starPay(b) - 1) * 100)}% ${starPay(b) > 1 ? "more" : "less"}`], ...(b.owned || b.chefGone ? [["Chef", chefs.text(b)]] : []), ["Homes within a mile", commas(Popularity.homesNear(b))]]
+      : !b.owned || b.bought ? [["Location", LOCATIONS[Math.min(4, Math.floor(locationOf(b) * 5))]], ["Homes within a mile", commas(Popularity.homesNear(b))]] : [];
+    if (!b.owned) return popular.length ? [...popular, ["Would earn you", `About $${commas(Math.round(this.walkIn(b) / (1 + this.close(b))))} a day`]] : [];
+    return [["Owner", "You"], ["Worth", `$${commas(Math.round(this.worth(b)))}`], ["Earned so far", `$${commas(b.earned)}`], ["From its customers", `About $${commas(Math.round(this.perDay(b) * (1 - chefs.share(b))))} a day`], ...popular];
+  },
 
-  toSave() { return this.list.map(b => ({ kind: b.kind, name: b.name, foods: b.foods, earned: b.earned, ...World.toLatLng(b) })); },
+  toSave() { return this.list.map(b => ({ kind: b.kind, name: b.name, foods: b.foods, earned: b.earned, level: b.level, paid: b.paid, bought: b.bought, popularity: b.popularity, ...(b.kind === "restaurant" ? chefInfo(b) : {}), ...World.toLatLng(b) })); },
   restore(saved) {
     if (!Array.isArray(saved)) return;
-    for (const s of saved) if (s && WALK_IN[s.kind]) this.add(s.kind, s.name, s.kind === "restaurant" ? (s.foods || []).filter(f => DISHES[f]) : undefined, World.fromLatLng(s), s);
+    for (const s of saved) {
+      if (!s || !WALK_IN[s.kind]) continue;
+      const pos = World.fromLatLng(s), there = s.bought && (s.kind === "station" ? Stations : Restaurants).list.find(r => !r.owned && dist(r, pos) < 5);
+      if (there) this.own(there, s.name, s);
+      else this.add(s.kind, s.name, s.kind === "restaurant" ? (s.foods || []).filter(f => DISHES[f]) : undefined, pos, { paid: OLD_PRICE, ...s });
+    }
   },
 
   // --- Buying ---
   show(on) {
-    if (on) { showSettings(false); showReport(false); this.offer("restaurant"); this.offer("station"); }
+    if (on) { showSettings(false); showReport(false); showUpgrades(false); showWorth(false); this.offer("restaurant"); this.offer("station"); }
     $("businesses").hidden = !on;
   },
   offer(kind) {
@@ -76,7 +235,7 @@ const businesses = {
       b.onclick = () => {
         this.choice = { kind, ...c };
         this.show(false);
-        startPlacing("business", `📍 Click the map where you want your new ${c.name} ($${commas(COST.business)}). Yours are green, others orange. Esc to cancel.`);
+        startPlacing("business", `📍 Click the map where you want your new ${c.name} ($${commas(COST.business)}). The best spots are pink, yours are green, others orange. Esc to cancel.`);
       };
       return b;
     }));
@@ -94,7 +253,10 @@ const businesses = {
   },
   draw() {
     setText("business-count", this.list.length);
-    setText("business-income", this.list.length ? `(about $${commas(Math.round(this.list.reduce((sum, b) => sum + this.perDay(b), 0)))} a day)` : "");
+    setText("business-income", this.list.length ? `(about $${commas(Math.round(this.list.reduce((sum, b) => sum + this.perDay(b) * (1 - chefs.share(b)), 0)))} a day)` : "");
+    const need = this.list.filter(b => b.chefGone).length;
+    $("btn-chef").hidden = !need;
+    setText("btn-chef", `👨‍🍳 ${need} need${need === 1 ? "s" : ""} a chef`);
   },
   listen() {
     $("btn-business").onclick = () => this.show($("businesses").hidden);

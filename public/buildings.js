@@ -40,18 +40,68 @@ const Restaurants = (() => {
     return Object.assign(place, { pos: place, size: 36 * START_SCALE * scale, zoomRange: [0, Infinity], info: () => restaurantInfo(place) });
   }
 
+  /* How many orders it gets, compared with others */
+  const share = r => (0.5 + Popularity.of(r)) * (r.owned ? OWN_SHARE : 1);
   /* A random restaurant within range, or the closest one if none is. */
   function randomNear(from, maxMiles) {
     const near = list.filter(r => dist(r, from) > 150 && dist(r.stop, from) > 150 && dist(r, from) <= maxMiles * 1609.34);
-    if (near.length) {                      // the player's own get more of the orders
-      const total = near.reduce((sum, r) => sum + (r.owned ? OWN_SHARE : 1), 0);
+    if (near.length) {                      // popular ones and the player's own get more of the orders
+      const total = near.reduce((sum, r) => sum + share(r), 0);
       let pick = Math.random() * total;
-      for (const r of near) if ((pick -= r.owned ? OWN_SHARE : 1) < 0) return r;
+      for (const r of near) if ((pick -= share(r)) < 0) return r;
       return near.at(-1);
     }
     return list.reduce((a, b) => dist(a, from) < 150 || dist(b, from) >= 150 && dist(b, from) < dist(a, from) ? b : a);
   }
-  return { list, randomNear };
+  return { list, randomNear, share };
+})();
+
+/* How popular each restaurant is, from 0 to 1: its place among all those on this map, going by the homes within a mile (60%), how many
+   branches its name has (25%) and how fast its street is (15%). Popular ones get more orders and cost more to buy. */
+const Popularity = (() => {
+  const MILE = 1609.34, CELL = 200;
+  const weightOf = [0.6, 0.25, 0.15], nameKey = name => name.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  let homes = null, branches = null, ranks = null;
+  function homesNear(p) {
+    if (!homes) {
+      homes = new Map();
+      for (let i = 0; i < HOME_DATA.length; i += 3) {
+        const key = `${HOME_DATA[i] / 10 / CELL | 0},${HOME_DATA[i + 1] / 10 / CELL | 0}`;
+        homes.set(key, (homes.get(key) || 0) + 1);
+      }
+    }
+    const reach = Math.ceil(MILE / CELL), cx = p.x / CELL | 0, cy = p.y / CELL | 0;
+    let n = 0;
+    for (let x = cx - reach; x <= cx + reach; x++) for (let y = cy - reach; y <= cy + reach; y++) {
+      if (Math.hypot((x + 0.5) * CELL - p.x, (y + 0.5) * CELL - p.y) <= MILE) n += homes.get(`${x},${y}`) || 0;
+    }
+    return n;
+  }
+  /* Share of a sorted list that is below v, counting ties as half */
+  function rank(sorted, v) {
+    let below = 0, same = 0;
+    for (const s of sorted) if (s < v) below++; else if (s === v) same++; else break;
+    return sorted.length ? (below + same / 2) / sorted.length : 0.5;
+  }
+  function setUp() {
+    const all = Restaurants.list.filter(r => !(r.owned && !r.bought)), sort = list => list.sort((a, b) => a - b);
+    branches = new Map();
+    for (const r of all) if (r.name) branches.set(nameKey(r.name), (branches.get(nameKey(r.name)) || 0) + 1);
+    ranks = [homesNear, branchesOf, speedOf].map(f => sort(all.map(f)));
+    ranks.push(sort(all.map(blend)));
+  }
+  const branchesOf = r => (r.name && branches.get(nameKey(r.name))) || 1;
+  const speedOf = r => Roads.segs[r.stop.seg] ? Roads.segs[r.stop.seg].mps : 0;
+  const blend = r => [homesNear, branchesOf, speedOf].reduce((sum, f, i) => sum + weightOf[i] * rank(ranks[i], f(r)), 0);
+  /* Worked out once for each, so a new name doesn't change it */
+  function of(r) {
+    if (!ranks) setUp();
+    if (r.popularity === undefined) r.popularity = rank(ranks[3], blend(r));
+    return r.popularity;
+  }
+  const count = r => Math.min(5, 1 + Math.floor(of(r) * 5));
+  const stars = r => { const n = count(r); return "★".repeat(n) + "☆".repeat(5 - n); };
+  return { of, count, stars, homesNear: r => r.homesNear ?? (r.homesNear = homesNear(r)) };
 })();
 
 function distToSegment(p, ax, ay, bx, by) {
@@ -62,7 +112,7 @@ function distToSegment(p, ax, ay, bx, by) {
 
 /* The closest spot to `pos` that is clear of roads, rails, water and other buildings.
    Homes in the way make room. A spot found once is found again when a save is loaded. */
-function claimLot(map, pos, draw, info) {
+function findLot(map, pos) {
   const FAR = 400, lines = [], water = [];
   const nearby = (b, pad) => b[0] - pad < pos.x && b[2] + pad > pos.x && b[1] - pad < pos.y && b[3] + pad > pos.y;
   const addLine = (p, half) => {
@@ -97,8 +147,11 @@ function claimLot(map, pos, draw, info) {
       if (clear(p)) spot = p;
     }
   }
-  spot = spot || { x: pos.x, y: pos.y };
-
+  return spot;
+}
+/* Put a building there */
+function claimLot(map, pos, draw, info) {
+  const spot = findLot(map, pos) || { x: pos.x, y: pos.y };
   const stop = onIsland(spot) ? nearestIslandStreet(spot) : Roads.snap(spot, true);
   Scenery.clear(spot, stop);
   const lot = { ...spot, stop, heading: Math.atan2(stop.x - spot.x, stop.y - spot.y), reach: dist(spot, stop), draw };

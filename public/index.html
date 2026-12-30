@@ -52,14 +52,21 @@
     .btn-hud:hover { background: #16a34a; }
     .btn-drone { background: #a855f7; }
     .btn-drone:hover { background: #9333ea; }
+    .btn-garage { background: #854d0e; }
+    .btn-garage:hover { background: #713f12; }
     .btn-base { background: #0284c7; }
     .btn-base:hover { background: #0369a1; }
+    #btn-chef { display: block; margin-top: 4px; padding: 3px 8px; border: none; border-radius: 4px; background: #b91c1c; color: #fff; font: bold 12px Arial, sans-serif; cursor: pointer; }
+    #btn-chef[hidden] { display: none; }
     #business-income { color: #15803d; font-size: 12px; }
     .btn-business { background: #b45309; }
     .btn-business:hover { background: #92400e; }
 
     .btn-hud.btn-mechanic { display: inline-block; background: #475569; }
     .btn-hud.btn-mechanic:hover { background: #334155; }
+    #mechanic-saved { display: block; color: #15803d; font-size: 12px; }
+    #btn-let-go { display: block; margin-top: 4px; padding: 3px 8px; border: none; border-radius: 4px; background: rgba(0,0,0,0.1); font: 12px Arial, sans-serif; cursor: pointer; }
+    #btn-let-go[hidden], .btn-hud.btn-mechanic[hidden] { display: none; }
     #mechanic-row[hidden] { display: none; }
 
     .status-badge {
@@ -119,13 +126,30 @@
     #hud { backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); transition: background 0.15s; }
     #hud:hover { background: rgba(255, 255, 255, 0.85); }
     #hud h3 { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    #btn-min, #btn-settings, #btn-report { width: 26px; height: 26px; border: none; border-radius: 4px; background: rgba(0,0,0,0.1); font-size: 16px; line-height: 1; cursor: pointer; }
+    #btn-owned[aria-pressed="true"] { background: #bbf7d0; box-shadow: inset 0 0 0 2px #15803d; }
+    #owned-key { position: absolute; left: 16px; bottom: 16px; z-index: 5; padding: 10px 14px; border-radius: 8px; background: rgba(255,255,255,0.92); box-shadow: 0 2px 8px rgba(0,0,0,0.25); font: 13px Arial, sans-serif; }
+    #owned-key button { display: flex; align-items: center; gap: 8px; width: calc(100% + 12px); margin: 0 -6px; padding: 5px 6px; border: none; border-radius: 5px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    #owned-key button:hover { background: rgba(0,0,0,0.08); }
+    #owned-key button[aria-pressed="false"] { color: #6b7280; }
+    #owned-key button[aria-pressed="false"] i { filter: grayscale(1); opacity: 0.45; }
+    #owned-key button[aria-pressed="false"] span { text-decoration: line-through; }
+    #owned-key i { width: 20px; height: 20px; border-radius: 50%; color: #fff; font: bold 11px/20px Arial, sans-serif; text-align: center; }
+    #owned-key button[hidden] { display: none; }
+    #owned-key .owners { display: flex; gap: 6px; margin-bottom: 6px; }
+    #owned-key .owners button { flex: 1; width: auto; margin: 0; padding: 5px 10px; justify-content: center; background: #e5e7eb; color: #374151; font-weight: bold; }
+    #owned-key .owners button[data-owner="mine"][aria-pressed="true"] { background: #15803d; color: #fff; }
+    #owned-key .owners button[data-owner="theirs"][aria-pressed="true"] { background: #c2410c; color: #fff; }
+    #owned-key em { padding-left: 10px; color: #c2410c; font-style: normal; font-weight: bold; }
+    #owned-key b:empty, #owned-key em:empty { display: none; }
+    #owned-key b:empty + em { margin-left: auto; }
+    #owned-key b { margin-left: auto; padding-left: 14px; }
+    #btn-min, #btn-settings, #btn-owned, #btn-report { width: 26px; height: 26px; border: none; border-radius: 4px; background: rgba(0,0,0,0.1); font-size: 16px; line-height: 1; cursor: pointer; }
     #hud.minimized { min-width: 0; padding: 8px 12px; }
     #hud.minimized > :not(h3):not(#cash-line):not(#advice) { display: none; }
     #hud.minimized > * { margin-bottom: 0; }
     #advice { display: block; width: 100%; max-width: 290px; box-sizing: border-box; margin-top: 8px; padding: 6px 9px; border: 1px solid #fcd34d; border-radius: 6px; background: #fffbeb; color: #78350f; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
     #advice[hidden], #report[hidden] { display: none; }
-    #report { position: absolute; top: 88px; right: 15px; z-index: 11; width: 330px; max-width: calc(100vw - 30px); max-height: calc(100vh - 103px); overflow-y: auto; box-sizing: border-box; padding: 14px 16px; border-radius: 8px; background: rgba(255,255,255,0.96); box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 13px; }
+    #report { position: absolute; top: 88px; right: 15px; z-index: 11; width: 390px; max-width: calc(100vw - 30px); max-height: calc(100vh - 103px); overflow-y: auto; box-sizing: border-box; padding: 14px 16px; border-radius: 8px; background: rgba(255,255,255,0.96); box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 13px; }
     #report h3 { display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; font-size: 16px; }
     #report button { border: none; border-radius: 4px; background: rgba(0,0,0,0.1); padding: 5px 10px; font-size: 13px; cursor: pointer; }
     #report button:disabled { opacity: 0.5; cursor: default; }
@@ -133,13 +157,45 @@
     #report th, #report td { padding: 4px 2px; border-bottom: 1px solid #e5e5e5; text-align: right; }
     #report th[scope=row] { text-align: left; font-weight: normal; }
     #report td { font-weight: bold; }
+    #report th[scope=col] { font-size: 12px; vertical-align: bottom; }
+    #report tr.part th { padding-top: 10px; text-align: left; }
+    #report [data-col][hidden] { display: none; }
     #report tr.main > * { background: #fef9c3; }
     #report-advice { margin: 0; font-weight: bold; }
-    #report-period { margin: 0 0 8px; color: #555; }
+    #report-period, #report-typed { margin: 0 0 8px; color: #555; }
     #report .sell-row { display: flex; gap: 6px; }
     #report .sell-row button:nth-child(2) { flex: 1; }
     #report button.sure { background: #b91c1c; color: #fff; }
     #replace-taxis { width: 100%; }
+    :is(#upgrades, #worth) { position: absolute; top: 88px; right: 15px; z-index: 11; width: 330px; max-width: calc(100vw - 30px); max-height: calc(100vh - 103px); overflow-y: auto; box-sizing: border-box; padding: 14px 16px; border-radius: 8px; background: rgba(255,255,255,0.97); box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 13px; }
+    :is(#upgrades, #worth)[hidden] { display: none; }
+    :is(#upgrades, #worth) h3 { display: flex; justify-content: space-between; align-items: center; margin: 0; font-size: 16px; }
+    :is(#upgrades, #worth) p { margin: 6px 0 12px; }
+    :is(#upgrades, #worth) button { border: none; border-radius: 4px; background: rgba(0,0,0,0.1); font: inherit; padding: 5px 10px; cursor: pointer; }
+    #upgrades .upgrade-row button { background: #9333ea; color: #fff; font-weight: bold; }
+    #upgrades .upgrade-row button:hover { background: #7e22ce; }
+    #upgrades .upgrade-row button.sure { background: #b91c1c; }
+    #upgrades .upgrade-row button:disabled { background: rgba(0,0,0,0.1); color: #777; cursor: default; }
+    #upgrades-now { margin-top: 6px; }
+    #worth table { width: 100%; border-collapse: collapse; }
+    #worth td { padding: 3px 0; }
+    #worth td:last-child { text-align: right; font-weight: bold; white-space: nowrap; }
+    #worth td span { color: #555; }
+    #worth tr.total td { border-top: 1px solid #bbb; padding-top: 6px; font-weight: bold; font-size: 14px; color: #0f766e; }
+    #upgrades h4 { margin: 12px 0 0; font-size: 14px; }
+    #upgrades h4 + p { margin-top: 3px; }
+    #worth h4 { margin: 14px 0 4px; font-size: 13px; }
+    #btn-worth { border: none; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+    .buy-drone { display: flex; gap: 4px; flex-shrink: 0; }
+    #taxi-tier { border: 1px solid #16a34a; border-radius: 4px; background: #fff; color: #166534; font: bold 12px Arial, sans-serif; cursor: pointer; }
+    #drone-version { border: 1px solid #a855f7; border-radius: 4px; background: #fff; color: #6b21a8; font: bold 12px Arial, sans-serif; cursor: pointer; }
+    #btn-drone:disabled { background: #d8b4fe; cursor: default; }
+    #btn-hire:disabled { background: #86efac; cursor: default; }
+    #upgrades-done { color: #15803d; font-weight: bold; }
+    #upgrades .upgrade-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
+    .upgrade-row div { width: 100%; }
+    .upgrade-row span { color: #555; }
+    #upgrades .upgrade-row button { flex: 1; padding: 5px 4px; white-space: nowrap; }
     #replace-row[hidden] { display: none; }
     #report .who { margin: 3px 0 9px; color: #555; font-size: 12px; }
     #businesses { position: absolute; top: 88px; right: 15px; z-index: 11; width: 330px; max-width: calc(100vw - 30px); max-height: calc(100vh - 103px); overflow-y: auto; box-sizing: border-box; padding: 14px 16px; border-radius: 8px; background: rgba(255,255,255,0.97); box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 13px; }
@@ -152,7 +208,7 @@
     #businesses .choices { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
     #businesses .choices small { color: #555; }
     #review { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.35); }
-    #review [hidden], #review[hidden], #report-bench[hidden] { display: none !important; }
+    #review [hidden], #review[hidden], #report-bench[hidden], #report-typed[hidden] { display: none !important; }
     #review-card { width: 300px; max-width: calc(100vw - 30px); max-height: calc(100vh - 30px); overflow-y: auto; box-sizing: border-box; padding: 16px 18px; border-radius: 10px; background: #111827; color: #fff; font-size: 13px; box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
     #review-step { color: #94a3b8; margin-bottom: 3px; }
     #review-name { font-size: 17px; }
@@ -248,6 +304,10 @@
     #tip-name { min-width: 0; padding: 2px 6px; border: 1px solid rgba(255,255,255,0.25); border-radius: 5px; background: rgba(255,255,255,0.08); color: #fff; font-family: inherit; font-size: 12px; font-weight: bold; text-align: right; overflow-wrap: anywhere; cursor: pointer; }
     #tip-name:hover, #tip-name:focus-visible { background: rgba(255,255,255,0.22); }
     #tip-name-input { width: 150px; box-sizing: border-box; padding: 2px 6px; border: 1px solid #60a5fa; border-radius: 5px; background: #fff; color: #111827; font-family: inherit; font-size: 12px; font-weight: bold; }
+    #tip-buy { width: 100%; margin-top: 9px; padding: 6px 4px; border: 0; border-radius: 5px; background: #15803d; color: #fff; font: bold 12px Arial, sans-serif; cursor: pointer; }
+    #tip-buy:hover { background: #166534; }
+    #tip-buy.sure { background: #b45309; }
+    #tip-buy:disabled { background: rgba(255,255,255,0.12); color: #cbd5e1; cursor: default; }
     #tip-orders { max-height: 156px; margin-top: 8px; overflow-y: auto; overscroll-behavior: contain; border: 1px solid rgba(255,255,255,0.18); border-radius: 6px; background: rgba(0,0,0,0.22); color-scheme: dark; }
     #tip-orders::-webkit-scrollbar { width: 9px; }
     #tip-orders::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 5px; background: rgba(255,255,255,0.45) padding-box; }
@@ -310,9 +370,9 @@
 <body>
 
   <div id="hud">
-    <h3>🚗 Food Run Express <span class="hud-buttons"><button id="btn-mute" title="Mute sound" aria-label="Mute sound" aria-pressed="false">🔊</button> <button id="btn-report" title="Fleet report" aria-label="Fleet report" aria-expanded="false">📊</button> <button id="btn-settings" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button> <button id="btn-min" title="Minimize scoreboard" aria-label="Minimize scoreboard" aria-expanded="true">−</button></span></h3>
+    <h3>🚗 Food Run Express <span class="hud-buttons"><button id="btn-mute" title="Mute sound" aria-label="Mute sound" aria-pressed="false">🔊</button> <button id="btn-owned" title="Show businesses" aria-label="Show businesses" aria-pressed="false">🏪</button> <button id="btn-report" title="Fleet report" aria-label="Fleet report" aria-expanded="false">📊</button> <button id="btn-settings" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button> <button id="btn-min" title="Minimize scoreboard" aria-label="Minimize scoreboard" aria-expanded="true">−</button></span></h3>
     <div id="cash-line">Available Cash: <span class="cash-text">$<span id="available-cash">0</span></span></div>
-    <div>Net Worth: <span class="networth-text">$<span id="net-worth">0</span></span></div>
+    <div><button id="btn-worth" title="See what it is made up of" aria-expanded="false">Net Worth: <span class="networth-text">$<span id="net-worth">0</span></span></button></div>
 
     <div>Your Fuel Tank: <span class="fuel-text">⛽ <span id="player-fuel">5</span>/<span id="player-fuel-max">5</span> Runs</span></div>
     
@@ -321,11 +381,17 @@
         Active Cars: <span class="fleet-text"><span id="driver-count">1</span></span>
         <span class="charging-text">(Servicing: <span id="refueling-car-count">0</span>)</span>
       </div>
-      <button id="btn-hire" class="btn-hud" title="Hire AI Driver ($50)">+ Car ($50)</button>
+      <span class="buy-drone"><select id="taxi-tier" aria-label="Type of taxi to buy" title="Which type to buy"></select><button id="btn-hire" class="btn-hud" title="Buy a gas taxi ($50)">+ Car ($50)</button></span>
+    </div>
+
+    <div class="hire-container">
+      <div>Taxi Types: <strong id="taxi-tiers"></strong></div>
+      <button id="btn-upgrade-taxis" class="btn-hud" title="Make taxis electric, then self-driving">⬆ Upgrade</button>
     </div>
 
     <div class="hire-container">
       <div>Car Garages: <strong id="garage-count">0</strong></div>
+      <button id="btn-garage" class="btn-hud btn-garage" title="Place a garage ($150): room for 5 more taxis, and more orders">+ Add Garage ($150)</button>
     </div>
 
     <div class="hire-container">
@@ -333,7 +399,12 @@
         Active Drones: <span class="drone-text"><span id="drone-count">0</span></span>
         <span class="charging-text">(Charging: <span id="charging-drone-count">0</span>)</span>
       </div>
-      <button id="btn-drone" class="btn-hud btn-drone" title="Hire Drone ($100)">+ Drone ($100)</button>
+      <span class="buy-drone"><select id="drone-version" aria-label="Drone version to buy" title="Which version to buy"></select><button id="btn-drone" class="btn-hud btn-drone" title="Hire Drone ($100)">+ Drone ($100)</button></span>
+    </div>
+
+    <div class="hire-container">
+      <div>Drone Versions: <strong id="drone-versions"></strong> <span class="charging-text" id="drones-upgrading"></span></div>
+      <button id="btn-upgrade" class="btn-hud btn-drone" title="Faster drones, and v4 flies in the rain">⬆ Upgrade</button>
     </div>
 
     <div class="hire-container">
@@ -342,13 +413,13 @@
     </div>
 
     <div class="hire-container">
-      <div>Businesses: <strong id="business-count">0</strong> <span id="business-income"></span></div>
-      <button id="btn-business" class="btn-hud btn-business" title="Open a restaurant or gas station ($1,000)">+ Business ($1,000)</button>
+      <div>Businesses: <strong id="business-count">0</strong> <span id="business-income"></span> <button id="btn-chef" title="Go to a restaurant that needs a chef" hidden></button></div>
+      <button id="btn-business" class="btn-hud btn-business" title="Open a restaurant or gas station ($10,000)">+ Business ($10,000)</button>
     </div>
 
     <div class="hire-container" id="mechanic-row" hidden>
-      <div>Mechanic: <strong id="mechanic-text"></strong></div>
-      <button id="btn-mechanic" class="btn-hud btn-mechanic" title="Does repairs for half the price and fixes drone bases, so you don't have to"></button>
+      <div>Mechanics: <strong id="mechanic-text"></strong> <span id="mechanic-saved"></span><button id="btn-let-go" title="The rest of their day's pay isn't returned" hidden></button></div>
+      <button id="btn-mechanic" class="btn-hud btn-mechanic" title="Each does a repair every 5 minutes for half the price. They also fix drone bases. One for every 10 vehicles."></button>
     </div>
 
     <div>In for Repairs: <strong id="repair-count">0</strong></div>
@@ -381,12 +452,20 @@
     <div id="tip-status"></div>
     <div id="tip-fuel"></div>
     <div id="tip-gauge"><div id="tip-level"></div></div>
-    <div id="tip-driver" hidden><span>Driver</span><button id="tip-name" title="Change this driver's name"></button><input id="tip-name-input" maxlength="24" aria-label="Driver's name" autocomplete="off" spellcheck="false" hidden></div>
+    <div id="tip-driver" hidden><span id="tip-who">Driver</span><button id="tip-name" title="Change this driver's name"></button><input id="tip-name-input" maxlength="24" aria-label="Driver's name" autocomplete="off" spellcheck="false" hidden></div>
     <dl id="tip-rows"></dl>
+    <button id="tip-buy" hidden></button>
     <div id="tip-orders" tabindex="0" role="group" aria-label="Orders waiting here" hidden></div>
     <div id="tip-buttons" hidden><button id="tip-warn" title="One in four warnings improves their driving style"></button><button id="tip-fire"></button></div>
   </div>
 
+  <div id="owned-key" hidden>
+    <div class="owners"><button data-owner="mine" aria-pressed="true" title="Show or hide your businesses">Mine</button><button data-owner="theirs" aria-pressed="false" title="Show or hide competitors' restaurants and gas stations">Competitors</button></div>
+    <button data-kind="restaurant" aria-pressed="true" title="Show or hide these on the map"><i style="background:#16a34a">🍴</i> <span>Restaurants</span> <b id="key-restaurant"></b><em id="key-their-restaurant"></em></button>
+    <button data-kind="station" aria-pressed="true" title="Show or hide these on the map"><i style="background:#0284c7">⛽</i> <span>Gas stations</span> <b id="key-station"></b><em id="key-their-station"></em></button>
+    <button data-kind="garage" aria-pressed="true" title="Show or hide these on the map"><i style="background:#ca8a04">G</i> <span>Garages</span> <b id="key-garage"></b></button>
+    <button data-kind="base" aria-pressed="true" title="Show or hide these on the map"><i style="background:#9333ea">H</i> <span>Drone bases</span> <b id="key-base"></b></button>
+  </div>
   <div id="weather">
   <div id="wind" role="img" aria-label="Wind meter" title="The arrow shows which way the wind is blowing">
     <svg viewBox="0 0 40 40">
@@ -428,16 +507,28 @@
     <h3>📊 Fleet report <button id="report-close" aria-label="Close fleet report">✕</button></h3>
     <p id="report-advice"></p>
     <table>
-      <tr><th scope="row">Share of time</th><th scope="col">Taxis</th><th scope="col">Drones</th></tr>
-      <tr class="main"><th scope="row">Waiting for an order</th><td id="report-car-idle"></td><td id="report-drone-idle"></td></tr>
-      <tr><th scope="row">Delivering</th><td id="report-car-work"></td><td id="report-drone-work"></td></tr>
-      <tr><th scope="row">Charging or getting gas</th><td id="report-car-service"></td><td id="report-drone-service"></td></tr>
-      <tr><th scope="row">Repairs</th><td id="report-car-repair"></td><td id="report-drone-repair"></td></tr>
-      <tr><th scope="row">Grounded by rain</th><td id="report-car-rain"></td><td id="report-drone-rain"></td></tr>
-      <tr><th scope="row">Each earns a day</th><td id="report-car-pay"></td><td id="report-drone-pay"></td></tr>
-      <tr><th scope="row">Each costs a day</th><td id="report-car-costs"></td><td id="report-drone-costs"></td></tr>
+      <tr><td></td><th scope="col" data-col="gas">Gas taxis</th><th scope="col" data-col="electric">Electric taxis</th><th scope="col" data-col="auto">Self-driving taxis</th><th scope="col" data-col="drone">Drones</th></tr>
+      <tr><th scope="row">How many now</th><td data-col="gas" id="report-gas-have"></td><td data-col="electric" id="report-electric-have"></td><td data-col="auto" id="report-auto-have"></td><td data-col="drone" id="report-drone-have"></td></tr>
+      <tr class="part"><th colspan="5" scope="colgroup">Share of time</th></tr>
+      <tr class="main"><th scope="row">Waiting for an order</th><td data-col="gas" id="report-gas-idle"></td><td data-col="electric" id="report-electric-idle"></td><td data-col="auto" id="report-auto-idle"></td><td data-col="drone" id="report-drone-idle"></td></tr>
+      <tr><th scope="row">Delivering</th><td data-col="gas" id="report-gas-work"></td><td data-col="electric" id="report-electric-work"></td><td data-col="auto" id="report-auto-work"></td><td data-col="drone" id="report-drone-work"></td></tr>
+      <tr><th scope="row">Charging or getting gas</th><td data-col="gas" id="report-gas-service"></td><td data-col="electric" id="report-electric-service"></td><td data-col="auto" id="report-auto-service"></td><td data-col="drone" id="report-drone-service"></td></tr>
+      <tr><th scope="row">Repairs and upgrades</th><td data-col="gas" id="report-gas-repair"></td><td data-col="electric" id="report-electric-repair"></td><td data-col="auto" id="report-auto-repair"></td><td data-col="drone" id="report-drone-repair"></td></tr>
+      <tr><th scope="row">Grounded by rain</th><td data-col="gas" id="report-gas-rain"></td><td data-col="electric" id="report-electric-rain"></td><td data-col="auto" id="report-auto-rain"></td><td data-col="drone" id="report-drone-rain"></td></tr>
+      <tr class="part"><th colspan="5" scope="colgroup">Each one, a day</th></tr>
+      <tr><th scope="row">Deliveries</th><td data-col="gas" id="report-gas-done"></td><td data-col="electric" id="report-electric-done"></td><td data-col="auto" id="report-auto-done"></td><td data-col="drone" id="report-drone-done"></td></tr>
+      <tr><th scope="row">Earns</th><td data-col="gas" id="report-gas-pay"></td><td data-col="electric" id="report-electric-pay"></td><td data-col="auto" id="report-auto-pay"></td><td data-col="drone" id="report-drone-pay"></td></tr>
+      <tr><th scope="row">Gas or electricity</th><td data-col="gas" id="report-gas-energy"></td><td data-col="electric" id="report-electric-energy"></td><td data-col="auto" id="report-auto-energy"></td><td data-col="drone" id="report-drone-energy"></td></tr>
+      <tr><th scope="row">Repairs</th><td data-col="gas" id="report-gas-repairs"></td><td data-col="electric" id="report-electric-repairs"></td><td data-col="auto" id="report-auto-repairs"></td><td data-col="drone" id="report-drone-repairs"></td></tr>
+      <tr><th scope="row">All costs</th><td data-col="gas" id="report-gas-costs"></td><td data-col="electric" id="report-electric-costs"></td><td data-col="auto" id="report-auto-costs"></td><td data-col="drone" id="report-drone-costs"></td></tr>
+      <tr class="main"><th scope="row">Profit</th><td data-col="gas" id="report-gas-profit"></td><td data-col="electric" id="report-electric-profit"></td><td data-col="auto" id="report-auto-profit"></td><td data-col="drone" id="report-drone-profit"></td></tr>
     </table>
     <p id="report-period"></p>
+    <p id="report-typed" hidden></p>
+    <table id="report-used">
+      <tr><th scope="row">⛽ Gas used, all time</th><td id="used-gas"></td></tr>
+      <tr><th scope="row">🔋 Electricity used, all time</th><td id="used-kwh"></td></tr>
+    </table>
     <div id="replace-row" hidden><button id="replace-taxis"></button><div class="who">Trades in the old taxis. Drivers keep their jobs.</div></div>
     <p id="report-bench" hidden></p>
     <div class="sell"><div class="sell-row"><button id="less-car" aria-label="Sell one fewer">−</button><button id="sell-car"></button><button id="more-car" aria-label="Sell one more">+</button></div>
@@ -445,8 +536,28 @@
       <div class="who" id="who-drone"></div></div>
   </div>
 
+  <div id="upgrades" role="dialog" aria-labelledby="upgrades-title" hidden>
+    <h3><span id="upgrades-title">⬆ Upgrades</span> <button id="upgrades-close" aria-label="Close">✕</button></h3>
+    <h4>🚖 Taxis</h4>
+    <p>Electric ones use 333 Wh a mile instead of gas, spend half as long in the shop and break down half as often. Self-driving ones are electric too, always drive calmly, need no driver, and never go out on ice.</p>
+    <div id="upgrade-taxi-rows"></div>
+    <h4>🚁 Drones</h4>
+    <p>Each version flies 10% faster than the last, and v4 also flies in the rain. Drones fly to their base and spend 2–3 minutes there for each version.</p>
+    <div id="upgrade-rows"></div>
+    <div id="upgrades-done" role="status"></div>
+    <div id="upgrades-now" hidden></div>
+  </div>
+
+  <div id="worth" role="dialog" aria-labelledby="worth-title" hidden>
+    <h3><span id="worth-title">💰 Your net worth</span> <button id="worth-close" aria-label="Close">✕</button></h3>
+    <p>Your cash plus everything you own. Vehicles count for what you could sell them for today, which drops as they age. Restaurants and gas stations gain about 3% every 10 minutes. Garages and bases count for what they cost.</p>
+    <table><tbody id="worth-rows"></tbody></table>
+    <h4>Since you started</h4>
+    <table><tbody id="worth-past"></tbody></table>
+  </div>
+
   <div id="businesses" role="dialog" aria-labelledby="business-title" hidden>
-    <h3><span id="business-title">🏪 Open a business for $1,000</span> <button id="business-close" aria-label="Close">✕</button></h3>
+    <h3><span id="business-title">🏪 Open a business for $10,000</span> <button id="business-close" aria-label="Close">✕</button></h3>
     <p>Pick one, then click the map where you want it. It earns money from its own customers all day.</p>
     <strong>Restaurants from this area</strong>
     <div id="business-restaurants" class="choices"></div>
@@ -506,7 +617,7 @@
   <script>
     /* Which map to play: each has its own data and its own saved game. Places the player picked are downloaded once and kept in the browser. */
     const MAPS = { fortworth: { name: "Fort Worth", folder: "", extra: ["places"] }, island: { name: "Lake island", folder: "island/" } };
-    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "ice", "maintenance", "orders", "business", "jobs", "stats", "review", "sky", "tooltip", "traffic", "game"];
+    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "ice", "maintenance", "orders", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "game"];
     let MAP_ID = "fortworth", newPlayer = false;
     /* Add scripts in order, waiting for the last */
     const loadScripts = files => Promise.all(files.map(file => new Promise((done, failed) => {

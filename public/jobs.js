@@ -1,12 +1,12 @@
 /* Hands-on jobs. Now and then the player is offered a repair to do themselves, as a quick mini-game: done well, it costs half as much and
    the vehicle is back at once. They can also drive to a drone base that is down and get it working. Neither has to be done: the shop and
-   the crew take over. A mechanic, once hired, does both instead. The game is paused while a mini-game is open. */
+   the crew take over. Mechanics, once hired, do both instead. The game is paused while a mini-game is open. */
 
 const JOB_SECONDS = 25, JOB_MISTAKES = 3;                   // time for a mini-game, and the mistake that ends it
 const JOB_OFFER_SECONDS = 45;                               // how long an offer stays up
 const JOB_PRICE = 0.5;                                      // share of the shop's bill that is still paid
 const JOB_REACH = 45;                                       // metres from a base that count as being there
-const MECHANIC = { wage: 250, fleet: 10, every: 300, hours: 1 };     // a day; vehicles needed first; seconds between repairs; hours on the clock to fix a base
+const MECHANIC = { wage: 250, fleet: 10, every: 300, hours: 1 };     // a day; vehicles for each one hired; seconds between repairs; hours on the clock to fix a base
 
 const JOB_GAMES = {
   car: [["bolts", "🛞 Change the tire", "Tighten the wheel nuts in order, 1 to 6."], ["needle", "🔧 Tune the engine", "Stop the needle in the green, 3 times."]],
@@ -109,22 +109,27 @@ const jobs = {
   offer: null,                                              // { car, until } or { base }
   lastOffer: -Infinity, going: null,                        // going: the base the player is driving to
   game: null,                                               // the mini-game that is open
-  mechanic: null,                                           // { paidUntil } in hours on the game clock
-  lastFix: -Infinity, letGoUntil: 0,
+  crew: [],                                                 // mechanics: { paidUntil: hours on the game clock, saved: today, lastFix }
+  letGoUntil: 0,
 
   // --- Offers ---
   baseToFix() { return bases.find(b => maintenance.isDown(b) && !b.jobPassed && !onIsland(b)); },
+  /* Can the player fix this base by driving there? One try each time it goes down. */
+  canFix: base => settings.jobs.on && bases.includes(base) && maintenance.isDown(base) && !base.jobTried && !onIsland(base),
+  /* The base that someone driving to `pos` is going to fix, if any */
+  baseToFixAt(pos) { return bases.find(b => this.canFix(b) && Math.min(dist(pos, b), dist(pos, b.stop)) < JOB_REACH) || null; },
+  drivingText() { return this.going ? `Driving to fix ${lotName(this.going)} 🔧` : "Driving..."; },
   atBase: base => Math.min(dist(player.pos, base), dist(player.pos, base.stop)) < JOB_REACH,
   update(dt) {
-    if (this.mechanic) { this.offer = this.going = null; this.mechanicWorks(); return; }
-    if (!settings.jobs.on) { this.offer = this.going = null; return; }
-    const o = this.offer, broken = this.baseToFix();
-    if (this.going && !(maintenance.isDown(this.going) && !this.going.jobPassed)) this.going = null;
+    if (this.going && !this.canFix(this.going)) this.going = null;
     if (this.going && !player.walker && player.pause <= 0 && player.service <= 0) {
       const base = this.going;
       this.going = null;
       if (this.atBase(base)) { this.offer = null; this.play("base", base); return; }
     }
+    if (this.crew.length) { this.offer = null; this.mechanicsWork(); return; }        // no offers, but the player can still drive to a base
+    if (!settings.jobs.on) { this.offer = null; return; }
+    const o = this.offer, broken = this.baseToFix();
     if (broken) { this.offer = { base: broken }; return; }
     if (o && o.base) this.offer = null;
     if (o && o.car) {
@@ -144,7 +149,6 @@ const jobs = {
     if (o.car) { this.offer = null; this.play(o.car instanceof Drone ? "drone" : "car", o.car); return; }
     if (this.atBase(o.base) && !player.walker) { this.offer = null; this.play("base", o.base); return; }
     drivePlayerTo(o.base.stop);
-    if (player.walker) this.going = o.base;
   },
   pass() {
     if (this.offer) (this.offer.car || this.offer.base).jobPassed = true;
@@ -155,7 +159,7 @@ const jobs = {
   play(kind, thing) {
     const [game, title, how] = JOB_GAMES[kind][Math.floor(Math.random() * JOB_GAMES[kind].length)], board = $("job-board");
     const g = this.game = { kind, thing, left: JOB_SECONDS, mistakes: 0, over: false };
-    thing.jobPassed = true;                                 // one try
+    thing.jobPassed = thing.jobTried = true;                // one try
     setText("job-title", title);
     setText("job-how", how);
     board.replaceChildren();
@@ -192,6 +196,7 @@ const jobs = {
     let text;
     if (kind === "base") {
       if (won) maintenance.finish(thing);
+      setStatus(won ? `You fixed ${lotName(thing)}!` : "Leaving the base to the crew", won ? "idle" : "error");
       text = won ? "Its drones can charge again." : "The crew will finish the job. It stays down a while longer.";
     } else if (won) text = `You saved $${this.fix(thing)}, and ${whoText(thing)} is back on the job.`;
     else text = `The shop will finish the job at full price, $${thing.bill}.`;
@@ -214,54 +219,64 @@ const jobs = {
     return saved;
   },
 
-  // --- The mechanic ---
-  get canHire() { return !this.mechanic && cars.length + drones.length >= MECHANIC.fleet && cash >= MECHANIC.wage; },
+  // --- Mechanics: each does one repair every so often, the longest one waiting ---
+  get mostMechanics() { return Math.floor((cars.length + drones.length) / MECHANIC.fleet); },
+  get canHire() { return this.crew.length < this.mostMechanics && cash >= MECHANIC.wage; },
   hire() {
     if (!this.canHire) return;
     payExpense(MECHANIC.wage);
-    this.mechanic = { paidUntil: day.elapsed + 24, saved: 0 };
-    this.lastFix = -Infinity;
-    news.add("🧑‍🔧 Your mechanic has started. They'll do repairs and fix drone bases for you.");
+    this.crew.push({ paidUntil: day.elapsed + 24, saved: 0, lastFix: -Infinity });
+    news.add(this.crew.length === 1 ? "🧑‍🔧 Your mechanic has started. They'll do repairs and fix drone bases for you." : `🧑‍🔧 Another mechanic has started. You have ${this.crew.length} now.`);
     save();
   },
-  /* A second click, as the day's pay isn't returned */
+  /* A second click, as the day's pay isn't returned. The one with the least of it left goes. */
   letGo() {
+    if (!this.crew.length) return;
     if (performance.now() > this.letGoUntil) { this.letGoUntil = performance.now() + 5000; return; }
     this.letGoUntil = 0;
-    this.mechanic = null;
+    this.crew.splice(this.crew.indexOf(this.crew.reduce((a, b) => b.paidUntil < a.paidUntil ? b : a)), 1);
     save();
   },
-  mechanicWorks() {
-    const m = this.mechanic;
-    if (day.elapsed >= m.paidUntil) {
-      if (cash < MECHANIC.wage) {
-        this.mechanic = null;
-        news.add(`🧑‍🔧 Your mechanic quit: there wasn't $${MECHANIC.wage} for their pay.`);
-        save();
-        return;
-      }
+  mechanicsWork() {
+    const before = this.crew.length;
+    this.crew = this.crew.filter(m => {
+      if (day.elapsed < m.paidUntil) return true;
+      if (cash < MECHANIC.wage) return false;
       payExpense(MECHANIC.wage);
       m.paidUntil += 24; m.saved = 0;
+      return true;
+    });
+    const quit = before - this.crew.length;
+    if (quit) {
+      news.add(`🧑‍🔧 ${before === 1 ? "Your mechanic" : `${quit} of your ${before} mechanics`} quit: there wasn't $${MECHANIC.wage} for their pay.`);
+      save();
     }
+    if (!this.crew.length) return;
     for (const base of bases) {
-      if (!maintenance.isDown(base)) continue;
+      if (!maintenance.isDown(base) || base === this.going) continue;       // the player is on the way
       if (!base.mechanicAt) base.mechanicAt = day.elapsed + MECHANIC.hours;
       if (day.elapsed < base.mechanicAt) continue;
       maintenance.finish(base);
-      news.add(`🧑‍🔧 Your mechanic got drone base ${bases.indexOf(base) + 1} working again.`, base);
+      news.add(`🧑‍🔧 Your mechanic got ${lotName(base)} working again.`, base);
       save();
     }
-    if (clock - this.lastFix < MECHANIC.every) return;
-    const inShop = [...cars, ...drones].filter(c => c.state === "REPAIR" && c.repairLeft > 0);
-    if (!inShop.length) return;
-    this.lastFix = clock;
-    m.saved += this.fix(inShop.reduce((a, b) => b.repairLeft > a.repairLeft ? b : a));
+    for (const m of this.crew) {
+      if (!this.isFree(m)) continue;
+      const inShop = [...cars, ...drones].filter(c => c.state === "REPAIR" && c.repairLeft > 0);
+      if (!inShop.length) return;
+      m.lastFix = clock;
+      m.saved += this.fix(inShop.reduce((a, b) => b.repairLeft > a.repairLeft ? b : a));
+    }
   },
-  toSave() { return this.mechanic; },
-  restore(m) { if (m && Number.isFinite(m.paidUntil)) this.mechanic = { paidUntil: m.paidUntil, saved: m.saved || 0 }; },
+  isFree: m => clock - m.lastFix >= MECHANIC.every,
+  toSave() { return this.crew.map(m => ({ paidUntil: m.paidUntil, saved: m.saved })); },
+  /* Older saves have just the one */
+  restore(saved) {
+    for (const m of Array.isArray(saved) ? saved : [saved]) if (m && Number.isFinite(m.paidUntil)) this.crew.push({ paidUntil: m.paidUntil, saved: m.saved || 0, lastFix: -Infinity });
+  },
 
   draw() {
-    const o = this.offer, m = this.mechanic;
+    const o = this.offer, { crew } = this;
     $("job").hidden = !o;
     if (o && o.car) {
       const c = o.car;
@@ -270,20 +285,26 @@ const jobs = {
       setText("job-no", `Leave it (${Math.max(0, Math.ceil(o.until - clock))}s)`);
     } else if (o) {
       const here = this.atBase(o.base) && !player.walker;
-      setText("job-text", `🚧 Drone base ${bases.indexOf(o.base) + 1} is down. ${here ? "You're there: fix it now." : this.going ? "You're on your way to fix it." : "Drive there to fix it yourself, or wait for the crew."}`);
+      setText("job-text", `🚧 ${lotName(o.base)} is down. ${here ? "You're there: fix it now." : this.going ? "You're on your way to fix it." : "Drive there to fix it yourself, or wait for the crew."}`);
       setText("job-yes", here ? "Fix it" : "Drive there");
       setText("job-no", "Leave it");
       $("job-yes").hidden = !here && !!this.going;
     }
     if (!o || o.car) $("job-yes").hidden = false;
-    $("mechanic-row").hidden = !m && !this.canHire;
-    setText("mechanic-text", m ? `saved $${commas(m.saved)} today` : "None");
-    setText("btn-mechanic", !m ? `+ Mechanic ($${MECHANIC.wage} a day)` : performance.now() < this.letGoUntil ? "Click again to let go" : "Let go");
+    $("mechanic-row").hidden = !crew.length && !this.canHire;
+    const idle = crew.filter(m => this.isFree(m)).length;
+    setText("mechanic-text", crew.length ? `${crew.length} of ${Math.max(crew.length, this.mostMechanics)}` : "None");
+    setText("mechanic-saved", crew.length ? `(saved $${commas(crew.reduce((sum, m) => sum + m.saved, 0))} today${idle ? `, ${idle} free` : ""})` : "");
+    setText("btn-mechanic", `+ Mechanic ($${MECHANIC.wage} a day)`);
+    $("btn-mechanic").hidden = !this.canHire;
+    $("btn-let-go").hidden = !crew.length;
+    setText("btn-let-go", performance.now() < this.letGoUntil ? "Click again" : crew.length > 1 ? "Let one go" : "Let go");
   },
   listen() {
     $("job-yes").onclick = () => this.accept();
     $("job-no").onclick = () => this.pass();
-    $("btn-mechanic").onclick = () => { if (this.mechanic) this.letGo(); else this.hire(); };
+    $("btn-mechanic").onclick = () => this.hire();
+    $("btn-let-go").onclick = () => this.letGo();
     $("job-leave").onclick = () => { if (this.game && !this.game.over) this.end(false); else this.close(); };
     $("job-game").onkeydown = e => {
       e.stopPropagation();

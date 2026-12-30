@@ -7,6 +7,8 @@ const review = {
   taxis: [], keep: [], at: 0,                              // keep: true, false, or undefined while undecided
 
   start(taxis) {
+    this.driverless = taxis.filter(c => c.auto);             // nobody to decide about: just sold with the rest
+    taxis = taxis.filter(c => !c.auto);
     if (!taxis.length) return;
     Object.assign(this, { taxis: [...taxis], keep: [], at: 0 });
     $("review").hidden = false;
@@ -21,9 +23,9 @@ const review = {
   },
   back() { if (this.at > 0) { this.at--; this.draw(); } else this.close(); },
   confirm() {
-    const { taxis, keep } = this;
+    const { taxis, keep, driverless } = this;
     this.close();
-    sellTaxis(taxis, taxis.filter((c, i) => keep[i]));
+    sellTaxis([...taxis, ...driverless], taxis.filter((c, i) => keep[i]));
   },
 
   draw() {
@@ -35,7 +37,7 @@ const review = {
     let rows;
     if (done) {
       const names = want => taxis.filter((c, i) => keep[i] === want).map(c => c.driver).join(", ") || "Nobody";
-      const cashBack = taxis.reduce((sum, c) => sum + c.resale, 0);
+      const selling = [...taxis, ...this.driverless], n = selling.length, cashBack = selling.reduce((sum, c) => sum + c.resale, 0);
       setText("review-name", `${n} taxi${n === 1 ? "" : "s"} for $${commas(cashBack)}`);
       rows = [["Keeping", names(true)], ["Letting go", names(false)]];
       setText("review-note", keep.includes(true) ? "Drivers you keep will wait, and take the next taxis you buy." : "There is no undo.");

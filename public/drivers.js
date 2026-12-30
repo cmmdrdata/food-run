@@ -5,7 +5,8 @@ const HABITS = {
   careful: { share: 0.2, crash: 0.5, speed: 1, tickets: false, dependents: 0.8, ages: [45, 72], text: "Careful, rarely crashes" },
   steady: { share: 0.5, crash: 1, speed: 1, tickets: false, dependents: 1.5, ages: [28, 60], text: "Steady" },
   reckless: { share: 0.15, crash: 4, speed: 1, tickets: false, dependents: 3.5, ages: [18, 36], text: "Reckless, crashes more" },
-  speeder: { share: 0.15, crash: 1.5, speed: 1.25, tickets: true, dependents: 2.5, ages: [18, 40], text: "Speeds, gets tickets" }
+  speeder: { share: 0.15, crash: 1.5, speed: 1.25, tickets: true, dependents: 2.5, ages: [18, 40], text: "Speeds, gets tickets" },
+  auto: { share: 0, crash: 0.5, speed: 1, tickets: false, dependents: 0, ages: [0, 0], text: "Self-driving: calm and steady" }       // no driver at all
 };
 /* Mostly towards the middle of the range for their habit */
 function newDriverAge(habit) {
