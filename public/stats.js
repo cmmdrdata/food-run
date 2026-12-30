@@ -24,6 +24,8 @@ const kindOf = c => c instanceof Drone ? "drone" : "car";
 const emptyTotals = () => ({ idle: 0, work: 0, service: 0, repair: 0, rain: 0, done: 0, pay: 0, energy: 0, repairs: 0, crashed: 0, fines: 0, breakdowns: 0, iceBusy: 0, iceDone: 0 });   // breakdowns: the part of repairs due to them; ice...: the part during ice storms, which say little about a typical day
 const emptyUse = () => ({ time: 0, car: emptyTotals(), drone: emptyTotals(), gas: emptyTotals(), electric: emptyTotals(), auto: emptyTotals() });      // taxis count under their type too
 
+const LOADING_KNOTS = 15;                      // deliveries go up with top speed plus this much, measured by playing a day with every version
+
 const stats = {
   use: Array(24).fill(null),                                // one entry per hour of the day, the latest time round
   nowUse: emptyUse(), hour: null, drawn: 0, confirming: null,         // confirming: a sale waiting for a second click
@@ -92,7 +94,9 @@ const stats = {
     const share = ISLAND && bases.length ? ISLAND_SHARE : 0;           // of orders that only drones can take
     const proof = Math.min(droneCount, drones.filter(d => d.rainproof).length);      // these also fly in the rain
     // Older versions can't fly in strong wind. Any new drones are v1, and the ones sold first are at the front.
-    const flyable = v => settings.wind.on && WIND_FLYABLE[v] || 1, kept = drones.slice(Math.max(0, drones.length - droneCount));
+    // Faster ones deliver more, though loading and landing take them all the same time: `pace` is for the average of those there are now.
+    const useful = v => LOADING_KNOTS + DRONE_KNOTS[v - 1], now = drones.length ? drones.reduce((sum, d) => sum + useful(d.version), 0) / drones.length : useful(1);
+    const flyable = v => (settings.wind.on && WIND_FLYABLE[v] || 1) * useful(v) / now, kept = drones.slice(Math.max(0, drones.length - droneCount));
     const calm = droneCount ? (kept.reduce((sum, d) => sum + flyable(d.version), 0) + (droneCount - kept.length) * flyable(1)) / droneCount : 1;
     drone = { ...drone, trips: drone.trips * calm };
     // and only stay out after dark from the next version on

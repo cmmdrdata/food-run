@@ -99,6 +99,7 @@ function courierInfo(c) {
   else if (c.state === "UPGRADE") status = parked ? `Being upgraded to v${c.version + 1}, ${minutes(Math.max(1, Math.ceil(c.upgradeLeft)))} left` : "Flying to the base for an upgrade";
   else if (c.state === "TO_SHOP") status = "Heading to the repair shop";
   else status = (parked ? `Waiting out the ${rain.sleet ? "sleet" : "rain"}` : `Flying home from the ${rain.sleet ? "sleet" : "rain"}`) + (c.undelivered ? ` with ${dish}` : "");
+  if (c.bag.length && ["PICKUP", "DELIVERY"].includes(c.state)) status += c.state === "PICKUP" ? `, with ${c.bag[0].dish.emoji} already on board` : `, then ${c.bag[0].dish.emoji} ${c.bag[0].dish.name}`;
   if (isDrone && c.waitingTo) status = `Waiting for its turn to ${c.waitingTo}`;
   if (isDrone && c.down) status = c.marker.landed ? (c.tooWindy ? "On the ground until the wind drops" : "Wind has dropped, taking off") : c.tooWindy ? "Too windy: landing for safety" : "Wind has dropped, taking off";
   else if (isDrone && c.tooWindy && !c.flying && (c.waitingTo || c.state === "IDLE")) status = "Too windy to take off";
@@ -116,12 +117,13 @@ function courierInfo(c) {
     ...fuelGauge(Math.max(0, level), isDrone || c.electric ? "🔋" : "⛽", `${Math.max(0, c.runs)} of ${max} deliveries left`),
     rows: [
       ["Distance to go", still && !atRed ? "–" : miles(metresLeft(c.walker))],
-      ["Speed", still ? "Stopped" : isDrone ? speedText(c.rules.speed * c.boost, c.weatherFactor, "headwind", "tailwind")
+      ["Speed", still ? "Stopped" : isDrone ? `${Math.round(c.topKnots * c.weatherFactor)} kn${c.weatherFactor < 0.98 ? " (headwind)" : c.weatherFactor > 1.02 ? " (tailwind)" : ""}`
         : speedText(c.rules.speed, c.weatherFactor, slowRoads(), "speeding")],
       ...(isDrone ? [] : [...(c.electric ? [["Runs on", `Electricity, ${KWH_PER_MILE * 1000} Wh a mile`]] : []), ...(c.auto || c.empty ? [] : [["Driver's age", c.driverAge]]), ...(c.empty ? [] : [["Driving style", HABITS[c.habit].text]]), ["Record", recordText(c.record)], ...(c.auto ? [["Parks at", c.home.name || "Its garage"]] : c.empty ? [["Parked at", addressOf(c.house, c.house.stop)]] : [["Warnings", c.warnings], ["Dependents", c.dependents], ["Home", addressOf(c.house, c.house.stop)]]), ["Miles driven", (c.meters / 1609.34).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })]]),
       ...(isDrone && c.due ? [["Upgrading to", `v${c.planned}${c.state === "UPGRADE" ? "" : ", after this trip"}`]] : []),
+      ["Carries", (isDrone ? c.version >= TWO_ORDERS : c.electric) ? "Up to 2 orders" : "1 order"],
       ["Deliveries", c.done], ["Earned", `$${commas(c.earned)}`],
-      [isDrone ? "Age" : "Taxi's age", c.ageDays < 1 ? "New today" : `${Math.floor(c.ageDays)} day${c.ageDays < 2 ? "" : "s"}`], ...(isDrone ? [["Flies in", wind.limitOf(c.version) ? `Wind under ${Math.round(wind.limitOf(c.version))} mph${c.version < NIGHT_VERSION ? ", by day" : ""}` : "Any wind"], ["Crash risk", `${c.rainproof ? "None in rain" : `${percent(c.crashChance("rain"))} a shower`}, ${percent(c.crashChance("wind"))} a high wind`]] : []), ["Would sell for", `$${c.resale}`],
+      [isDrone ? "Age" : "Taxi's age", c.ageDays < 1 ? "New today" : `${Math.floor(c.ageDays)} day${c.ageDays < 2 ? "" : "s"}`], ...(isDrone ? [["Flies in", wind.limitOf(c.version) ? `Wind under ${Math.round(wind.limitOf(c.version))} mph${c.version < NIGHT_VERSION ? ", by day" : ""}` : "Any wind"], ["Crash risk", `${c.rainproof ? `${percent(settings.rain.lightning)} a shower (lightning)` : `${percent(c.crashChance("rain"))} a shower`}, ${percent(c.crashChance("wind"))} a high wind`]] : []), ["Would sell for", `$${c.resale}`],
       ["Next repair", c.wear >= c.rules.repair * 3600 ? "Due now" : `In ${Math.ceil(c.rules.repair * 60 - c.wear / 60)} min of work${c.wear >= NEARLY_DUE * c.rules.repair * 3600 ? ", or tonight" : ""}`]
     ]
   };
@@ -190,17 +192,18 @@ function shopInfo(shop) {
 }
 
 /* A home waiting for food. `by` is a taxi or drone, or null when it is the player's order. */
-function homeInfo(home, stop, dish, by) {
-  const who = whoText(by), sheltering = by && by.state === "SHELTER";
-  const { pause } = by || player, { wait } = by || goal;
-  let status = "Waiting for delivery", eta = etaText(by, stop);
+/* `later`: the order for this home, when `by` has it on board but is busy with another one first */
+function homeInfo(home, stop, dish, by, later) {
+  const who = whoText(by), sheltering = by && by.state === "SHELTER", order = later || by || goal;
+  const pause = later ? 0 : (by || player).pause, { wait } = order;
+  let status = later ? "On board, after another order" : "Waiting for delivery", eta = later ? "After the other order" : etaText(by, stop);
   if (pause > 0) { status = "Food is at the door"; eta = "Now"; }
   else if (by && by.down) { status = "Delayed by wind"; eta = "After the wind drops"; }
   else if (sheltering) { const what = rain.sleet ? "sleet" : "rain"; status = `Delayed by ${what}`; eta = `After the ${what}`; }
   return {
     title: `🏠 ${addressOf(home, stop)}`, status,
     ...moodGauge(wait),
-    rows: [...zipRow(home), ["Ordered", `${dish.emoji} ${dish.name}`], ...((by || goal).place && (by || goal).place.name ? [["From", (by || goal).place.name]] : []), ["Wants it within", minutes(wanted(wait))], ["Waiting for", minutes(waited(wait))], ["Brought by", who], ["Arriving", eta], ["Pay if delivered now", payText(wait)], ...(by && by.to ? [["Island delivery", `+${Math.round(ISLAND_PAY * 100 - 100)}%`]] : []), ...(ice.pay > 1 ? [["Ice storm pay", `+${Math.round(ice.pay * 100 - 100)}%`]] : [])]
+    rows: [...zipRow(home), ["Ordered", `${dish.emoji} ${dish.name}`], ...(order.place && order.place.name ? [["From", order.place.name]] : []), ["Wants it within", minutes(wanted(wait))], ["Waiting for", minutes(waited(wait))], ["Brought by", who], ["Arriving", eta], ["Pay if delivered now", payText(wait)], ...(by && order.to ? [["Island delivery", `+${Math.round(ISLAND_PAY * 100 - 100)}%`]] : []), ...(ice.pay > 1 ? [["Ice storm pay", `+${Math.round(ice.pay * 100 - 100)}%`]] : [])]
   };
 }
 

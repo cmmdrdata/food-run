@@ -6,7 +6,7 @@ const hangar = {
   list(v) { return v ? drones.filter(d => d.version === v) : drones; },
   get old() { return drones.filter(d => d.ageDays >= this.days); },
   /* Percent, as on the card */
-  risk: (d, weather) => weather === "rain" && d.rainproof ? 0 : d.crashChance(weather),
+  risk: (d, weather) => weather === "rain" && d.rainproof ? settings.rain.lightning : d.crashChance(weather),
   ageText: days => days < 1 ? "New today" : `${Math.floor(days)} day${days < 2 ? "" : "s"}`,
   risky: d => d.ageDays >= (1 - STORM_RISK.start) / STORM_RISK.perDay * 2,        // twice the age that the settings give the chances for
   average: (list, f) => list.length ? list.reduce((sum, d) => sum + f(d), 0) / list.length : 0,
@@ -16,7 +16,7 @@ const hangar = {
     const lost = list.reduce((sum, d) => sum + this.risk(d, "wind"), 0) / 100;
     return `${list.length} drone${list.length === 1 ? "" : "s"}, ${this.average(list, d => d.ageDays).toFixed(1)} days old on average. With all of them in the air, a spell of high wind would bring down about ${lost.toFixed(1)}.`;
   },
-  note: () => `Crash risk is for each shower or spell of high wind (${HIGH_WIND_MPH} mph) that catches a drone in the air. It grows with age, up to ${STORM_RISK.most / STORM_RISK.start} times that of a new one. Sleet can bring down v4 too.`,
+  note: () => `Max speed is in knots, in still air: a tailwind adds to it and a headwind slows a drone down. Crash risk is for each shower or spell of high wind (${HIGH_WIND_MPH} mph) that catches a drone in the air. It grows with age, up to ${STORM_RISK.most / STORM_RISK.start} times that of a new one. v4 flies through the rain, where only lightning (${percent(settings.rain.lightning)} a shower at any age) and sleet can bring it down. Lightning can also strike the others on their way to shelter.`,
 
   pick(list, on) {
     for (const d of list) if (on) this.picked.add(d); else this.picked.delete(d);
@@ -74,8 +74,8 @@ const hangar = {
       tr.hidden = !all.length;
       if (!all.length) return;
       box.checked = ticked === all.length; box.indeterminate = ticked > 0 && ticked < all.length;
-      const show = [all.length, this.ageText(this.average(all, d => d.ageDays)), this.ageText(Math.max(...all.map(d => d.ageDays))),
-        all[0].rainproof ? "None" : percent(this.average(all, d => this.risk(d, "rain"))), percent(this.average(all, d => this.risk(d, "wind")))];
+      const show = [all.length, `${+all[0].topKnots.toFixed(1)} kn`, this.ageText(this.average(all, d => d.ageDays)), this.ageText(Math.max(...all.map(d => d.ageDays))),
+        percent(this.average(all, d => this.risk(d, "rain"))), percent(this.average(all, d => this.risk(d, "wind")))];
       cells.forEach((td, n) => { if (td.textContent !== String(show[n])) td.textContent = show[n]; });
     });
   },
@@ -94,7 +94,7 @@ const hangar = {
       box.onchange = () => this.pick(this.list(i + 1), box.checked);
       label.append(box, ` All v${i + 1}`);
       th.scope = "row"; th.append(label);
-      const cells = Array.from({ length: 5 }, () => document.createElement("td"));
+      const cells = Array.from({ length: 6 }, () => document.createElement("td"));
       tr.append(th, ...cells);
       return { tr, box, cells };
     });

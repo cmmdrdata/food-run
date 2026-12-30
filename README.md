@@ -6,6 +6,7 @@ Open `public/index.html` in a browser. No server or API key needed, and no inter
 - `public/settings.js`: the settings panel, its limits and defaults
 - `public/wind.js`: wind, gusts and the wind meter
 - `public/rain.js`: rain cycle, cloud shadows and raindrops
+- `public/lightning.js`: lightning in showers, which can strike any drone in the air
 - `public/ice.js`: ice storms, and which taxis drive in them
 - `public/maintenance.js`: chargers at the drone bases, and bases closing for maintenance
 - `public/orders.js`: game clock, rush hours and the order queue
@@ -13,6 +14,7 @@ Open `public/index.html` in a browser. No server or API key needed, and no inter
 - `public/stats.js`: how vehicles spend their time, and advice on fleet size
 - `public/staff.js`: the Restaurants and Drivers tabs of the report
 - `public/hangar.js`: the Drones tab of the report: ages, crash risk, and retiring or replacing drones
+- `public/poach.js`: hiring chefs away from competitors
 - `public/review.js`: choosing which drivers to keep when taxis are sold
 - `public/drivers.js`: names and driving habits for taxi drivers
 - `public/tooltip.js`: the card shown when hovering over anything in the game

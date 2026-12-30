@@ -10,6 +10,7 @@ const SETTING_LIMITS = {                 // [min, max, step]
   tickets: [0, 3, 0.5],                  // multiple of the normal number
   amount: [0.2, 3, 0.1],                 // multiple of the normal number of orders
   droneCrash: [0, 20, 0.5],              // percent
+  lightning: [0, 5, 0.1],                // percent
   crash: [0, 20, 1],                     // percent
   every: [1, 10, 1],                     // days on the clock between ice storms, on average
   maintenance: [0, 3, 0.5],              // multiple of the normal amount
@@ -24,7 +25,7 @@ const SETTING_DEFAULTS = {
   jobs: { on: 1, wait: 5 },
   orders: { amount: 1, day: 24 },
   wind: { on: 1, max: 30, droneCrash: 1 },
-  rain: { on: 1, droneCrash: 0.5, crash: 3 },
+  rain: { on: 1, droneCrash: 0.5, lightning: 0.2, crash: 3 },
   ice: { on: 1, every: 4, crash: 4 },
   clouds: { on: 1 },
   lights: { on: 1 }
@@ -37,7 +38,7 @@ const SETTING_GROUPS = [
   ["jobs", "🔧 Hands-on jobs", { on: "Offer me repairs to do myself", wait: "Repair offers at most every" }],
   ["orders", "🕒 Clock and orders", { amount: "Number of orders", day: "Length of a day" }],
   ["wind", "💨 Wind", { on: "Wind affects drones", max: "Maximum wind speed", droneCrash: "Drone crash chance per spell of high wind (5 days old; older ones crash more)" }],
-  ["rain", "🌧️ Rain", { on: "Rain showers", droneCrash: "Drone crash chance per shower (5 days old; older ones crash more)", crash: "Taxi crash chance per shower" }],
+  ["rain", "🌧️ Rain", { on: "Rain showers", droneCrash: "Drone crash chance per shower (5 days old; older ones crash more)", lightning: "Lightning strike chance per shower, for each drone in the air", crash: "Taxi crash chance per shower" }],
   ["ice", "🧊 Ice storms", { on: "Ice storms", every: "About one every", crash: "Taxi crash chance per minute on the ice" }],
   ["clouds", "☁️ Clouds", { on: "Clouds drift over by day" }],
   ["lights", "🚦 Traffic lights", { on: "Cars stop at red lights" }]
@@ -58,7 +59,7 @@ const settings = (() => {
     try { localStorage.setItem(KEY, JSON.stringify(values)); } catch (e) { /* not remembered */ }
   };
   const show = (what, v) => what === "on" ? (v ? "On" : "Off") : what === "max" ? `${v} mph` : ["speed", "amount", "breakdowns", "tickets", "maintenance"].includes(what) ? `${v.toFixed(1)}x`
-    : what === "crash" || what === "droneCrash" ? `${v}%`
+    : ["crash", "droneCrash", "lightning"].includes(what) ? `${v}%`
     : what === "every" ? `${v} day${v === 1 ? "" : "s"}`
     : what === "day" || what === "wait" ? `${v} min`
     : what === "repair" ? (v < 1 ? `${Math.round(v * 60)} min` : `${v.toFixed(1)} hr`) + " of play"

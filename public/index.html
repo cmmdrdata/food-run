@@ -163,12 +163,26 @@
     #report tr.main > * { background: #fef9c3; }
     #report-advice { margin: 0; font-weight: bold; }
     #report-period, #report-typed { margin: 0 0 8px; color: #555; }
-    #report.wide { width: 600px; }
+    #report.wide { width: 620px; }
+    #report-staff #hangar:not([hidden]) ~ #staff-table td { white-space: nowrap; }
     #report [hidden] { display: none; }
     #report-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
     #report-tabs button { flex: 1; }
     #report-tabs [aria-pressed=true] { background: #1d4ed8; color: #fff; font-weight: bold; }
     @media (max-width: 640px) { #report-staff { overflow-x: auto; } }
+    #report-staff h4 { margin: 10px 0 4px; font-size: 14px; }
+    #poach { margin-top: 14px; padding: 2px 12px 10px; border: 1px solid #fed7aa; border-radius: 8px; background: #fff7ed; }      /* another colour, as these aren't the player's */
+    #poach-bar { display: flex; align-items: center; gap: 10px; min-height: 28px; }
+    #poach-for { max-width: 260px; }
+    #poach-told { min-height: 1.3em; margin: 4px 0; font-weight: bold; }      /* always there, so that the buttons stay put */
+    #poach :is(th, td) { text-align: left; vertical-align: top; padding: 5px 8px 5px 0; }
+    #poach :is(th, td:not(.go)) { white-space: nowrap; }
+    #poach small { display: block; font-weight: normal; color: #555; font-size: 11px; }
+    #poach .go button { padding: 0; background: none; font-weight: bold; color: #1d4ed8; text-align: left; }
+    #poach .go button:disabled { color: inherit; opacity: 1; cursor: default; }
+    #poach .stars { color: #b45309; white-space: nowrap; }
+    #poach .do { text-align: right; padding-right: 0; }
+    #poach .do button { width: 96px; padding: 4px 2px; font-size: 12px; white-space: nowrap; }
     #hangar [hidden] { display: none; }
     #hangar { display: contents; }
     #hangar[hidden] { display: none; }
@@ -432,7 +446,7 @@
 
     <div class="hire-container">
       <div>Taxi Types: <strong id="taxi-tiers"></strong> <button id="btn-driver" title="See which taxis need a driver" hidden></button></div>
-      <button id="btn-upgrade-taxis" class="btn-hud" title="Make taxis electric, then self-driving">⬆ Upgrade</button>
+      <button id="btn-upgrade-taxis" class="btn-hud" title="Make taxis electric, to carry two orders, then self-driving">⬆ Upgrade</button>
     </div>
 
     <div class="hire-container">
@@ -450,7 +464,7 @@
 
     <div class="hire-container">
       <div>Drone Versions: <strong id="drone-versions"></strong> <span class="charging-text" id="drones-upgrading"></span></div>
-      <button id="btn-upgrade" class="btn-hud btn-drone" title="Faster drones. v3 flies in any wind, and v4 in the rain too">⬆ Upgrade</button>
+      <button id="btn-upgrade" class="btn-hud btn-drone" title="Faster drones. v3 carries two orders and flies in any wind, and v4 in the rain too">⬆ Upgrade</button>
     </div>
 
     <div class="hire-container">
@@ -560,12 +574,20 @@
       <p id="staff-summary"></p>
       <div id="staff-waiting" hidden><span id="staff-need"></span><label>Taxi to buy <select id="staff-tier"></select></label><button id="staff-hire" hidden></button></div>
       <div id="hangar" hidden>
-        <table><thead><tr><th scope="col">Version</th><th scope="col">Drones</th><th scope="col">Average age</th><th scope="col">Oldest</th><th scope="col">Crash in rain</th><th scope="col">Crash in high wind</th></tr></thead><tbody id="hangar-versions"></tbody></table>
+        <table><thead><tr><th scope="col">Version</th><th scope="col">Drones</th><th scope="col">Max speed</th><th scope="col">Average age</th><th scope="col">Oldest</th><th scope="col">Crash in rain</th><th scope="col">Crash in high wind</th></tr></thead><tbody id="hangar-versions"></tbody></table>
         <div id="hangar-age"><label><input type="number" id="hangar-days" min="0" max="999" step="1"> days old or older</label><button id="hangar-old"></button></div>
         <div id="hangar-bar"><span id="hangar-count"></span><button id="hangar-retire"></button><label>New ones <select id="hangar-version"></select></label><button id="hangar-replace"></button></div>
       </div>
+      <h4 id="staff-mine" hidden>🏠 Your restaurants</h4>
       <table id="staff-table"><thead id="staff-head"></thead><tbody id="staff-rows"></tbody></table>
       <div class="who" id="staff-note"></div>
+      <div id="poach" hidden>
+        <h4>🕵️ Competitors' chefs</h4>
+        <div id="poach-bar"><label>Hire for <select id="poach-for"></select></label><span id="poach-now"></span></div>
+        <div id="poach-told" role="status"></div>
+        <table><thead><tr><th scope="col">Chef</th><th scope="col">Works at</th><th scope="col">Stars</th><th scope="col">Takes</th><th scope="col">Says yes</th><td></td></tr></thead><tbody id="poach-rows"></tbody></table>
+        <div class="who" id="poach-note"></div>
+      </div>
     </div>
     <div id="report-fleet">
     <p id="report-advice"></p>
@@ -603,10 +625,10 @@
   <div id="upgrades" role="dialog" aria-labelledby="upgrades-title" hidden>
     <h3><span id="upgrades-title">⬆ Upgrades</span> <button id="upgrades-close" aria-label="Close">✕</button></h3>
     <h4>🚖 Taxis</h4>
-    <p>Electric ones use 333 Wh a mile instead of gas, spend half as long in the shop and break down half as often. Self-driving ones are electric too, always drive calmly, need no driver, and never go out on ice.</p>
+    <p>Electric ones use 333 Wh a mile instead of gas, spend half as long in the shop and break down half as often. They can also pick up two orders before delivering them. Self-driving ones are electric too, always drive calmly, need no driver, and never go out on ice.</p>
     <div id="upgrade-taxi-rows"></div>
     <h4>🚁 Drones</h4>
-    <p>Each version flies 10% faster than the last, and v4 also flies in the rain. v1 can't fly when the wind reaches 60% of the maximum, or v2 at 70%: they land where they are and wait. v3 and v4 fly in any wind. v1 also stays at its base at night, from 8:30 PM to 6 AM. Drones fly to their base and spend 2–3 minutes there for each version.</p>
+    <p>Top speeds are 20 knots for v1, 30 for v2, 45 for v3 and 65 for v4. v3 and v4 can pick up two orders before delivering them. v4 also flies in the rain, though lightning can strike any drone in the air. v1 can't fly when the wind reaches 60% of the maximum, or v2 at 70%: they land where they are and wait. v3 and v4 fly in any wind. v1 also stays at its base at night, from 8:30 PM to 6 AM. Drones fly to their base and spend 2–3 minutes there for each version.</p>
     <div id="upgrade-rows"></div>
     <div id="upgrades-done" role="status"></div>
     <div id="upgrades-now" hidden></div>
@@ -681,7 +703,7 @@
   <script>
     /* Which map to play: each has its own data and its own saved game. Places the player picked are downloaded once and kept in the browser. */
     const MAPS = { fortworth: { name: "Fort Worth", folder: "", extra: ["places"] }, island: { name: "Lake island", folder: "island/" } };
-    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "ice", "maintenance", "orders", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "savefile", "staff", "hangar", "game"];
+    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "lightning", "ice", "maintenance", "orders", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "savefile", "staff", "hangar", "poach", "game"];
     let MAP_ID = "fortworth", newPlayer = false;
     /* Add scripts in order, waiting for the last */
     const loadScripts = files => Promise.all(files.map(file => new Promise((done, failed) => {

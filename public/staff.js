@@ -1,6 +1,8 @@
 /* The Restaurants and Drivers tabs of the report: who works for the player, how they do, and hiring and firing them from there.
    The table on the Drones tab is drawn here too; the rest of it is in hangar.js. */
 
+const METERS_PER_NM = 1852;                             // drones go by nautical miles, taxis by ordinary ones
+
 const staff = {
   tab: "fleet", rows: new Map(), firing: null, editing: null,          // editing: the name being changed
   sort: { restaurants: { by: 2, down: true }, drivers: { by: 2, down: true }, drones: { by: 2, down: true } },
@@ -18,7 +20,8 @@ const staff = {
       ["Drone", d => d.number, d => [`Drone ${d.number}`, lotName(d.home), "go"]],
       ["Version", d => d.version, d => [`v${d.version}`, d.due ? `Becoming v${d.planned}` : ""]],
       ["Age", d => d.ageDays, d => [hangar.ageText(d.ageDays), ""]],
-      ["Crash in rain", d => hangar.risk(d, "rain"), d => [d.rainproof ? "None" : percent(hangar.risk(d, "rain")), "", hangar.risky(d) && !d.rainproof ? "bad" : ""]],
+      ["Flown", d => d.meters, d => [`${staff.miles(d, METERS_PER_NM)} nm`, ""]],
+      ["Crash in rain", d => hangar.risk(d, "rain"), d => [percent(hangar.risk(d, "rain")), d.rainproof ? "Lightning" : "", hangar.risky(d) && !d.rainproof ? "bad" : ""]],
       ["Crash in high wind", d => hangar.risk(d, "wind"), d => [percent(hangar.risk(d, "wind")), "", hangar.risky(d) ? "bad" : ""]],
       ["Sells for", d => d.resale, d => [`$${commas(d.resale)}`, ""]]
     ],
@@ -27,11 +30,12 @@ const staff = {
       ["Style", c => Object.keys(HABITS).indexOf(c.habit), c => c.empty ? ["–", ""] : [HABITS[c.habit].text.split(/[,:]/)[0], "", ["reckless", "speeder"].includes(c.habit) ? "bad" : ""]],
       ["Crashes", c => staff.record(c).crashes, c => [staff.record(c).crashes, "", staff.record(c).crashes ? "bad" : ""]],
       ["Tickets", c => staff.record(c).fines, c => [staff.record(c).tickets, staff.record(c).fines ? `$${commas(staff.record(c).fines)}` : ""]],
-      ["Miles", c => c.meters || 0, c => [commas(Math.round((c.meters || 0) / 1609.34)), ""]],
+      ["Miles", c => c.meters || 0, c => [staff.miles(c), ""]],
       ["Warned", c => c.warnings || 0, c => [c.warnings || 0, ""]]
     ]
   },
   income: b => businesses.perDay(b) * (1 - chefs.share(b)),       // from its own customers, after the chef's part
+  miles: (c, unit = 1609.34) => ((c.meters || 0) / unit).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
   record: c => ({ crashes: 0, tickets: 0, fines: 0, ...c.record }),
   list: tab => tab === "drones" ? drones : tab === "restaurants" ? businesses.list.filter(b => b.kind === "restaurant") : [...cars.filter(c => !c.auto), ...bench],
 
@@ -159,6 +163,7 @@ const staff = {
     setText("staff-summary", this.summary[tab](list));
     this.drawWaiting();
     hangar.draw(tab === "drones");
+    poach.draw(tab === "restaurants");
     setText("staff-note", this.notes[tab]());
     $("staff-table").hidden = $("staff-note").hidden = !list.length;
     const order = list.map(who => [who, value(who)]).sort(([, a], [, b]) => (typeof a === "string" ? a.localeCompare(b) : a - b) * (down ? -1 : 1)).map(([who]) => who);

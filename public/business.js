@@ -36,7 +36,7 @@ const chefs = {
     if (!Number.isFinite(r.chefSince)) r.chefSince = r.owned && !r.bought ? day.elapsed * this.roll(r, 3) : -24 * (3 + 27 * this.roll(r, 3));
   },
   name(r) { this.meet(r); return r.chefName; },
-  newName: () => newDriverName([...takenNames(), ...businesses.list.map(b => b.chefName)]),
+  newName: () => newDriverName([...takenNames(), ...businesses.list.map(b => b.chefName), ...(poach.regional || []).map(c => c.name)]),
   /* How long the chef has worked there */
   tenure(r) {
     this.meet(r);
@@ -56,10 +56,13 @@ const chefs = {
       }
     }
   },
-  quit(r) {
-    const before = Popularity.count(r), who = this.name(r), stayed = this.tenure(r).toLowerCase();
+  leave(r) {
     this.setStars(r, 2, 3);
     Object.assign(r, { chefGone: true, chefShare: 0, chefSince: null, chefName: null });
+  },
+  quit(r) {
+    const before = Popularity.count(r), who = this.name(r), stayed = this.tenure(r).toLowerCase();
+    this.leave(r);
     if (!r.owned) return;
     news.add(`👨‍🍳 ${who} quit as chef at ${r.name} after ${stayed}! It dropped from ${before} to ${Popularity.count(r)} stars. Click here to hire a new one.`, r);
     save();
