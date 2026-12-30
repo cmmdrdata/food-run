@@ -23,7 +23,7 @@ const manager = {
     if (this.hired || !poach.mine().length) return;
     this.hired = { ...newManager(who), since: day.elapsed, cost: 0, work: newWork() };
     this.nextAt = day.elapsed + MANAGER_EVERY_HOURS;
-    news.add(`🧑‍💼 ${this.hired.name} now manages your restaurants ${starText(this.hired.stars)}, and will find you a new chef when one quits.`);
+    news.add(`🧑‍💼 🍽️ ${this.hired.name} now manages your restaurants ${starText(this.hired.stars)}, and will find you a new chef when one quits.`);
     save();
   },
   /* After a second click */
@@ -81,7 +81,7 @@ const manager = {
     $("manager-report").hidden = !hired;
     if (!hired) return;
     const { work: w } = hired;
-    setText("manager-title", `📋 How ${hired.name} is doing ${starText(hired.stars)}`);
+    setText("manager-title", `📋 🧑‍💼 🍽️ How ${hired.name} is doing ${starText(hired.stars)}`);
     setText("manager-from", `Managing for ${this.time(hired.since)}.${w.from - hired.since > 1 ? ` Chefs, offers and income have only been counted for ${this.time(w.from)}.` : ""}`);
     fillRows("manager-rows", this.rows());
     fillRows("manager-hires", w.hires.map(h => [timeAgo(h.at), h.chef, `for ${h.to}`, "★".repeat(h.stars) + "☆".repeat(5 - h.stars), h.from ? `From ${h.from}` : "Random hire"]));
@@ -98,7 +98,7 @@ const manager = {
     const { hired } = this, mine = poach.mine(), part = managerCut(hired), sure = performance.now() < this.sureUntil;
     const daily = `about $${commas(Math.round(mine.reduce((sum, b) => sum + businesses.perDay(b), 0) * payOf(hired)))} a day`;
     const looking = mine.filter(b => b.chefGone).length;
-    setText("manager-text", hired ? `🧑‍💼 ${hired.name} manages your restaurants for ${part} of their income: ${daily}, $${commas(Math.floor(hired.cost))} so far. ${looking ? `Looking for ${looking === 1 ? "a chef" : `${looking} chefs`} now.` : "Every restaurant has a chef."}`
+    setText("manager-text", hired ? `🧑‍💼 🍽️ ${hired.name} manages your restaurants for ${part} of their income: ${daily}, $${commas(Math.floor(hired.cost))} so far. ${looking ? `Looking for ${looking === 1 ? "a chef" : `${looking} chefs`} now.` : "Every restaurant has a chef."}`
       : `🍽️ No restaurant manager. One takes ${part} of the income of all your restaurants${mine.length ? ` (${daily} for 3 stars)` : ""}. When a chef quits, they bid on 5-star chefs, then 4-star ones, and hire a random one if they all say no.`);
     setText("manager-button", hired ? sure ? "Click again" : "Let go" : "Hire a random restaurant manager");
     $("manager-button").disabled = !hired && !mine.length;

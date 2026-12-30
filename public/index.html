@@ -233,7 +233,9 @@
     #staff-waiting label { flex: none; }
     #staff-fill { text-align: right; }
     #staff-table :is(th, td) { text-align: left; vertical-align: top; padding: 5px 8px 5px 0; }
-    #staff-table th button { padding: 2px 0; background: none; font-size: 12px; font-weight: bold; white-space: nowrap; }
+    #report .sorts button { padding: 2px 0; background: none; font: inherit; font-size: 12px; font-weight: bold; white-space: nowrap; cursor: pointer; }
+    #report .sorts:not([aria-sort]) button::after { content: "↕"; margin-left: 2px; color: #94a3b8; font-weight: normal; }
+    #report .sorts button:hover, #report .sorts[aria-sort] button { color: #1d4ed8; }
     #staff-table small { display: block; font-weight: normal; color: #555; font-size: 11px; }
     #staff-table .go button { padding: 0; background: none; font-weight: bold; color: #1d4ed8; text-align: left; }
     #staff-table button.pen { padding: 0 5px; margin-left: 2px; background: none; color: #555; }
@@ -686,10 +688,10 @@
       <div id="staff-waiting" hidden><span id="staff-need"></span><label>Taxi to buy <select id="staff-tier"></select></label><span id="staff-fill"><button id="staff-hire" hidden></button> <button id="staff-auto" hidden title="Electric, and needs no driver. Takes a day in the shop, or two for a gas taxi"></button></span></div>
       <div id="crashed" hidden>
         <div id="crashed-bar"><h4 id="crashed-title"></h4><button id="crashed-replace"></button><button id="crashed-clear" title="Take them all off this list">Remove all</button></div>
-        <div id="crashed-list"><table><thead><tr><th scope="col">Drone</th><th scope="col">Version</th><th scope="col">What happened</th><th scope="col">Where</th><td></td></tr></thead><tbody id="crashed-rows"></tbody></table></div>
+        <div id="crashed-list"><table><thead id="crashed-head"></thead><tbody id="crashed-rows"></tbody></table></div>
       </div>
       <div id="hangar" hidden>
-        <table><thead><tr><th scope="col">Version</th><th scope="col">Drones</th><th scope="col">Max speed</th><th scope="col">Average age</th><th scope="col">Oldest</th><th scope="col">Crash in rain</th><th scope="col">Crash in high wind</th></tr></thead><tbody id="hangar-versions"></tbody></table>
+        <table><thead id="hangar-head"></thead><tbody id="hangar-versions"></tbody></table>
         <div id="hangar-age"><label><input type="number" id="hangar-days" min="0" max="999" step="1"> days old or older</label><button id="hangar-old"></button></div>
         <div id="hangar-bar"><span id="hangar-count"></span><button id="hangar-retire"></button><label>New ones <select id="hangar-version"></select></label><button id="hangar-replace"></button></div>
       </div>
@@ -868,7 +870,7 @@
   <script>
     /* Which map to play: each has its own data and its own saved game. Places the player picked are downloaded once and kept in the browser. */
     const MAPS = { fortworth: { name: "Fort Worth", folder: "", extra: ["places"] }, island: { name: "Lake island", folder: "island/" } };
-    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "lightning", "ice", "maintenance", "orders", "orderlog", "bank", "washes", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "closures", "crowds", "savefile", "staff", "firmware", "hangar", "poach", "manager", "washmanager", "dronemanager", "fleetmanager", "bids", "loans", "donations", "managers", "attendants", "landmarks", "rides", "packages", "game"];
+    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "lightning", "ice", "maintenance", "orders", "orderlog", "bank", "washes", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "closures", "crowds", "savefile", "staff", "firmware", "hangar", "poach", "manager", "washmanager", "dronemanager", "fleetmanager", "bids", "loans", "donations", "managers", "attendants", "landmarks", "rides", "packages", "spacing", "game"];
     let MAP_ID = "fortworth", newPlayer = false;
     /* Add scripts in order, waiting for the last */
     const loadScripts = files => Promise.all(files.map(file => new Promise((done, failed) => {

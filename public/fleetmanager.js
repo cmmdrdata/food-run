@@ -13,7 +13,7 @@ const fleetManager = {
     if (this.hired || !this.mine().length) return;
     this.hired = { ...newManager(who), since: day.elapsed, cost: 0, work: newFleetWork() };
     this.owed = 0;
-    news.add(`🧑‍💼 ${this.hired.name} is now your fleet manager ${starText(this.hired.stars)}, and will find new drivers when yours quit.`);
+    news.add(`🧑‍💼 🚖 ${this.hired.name} is now your fleet manager ${starText(this.hired.stars)}, and will find new drivers when yours quit.`);
     save();
   },
   /* After a second click */
@@ -91,13 +91,13 @@ const fleetManager = {
     $("fleet-manager-report").hidden = !on || !hired;
     if (!on) return;
     const daily = `about $${commas(Math.round(this.income() * payOf(hired)))} a day`;
-    setText("fleet-manager-text", hired ? `🧑‍💼 ${hired.name} finds new drivers for ${part} of what your taxis with drivers take in: ${daily}, $${commas(Math.floor(hired.cost))} so far. You pay the $${COST.driver} for each new driver.`
+    setText("fleet-manager-text", hired ? `🧑‍💼 🚖 ${hired.name} finds new drivers for ${part} of what your taxis with drivers take in: ${daily}, $${commas(Math.floor(hired.cost))} so far. You pay the $${COST.driver} for each new driver.`
       : `🚖 No fleet manager. One takes ${part} of what your taxis with drivers take in${n ? ` (${daily} for 3 stars)` : ""}, and finds a new driver as soon as one quits. More stars means better drivers. You pay the $${COST.driver} for each new driver.`);
     setText("fleet-manager-button", hired ? sure ? "Click again" : "Let go" : "Hire a random fleet manager");
     $("fleet-manager-button").disabled = !hired && !n;
     $("fleet-manager-button").classList.toggle("sure", !!hired && sure);
     if (!hired) return;
-    setText("fleet-manager-title", `📋 How ${hired.name} is doing ${starText(hired.stars)}`);
+    setText("fleet-manager-title", `📋 🧑‍💼 🚖 How ${hired.name} is doing ${starText(hired.stars)}`);
     setText("fleet-manager-from", `Managing for ${manager.time(hired.since)}.`);
     fillRows("fleet-manager-rows", this.rows());
     fillRows("fleet-manager-new", hired.work.list.map(r => [timeAgo(r.at), r.name, `Taxi ${r.taxi}`, [HABITS[r.habit].text, QUIRKS[r.quirk].text].filter(Boolean).join(", ")]));

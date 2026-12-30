@@ -88,7 +88,10 @@ const CarWashes = {
     for (const k in SUPPLIES) {
       const before = w.supplies[k], after = before - cars / SUPPLIES[k].washes;
       w.supplies[k] = after < 1e-6 ? 0 : after;
-      if (before > 0 && !w.supplies[k] && hired) hired.work.ranOut++;
+      if (before > 0 && !w.supplies[k]) {
+        if (!Number.isFinite(w.outAt)) w.outAt = day.elapsed;                        // since when it has been closed
+        if (hired) hired.work.ranOut++;
+      }
     }
   },
   refillCost: (w, what = Object.keys(SUPPLIES)) => Math.ceil(what.reduce((sum, k) => sum + (1 - w.supplies[k]) * SUPPLIES[k].price, 0) - 1e-6),
@@ -100,6 +103,7 @@ const CarWashes = {
     w.earned -= cost;
     w.book[Math.floor(day.hour)][3] += cost;
     for (const k of what || Object.keys(SUPPLIES)) w.supplies[k] = 1;
+    if (!this.closed(w)) w.outAt = null;
     return cost;
   },
   /* Over the last 24 hours */
@@ -142,7 +146,7 @@ const CarWashes = {
     setText("btn-supplies", `🧴 ${n} car wash${n === 1 ? "" : "es"} ${shut ? "closed: no supplies" : `need${n === 1 ? "s" : ""} supplies`}`);
   },
   bookToSave() {
-    return { hour: this.hour, since: this.since, washes: this.list.map(w => ({ ...World.toLatLng(w), supplies: w.supplies, book: w.book, customers: w.customers, taxis: w.taxis, gallons: w.gallons, kwh: w.kwh, owed: w.owed, hush: w.hush || undefined })) };
+    return { hour: this.hour, since: this.since, washes: this.list.map(w => ({ ...World.toLatLng(w), supplies: w.supplies, outAt: w.outAt, book: w.book, customers: w.customers, taxis: w.taxis, gallons: w.gallons, kwh: w.kwh, owed: w.owed, hush: w.hush || undefined })) };
   },
   restoreBook(s) {
     if (!s || !Array.isArray(s.washes)) return;
@@ -155,6 +159,7 @@ const CarWashes = {
       if (Array.isArray(saved.book) && saved.book.length === 24 && saved.book.every(h => Array.isArray(h) && [4, 6].includes(h.length) && h.every(Number.isFinite))) w.book = saved.book.map(h => h.length === 4 ? [...h, 0, 0] : h);
       for (const k of ["customers", "gallons", "kwh", "owed"]) w[k] = +saved[k] || 0;
       w.taxis = +saved.taxis || 0;
+      w.outAt = Number.isFinite(saved.outAt) ? saved.outAt : null;
       if (["low", "closed"].includes(saved.hush)) w.hush = saved.hush;
     }
   },

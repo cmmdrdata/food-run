@@ -12,7 +12,7 @@ const droneManager = {
     this.hired = { ...newManager(who), since: day.elapsed, cost: 0, work: newDroneWork() };
     for (const c of hangar.crashed) delete c.missed;         // a new one looks at all of them again
     this.owed = 0;
-    news.add(`🧑‍💼 ${this.hired.name} now manages your drones ${starText(this.hired.stars)}, and will replace ${percentText(skillOf(this.hired, "replaces"))} of the ones that crash.`);
+    news.add(`🧑‍💼 🚁 ${this.hired.name} now manages your drones ${starText(this.hired.stars)}, and will replace ${percentText(skillOf(this.hired, "replaces"))} of the ones that crash.`);
     save();
   },
   /* After a second click */
@@ -86,13 +86,13 @@ const droneManager = {
     if (!on) return;
     const daily = `about $${commas(Math.round(stats.totals("drone").pay * payOf(hired)))} a day`;
     const first = left.length ? ` ${left.length === 1 ? "One is" : `${left.length} are`} waiting now: up to $${commas(left.reduce((sum, c) => sum + dronePrice(c.version), 0))}.` : "";
-    setText("drone-manager-text", hired ? `🧑‍💼 ${hired.name} manages your drones for ${part} of what they take in: ${daily}, $${commas(Math.floor(hired.cost))} so far. You pay for the new drones.`
+    setText("drone-manager-text", hired ? `🧑‍💼 🚁 ${hired.name} manages your drones for ${part} of what they take in: ${daily}, $${commas(Math.floor(hired.cost))} so far. You pay for the new drones.`
       : `🚁 No drone manager. One takes ${part} of what your drones take in (${daily} for 3 stars), and replaces ${percentText(MANAGER_SKILL.replaces[0])} to ${percentText(MANAGER_SKILL.replaces[4])} of the ones that crash with a new one of the same version, at once. You pay for the drones.${first}`);
     setText("drone-manager-button", hired ? sure ? "Click again" : "Let go" : "Hire a random drone manager");
     $("drone-manager-button").disabled = !hired && !drones.length && !left.length;
     $("drone-manager-button").classList.toggle("sure", !!hired && sure);
     if (!hired) return;
-    setText("drone-manager-title", `📋 How ${hired.name} is doing ${starText(hired.stars)}`);
+    setText("drone-manager-title", `📋 🧑‍💼 🚁 How ${hired.name} is doing ${starText(hired.stars)}`);
     setText("drone-manager-from", `Managing for ${manager.time(hired.since)}.`);
     fillRows("drone-manager-rows", this.rows());
     fillRows("drone-manager-new", hired.work.list.map(r => [timeAgo(r.at), `${droneName(r.now)}, v${r.version}`, `For ${droneName(r.old)}: ${r.cause.includes("lightning") ? "struck by lightning" : `crashed ${r.cause}`}`, `$${commas(r.cost)}`]));

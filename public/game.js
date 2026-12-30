@@ -2168,6 +2168,7 @@ function update(dt) {
   updatePlayer(dt);
   cars.forEach(c => c.update(dt));
   [...drones].forEach(d => { d.update(dt); d.lean(dt); });     // a copy, since a crash removes one
+  spacing.update(dt);
 }
 
 let lastFrame = performance.now();

@@ -273,23 +273,31 @@ const staff = {
     this.draw();
   },
   head() {
-    const sort = this.sort[this.tab], tr = document.createElement("tr");
-    this.columns[this.tab].forEach(([title], i) => {
+    this.headings($("staff-head"), this.columns[this.tab].map(([title]) => title), this.sort[this.tab], true);
+  },
+  /* A row of headings to click. sort: { by: which column, down }, changed by a click. extra: an empty cell at the end, above the buttons */
+  headings(head, titles, sort, extra) {
+    const tr = document.createElement("tr");
+    titles.forEach((title, i) => {
       const th = document.createElement("th"), b = document.createElement("button");
-      th.scope = "col";
+      th.scope = "col"; th.className = "sorts";
       if (sort.by === i) th.ariaSort = sort.down ? "descending" : "ascending";
       b.textContent = title + (sort.by === i ? sort.down ? " ▾" : " ▴" : "");
       b.title = `Sort by ${title.toLowerCase()}`;
       b.onclick = () => {
-        this.sort[this.tab] = { by: i, down: sort.by === i ? !sort.down : i > 0 && !["Battery", "Fuel"].includes(title) };
-        this.head();
+        Object.assign(sort, { by: i, down: sort.by === i ? !sort.down : i > 0 && !["Battery", "Fuel"].includes(title) });
+        this.headings(head, titles, sort, extra);
+        head.querySelectorAll("button")[i].focus();          // the clicked one was replaced
         this.draw();
       };
       th.append(b);
       tr.append(th);
     });
-    tr.append(document.createElement("td"));
-    $("staff-head").replaceChildren(tr);
+    if (extra) tr.append(document.createElement("td"));
+    head.replaceChildren(tr);
+  },
+  sorted(list, value, down) {
+    return list.map(who => [who, value(who)]).sort(([, a], [, b]) => (typeof a === "string" ? a.localeCompare(b) : a - b) * (down ? -1 : 1)).map(([who]) => who);
   },
   /* Rows stay the same elements from one drawing to the next, or a click could fall between two of them */
   draw() {
@@ -305,7 +313,7 @@ const staff = {
     managers.drawLink(tab);
     setText("staff-note", this.notes[tab]());
     $("staff-table").hidden = $("staff-note").hidden = !list.length;
-    const order = list.map(who => [who, value(who)]).sort(([, a], [, b]) => (typeof a === "string" ? a.localeCompare(b) : a - b) * (down ? -1 : 1)).map(([who]) => who);
+    const order = this.sorted(list, value, down);
     for (const who of this.rows.keys()) if (!order.includes(who)) { this.rows.get(who).tr.remove(); this.rows.delete(who); }
     order.forEach((who, i) => {
       const row = this.rows.get(who) || this.addRow(who);

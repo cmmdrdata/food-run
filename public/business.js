@@ -297,7 +297,7 @@ const businesses = {
     Object.assign(b, { owned: false, bought: false, refusedAt: null, earned: 0, till: 0, paid: undefined, level: undefined, managerOwed: 0, chefOwed: 0, chefShare: 0, hush: null, attendant: null, attendantQuit: null, attendantOwed: 0 });
     if (kind === "restaurant") b.chefChanged = true;       // so that its stars and chef are saved
     if (b.mapName !== undefined) b.name = b.mapName;       // back to what the map calls it
-    if (kind === "wash") Object.assign(b, { gallons: 0, kwh: 0, owed: 0, book: newBook(), customers: 0, taxis: 0, supplies: { soap: 1, wax: 1, brushes: 1 } });
+    if (kind === "wash") Object.assign(b, { gallons: 0, kwh: 0, owed: 0, book: newBook(), customers: 0, taxis: 0, supplies: { soap: 1, wax: 1, brushes: 1 }, outAt: null });
     map.drawn = null;
     if (washManager.hired && !washManager.mine().length) {
       news.add(`👋 ${washManager.hired.name} left, as you have no car washes to manage.`);

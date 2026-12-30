@@ -4,13 +4,15 @@
 const MANAGER_LUCK = 0.3;                            // the chance that one who just comes along has 4 or 5 stars
 const USUAL_MANAGER = 3;                             // stars. Everything works as it does without counting them.
 /* What 1 to 5 stars do. yes: times the usual chance that a chef takes the job. wait: times the usual time between two things they do.
-   refill: how low supplies get before they buy more. price: what they pay for supplies, as a share of the usual.
+   refill: what they buy more of when they restock: anything this low. late: hours they leave a car wash closed after it has run out;
+   with 0 they restock as soon as something is that low, so it never closes. price: what they pay for supplies, as a share of the usual.
    replaces: the share of crashed drones they replace. applicants: how many drivers they see before they pick one */
 const MANAGER_SKILL = {
   share: [0.03, 0.04, 0.05, 0.06, 0.07],             // their pay: of the income of what they manage
   yes: [0.6, 0.8, 1, 1.25, 1.6],
   wait: [6, 3, 1, 0.7, 0.4],
   refill: [0.03, 0.08, 0.15, 0.15, 0.15],
+  late: [6, 3, 1, 0, 0],
   price: [1, 1, 1, 0.95, 0.9],
   replaces: [0.6, 0.7, 0.8, 0.9, 1],
   applicants: [1, 2, 3, 4, 5]
@@ -40,7 +42,7 @@ const managers = {
     washes: { icon: "🧽", name: "Car washes", job: "car wash manager", boss: washManager, has: () => washManager.mine().length, needs: "a car wash",
       rivals: () => CarWashes.list.filter(w => !w.owned).map(w => w.name),
       income: () => washManager.mine().reduce((sum, b) => sum + businesses.perDay(b), 0),
-      does: s => MANAGER_SKILL.price[s - 1] < 1 ? `${Math.round((1 - MANAGER_SKILL.price[s - 1]) * 100)}% off supplies` : `Refills at ${Math.round(MANAGER_SKILL.refill[s - 1] * 100)}%` },
+      does: s => MANAGER_SKILL.late[s - 1] ? `Restocks ${MANAGER_SKILL.late[s - 1]}h after running out` : `Never runs out, ${Math.round((1 - MANAGER_SKILL.price[s - 1]) * 100)}% off supplies` },
     drones: { icon: "🚁", name: "Drones", job: "drone manager", boss: droneManager, has: () => drones.length + hangar.crashed.length, needs: "a drone",
       rivals: () => DRONE_RIVALS,
       income: () => stats.totals("drone").pay,
@@ -67,7 +69,7 @@ const managers = {
     boss.hired = null;
     boss.sureUntil = 0;
     this.quits[role] = { name, stars, stayed };
-    news.add(`👋 ${name} quit as your ${job} after ${stayed}!`);
+    news.add(`👋 ${this.roles[role].icon} ${name} quit as your ${job} after ${stayed}!`);
     save();
   },
   /* The warning at the right stays until it is closed, or there is a new one */
@@ -75,8 +77,8 @@ const managers = {
     const list = Object.keys(this.roles).filter(r => this.quits[r] && !this.roles[r].boss.hired), n = list.length;
     $("no-manager").hidden = !n;
     if (!n) return;
-    setText("no-manager-text", `🧑‍💼 ${n === 1 ? `Your ${this.roles[list[0]].job} quit` : `${n} of your managers quit`}`);
-    fillRows("no-manager-rows", list.map(r => { const { name, stars, stayed } = this.quits[r]; return [`${name} ${starText(stars)}`, `${n > 1 ? `${this.roles[r].job}, ` : ""}after ${stayed}`]; }));
+    setText("no-manager-text", `🧑‍💼 ${list.map(r => this.roles[r].icon).join(" ")} ${n === 1 ? `Your ${this.roles[list[0]].job} quit` : `${n} of your managers quit`}`);
+    fillRows("no-manager-rows", list.map(r => { const { name, stars, stayed } = this.quits[r]; return [`${this.roles[r].icon} ${name} ${starText(stars)}`, `${n > 1 ? `${this.roles[r].job}, ` : ""}after ${stayed}`]; }));
   },
 
   fill() {
@@ -116,7 +118,7 @@ const managers = {
     this.fill();
     manager.draw(true); washManager.draw(true); droneManager.draw(true); fleetManager.draw(true);
     fillRows("managers-now", Object.values(this.roles).map(({ icon, name, boss: { hired }, income, does }) => hired
-      ? [`${icon} ${name}`, hired.name, starText(hired.stars), does(hired.stars), manager.time(hired.since), `${percentText(payOf(hired))}: $${commas(Math.round(income() * payOf(hired)))} a day`, `$${commas(Math.floor(hired.cost))}`]
+      ? [`${icon} ${name}`, `🧑‍💼 ${icon} ${hired.name}`, starText(hired.stars), does(hired.stars), manager.time(hired.since), `${percentText(payOf(hired))}: $${commas(Math.round(income() * payOf(hired)))} a day`, `$${commas(Math.floor(hired.cost))}`]
       : [`${icon} ${name}`, "Nobody", "–", "–", "–", "–", "–"]));
     setText("managers-told", this.told);
     for (const [m, tr] of this.rows) if (!this.market.includes(m)) { tr.remove(); this.rows.delete(m); }
@@ -132,7 +134,7 @@ const managers = {
   },
   addRow(m) {
     const tr = document.createElement("tr"), b = document.createElement("button"), role = this.roles[m.role];
-    for (const [text, cls] of [[m.name, ""], [m.place, ""], [`${role.icon} ${role.name}`, ""], [starText(m.stars), "stars"], [role.does(m.stars), ""], [percentText(payOf(m)), ""], [`${Math.round(OFFER_LUCK[m.stars] * 100)}%`, ""]]) {
+    for (const [text, cls] of [[`🧑‍💼 ${role.icon} ${m.name}`, ""], [m.place, ""], [`${role.icon} ${role.name}`, ""], [starText(m.stars), "stars"], [role.does(m.stars), ""], [percentText(payOf(m)), ""], [`${Math.round(OFFER_LUCK[m.stars] * 100)}%`, ""]]) {
       const td = tr.insertCell();
       td.textContent = text; td.className = cls;
     }
@@ -149,7 +151,7 @@ const managers = {
     $("manager-link").hidden = !role;
     if (!role) return;
     const { hired } = role.boss;
-    setText("manager-link-text", hired ? `🧑‍💼 Managed by ${hired.name} ${starText(hired.stars)}` : `🧑‍💼 No ${role.job}`);
+    setText("manager-link-text", hired ? `🧑‍💼 ${role.icon} Managed by ${hired.name} ${starText(hired.stars)}` : `🧑‍💼 ${role.icon} No ${role.job}`);
     setText("manager-link-go", hired ? "See how they're doing" : "Hire one");
   },
   listen() {

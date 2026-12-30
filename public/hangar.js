@@ -49,6 +49,11 @@ const hangar = {
     this.forget(done);
     return done;
   },
+  /* What the two small tables are sorted by, and what each of their columns sorts on */
+  crashSort: { by: 3, down: true }, versionSort: { by: 0, down: false },
+  crashValues: [c => droneName(c.number), c => c.version, c => c.cause.includes("lightning") ? "Struck by lightning" : `Crashed ${c.cause}`, c => c.at, c => c.place],
+  versionValues: [v => v, v => hangar.list(v).length, v => DRONE_KNOTS[v - 1], v => hangar.average(hangar.list(v), d => d.ageDays), v => Math.max(...hangar.list(v).map(d => d.ageDays)),
+    v => hangar.average(hangar.list(v), d => hangar.risk(d, "rain")), v => hangar.average(hangar.list(v), d => hangar.risk(d, "wind"))],
   agoText(c) { const h = Math.max(0, day.elapsed - c.at); return h < 1 ? "Just now" : h < 24 ? `${Math.floor(h)}h ago` : `${Math.floor(h / 24)} day${h < 48 ? "" : "s"} ago`; },
   drawCrashed(on) {
     const list = this.crashed, n = list.length, room = landingSpots() - drones.length, all = list.reduce((sum, c) => sum + dronePrice(c.version), 0);
@@ -60,7 +65,7 @@ const hangar = {
     $("crashed-replace").disabled = cash < all || room < n;
     $("crashed-replace").title = room < n ? `Your bases only have room for ${Math.max(0, room)} more` : cash < all ? `You need $${commas(all - cash)} more` : "";
     for (const [c, row] of this.crashRows) if (!list.includes(c)) { row.tr.remove(); this.crashRows.delete(c); }
-    list.forEach((c, i) => {
+    staff.sorted(list, this.crashValues[this.crashSort.by], this.crashSort.down).forEach((c, i) => {
       const row = this.crashRows.get(c) || this.addCrashRow(c), price = dronePrice(c.version), ago = this.agoText(c);
       if (row.ago.textContent !== ago) row.ago.textContent = ago;
       row.buy.disabled = room < 1 || cash < price;
@@ -78,7 +83,8 @@ const hangar = {
     };
     cell(droneName(c.number), `${c.deliveries} deliver${c.deliveries === 1 ? "y" : "ies"}`);
     cell(`v${c.version}`, "");
-    const ago = cell(c.cause.includes("lightning") ? "Struck by lightning" : `Crashed ${c.cause}`, "");
+    cell(c.cause.includes("lightning") ? "Struck by lightning" : `Crashed ${c.cause}`, "");
+    const ago = tr.insertCell();
     cell(c.place, "");
     const last = tr.insertCell(), buy = document.createElement("button"), remove = document.createElement("button");
     last.className = "do";
@@ -160,6 +166,11 @@ const hangar = {
         percent(this.average(all, d => this.risk(d, "rain"))), percent(this.average(all, d => this.risk(d, "wind")))];
       cells.forEach((td, n) => { if (td.textContent !== String(show[n])) td.textContent = show[n]; });
     });
+    const { by, down } = this.versionSort, rows = $("hangar-versions");
+    staff.sorted(this.checks.map((_, i) => i + 1).filter(v => this.list(v).length), this.versionValues[by], down).forEach((v, i) => {
+      const { tr } = this.checks[v - 1];
+      if (rows.children[i] !== tr) rows.insertBefore(tr, rows.children[i] || null);
+    });
   },
   /* A tick box in front of a drone's name */
   tickBox(d) {
@@ -180,6 +191,8 @@ const hangar = {
       tr.append(th, ...cells);
       return { tr, box, cells };
     });
+    staff.headings($("hangar-head"), ["Version", "Drones", "Max speed", "Average age", "Oldest", "Crash in rain", "Crash in high wind"], this.versionSort);
+    staff.headings($("crashed-head"), ["Drone", "Version", "What happened", "When", "Where"], this.crashSort, true);
     $("hangar-versions").replaceChildren(...this.checks.map(c => c.tr));
     $("hangar-version").replaceChildren(...Array.from({ length: DRONE_VERSIONS }, (_, i) => new Option(`v${i + 1} ($${commas(dronePrice(i + 1))})`, i + 1)));
     $("hangar-version").value = this.version;
