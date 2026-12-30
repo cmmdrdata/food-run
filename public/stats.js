@@ -37,7 +37,7 @@ const stats = {
   doing(c) {
     if (["REPAIR", "TO_SHOP", "TOWED", "UPGRADE"].includes(c.state)) return "repair";
     if (c.service > 0 || c.state === "HOME" || (c instanceof Drone && c.marker.parked && c.marker.battery === "charging")) return "service";
-    return c.state === "SHELTER" ? "rain" : c.state === "IDLE" ? "idle" : "work";
+    return c.state === "SHELTER" || c instanceof Drone && (c.down > 0 || c.tooWindy) ? "rain" : c.state === "IDLE" ? "idle" : "work";
   },
   add(c, what, amount) {
     this.nowUse[kindOf(c)][what] += amount;
@@ -54,6 +54,7 @@ const stats = {
       this.nowUse = emptyUse(); this.hour = h;
     }
     for (const c of [...cars, ...drones]) {
+      if (c.empty) continue;                                 // not waiting for an order: it has no driver
       const does = this.doing(c), t = this.nowUse[kindOf(c)];
       t[does] += dt;
       if (kindOf(c) === "car") this.nowUse[typeOf(c)][does] += dt;
@@ -84,11 +85,16 @@ const stats = {
   /* Profit in a typical day with this many taxis and drones. Orders queue up, are served as fast as the fleet can manage, and
      are lost once customers run out of patience. */
   forecast(carCount, droneCount, pace, busier = 1) {
-    const { car, drone } = pace;
+    const { car } = pace;
+    let { drone } = pace;
     const clear = (CLEAR_SECONDS[0] + CLEAR_SECONDS[1]) / 2 + CLOUD_SECONDS, cycle = clear + (RAIN_SECONDS[0] + RAIN_SECONDS[1]) / 2;
     const perSecond = orders.rushPerMinute / 60 * busier, length = this.daySeconds, start = 4;       // from the quietest hour
     const share = ISLAND && bases.length ? ISLAND_SHARE : 0;           // of orders that only drones can take
     const proof = Math.min(droneCount, drones.filter(d => d.rainproof).length);      // these also fly in the rain
+    // Older versions can't fly in strong wind. Any new drones are v1, and the ones sold first are at the front.
+    const flyable = v => settings.wind.on && WIND_FLYABLE[v] || 1, kept = drones.slice(Math.max(0, drones.length - droneCount));
+    const calm = droneCount ? (kept.reduce((sum, d) => sum + flyable(d.version), 0) + (droneCount - kept.length) * flyable(1)) / droneCount : 1;
+    drone = { ...drone, trips: drone.trips * calm };
     let near = 0, far = 0, profit = 0;
     for (let t = 0; t < length; t += STEP_SECONDS) {
       const wet = settings.rain.on && t % cycle >= clear;
@@ -184,6 +190,7 @@ const stats = {
     if (advice && advice.act) setText("advice", `💡 ${advice.text}`);
     if (!$("upgrades").hidden) this.drawUpgrades(now);
     if ($("report").hidden) return;
+    staff.draw();
     setText("report-advice", advice ? `${advice.act ? "💡 " : ""}${advice.text}.` : "Buy a taxi or a drone to see how it does.");
     const soFar = this.nowUse.time / (this.daySeconds / 24), hours = this.use.filter(Boolean).length + soFar;
     setText("report-period", hours >= 24 ? "Over the last 24 hours on the clock." : `Over the last ${Math.max(1, Math.round(hours))} hour${Math.round(hours) > 1 ? "s" : ""} on the clock.`);
@@ -223,7 +230,7 @@ const stats = {
       $(`more-${kind}`).disabled = n >= list.length;
       setText(`sell-${kind}`, !list.length ? `No ${many} to sell` : `${asking ? "Click again to sell" : "Sell"} ${mixed ? n === 1 ? one : `${n} ${many}` : n === 1 ? `oldest ${one}` : `${n} oldest ${many}`} for $${commas(going.reduce((sum, c) => sum + c.resale, 0))}`);
       $(`sell-${kind}`).classList.toggle("sure", !!asking);
-      const names = going.slice(0, 3).map(c => kind === "car" ? `Taxi ${c.number} (${c.auto ? "self-driving" : c.driver}${c.tier === 1 ? ", electric" : ""})` : `Drone ${c.number}${mixed ? ` v${c.version}` : ""}`);
+      const names = going.slice(0, 3).map(c => kind === "car" ? `Taxi ${c.number} (${c.auto ? "self-driving" : c.empty ? "no driver" : c.driver}${c.tier === 1 ? ", electric" : ""})` : `Drone ${c.number}${mixed ? ` v${c.version}` : ""}`);
       setText(`who-${kind}`, (mixed ? kind === "car" ? "Gas first: " : "Lowest version first: " : "") + names.join(", ") + (n > 3 ? ` and ${n - 3} more` : ""));
     }
   },

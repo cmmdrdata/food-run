@@ -7,8 +7,8 @@ const review = {
   taxis: [], keep: [], at: 0,                              // keep: true, false, or undefined while undecided
 
   start(taxis) {
-    this.driverless = taxis.filter(c => c.auto);             // nobody to decide about: just sold with the rest
-    taxis = taxis.filter(c => !c.auto);
+    this.driverless = taxis.filter(c => c.auto || c.needsDriver);             // nobody to decide about: just sold with the rest
+    taxis = taxis.filter(c => !c.auto && !c.needsDriver);
     if (!taxis.length) return;
     Object.assign(this, { taxis: [...taxis], keep: [], at: 0 });
     $("review").hidden = false;

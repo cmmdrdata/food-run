@@ -108,7 +108,7 @@ const ice = {
     setText("ice-text", { warning: `🧊 Ice storm in ${time}`, sleet: `🌨️ Sleet, ${time} left. ${rain.groundedText()}`,
       icy: `🧊 Icy roads for ${time}. Drones can fly`, thaw: `🌤️ Ice melting, ${time} left` }[this.phase]);
     for (const c in ICE_CHOICES) $(`ice-${c}`).setAttribute("aria-pressed", String(this.choice === c));
-    const n = cars.filter(c => !c.auto && (ice.choice === "all" || (ice.choice === "careful" && c.habit === "careful"))).length;
+    const n = cars.filter(c => !c.auto && !c.needsDriver && (ice.choice === "all" || (ice.choice === "careful" && c.habit === "careful"))).length;
     setText("ice-count", cars.length ? `${n} of ${cars.length} taxis on the road` : "You have no taxis to worry about");
   },
   /* Called once by game.js when everything has loaded */

@@ -6,7 +6,16 @@ const WIND_MAX_SLOWDOWN = 0.7;             // a dead-on headwind at the limit le
 const HIGH_WIND_MPH = 30, HIGH_WIND_OVER_MPH = 20;     // a spell of high wind starts at the first and ends below the second
 const WIND_MAX_BOOST = 0.5;                // a dead-on tailwind at the limit gives 150% speed
 
+/* Drones of these versions can't fly in wind at or over this share of the maximum in the settings. The rest fly in any wind. */
+const WIND_LIMITS = { 1: 0.6, 2: 0.7 };
+const CALM_SECONDS = 3;                    // how long it has to stay below that before they take off again
+const WIND_FLYABLE = { 1: 0.5, 2: 0.62 };  // share of the time they can fly, measured by playing the wind below for days; the same for any maximum
+
 const wind = {
+  calm: { 1: Infinity, 2: Infinity },      // seconds since the wind was last too strong for each version
+  tooStrong(version) { return settings.wind.on > 0 && this.calm[version] < CALM_SECONDS; },
+  /* The most a drone can fly in, in mph, or null for any wind */
+  limitOf: version => WIND_LIMITS[version] ? WIND_LIMITS[version] * settings.wind.max : null,
   heading: Math.random() * 2 * Math.PI, mph: 0,
   base: 0, targetHeading: 0, targetShare: 0, changeIn: 0,
   high: false,
@@ -14,7 +23,7 @@ const wind = {
 
   /* Returns true at the moment a spell of high wind starts. */
   update(dt) {
-    if (!settings.wind.on) { this.mph = this.base = 0; this.high = false; return false; }
+    if (!settings.wind.on) { this.mph = this.base = 0; this.high = false; this.calm = { 1: Infinity, 2: Infinity }; return false; }
     const max = settings.wind.max;
     this.changeIn -= dt;
     if (this.changeIn <= 0) {
@@ -36,6 +45,7 @@ const wind = {
     this.gustAge += dt;
     const gust = this.gustAge < this.gustLength ? Math.sin(Math.PI * this.gustAge / this.gustLength) * this.gustPower : 0;
     this.mph = Math.min(max, this.base * (1 + gust));
+    for (const v in WIND_LIMITS) this.calm[v] = this.mph >= this.limitOf(v) ? 0 : this.calm[v] + dt;
     if (this.high) { this.high = this.mph >= HIGH_WIND_OVER_MPH; return false; }
     return this.high = this.mph >= HIGH_WIND_MPH;
   },
@@ -63,5 +73,8 @@ const wind = {
     $("wind-level").style.width = `${share * 100}%`;
     $("wind-level").style.background = this.mph < 15 ? "#22c55e" : this.mph < HIGH_WIND_MPH ? "#f59e0b" : "#ef4444";
     setText("wind-max", settings.wind.max);
+    const down = drones.filter(d => d.tooWindy), kinds = [1, 2].filter(v => down.some(d => d.version === v)).map(v => `v${v}`).join(" and ");
+    $("wind-grounded").hidden = !down.length;
+    if (down.length) setText("wind-grounded", `🚁 Too windy for ${kinds}: ${down.length} drone${down.length === 1 ? "" : "s"} can't fly`);
   }
 };

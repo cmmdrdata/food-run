@@ -129,12 +129,13 @@ const goal = { dish: null, wait: null, state: "PICKUP", pos: null, marker: null 
 
 // --- Saving ---
 function save() {
+  if (savefile.leaving) return;
   const places = list => list.map(b => ({ ...World.toLatLng(b), name: b.name }));
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       cash, gross, expenses, deliveries, fuel: player.fuel, hour: day.hour,
       elapsed: day.elapsed, priceLevel: businesses.level, cars: cars.length, drones: drones.length, taxiHouses: cars.map(c => c.house.id),
-      drivers: cars.map(c => ({ ...c.driverInfo, tier: c.tier, unbilled: Math.round(c.unbilled), number: c.number, born: c.born, place: garages.indexOf(c.home) })), bench,
+      drivers: cars.map(c => ({ ...c.driverInfo, empty: c.empty || undefined, leaving: c.leaving || undefined, tier: c.tier, unbilled: Math.round(c.unbilled), number: c.number, born: c.born, place: garages.indexOf(c.home) })), bench,
       droneInfo: drones.map(d => ({ number: d.number, born: d.born, place: bases.indexOf(d.home), version: d.version, due: d.due, upgradeLeft: Math.round(d.upgradeLeft) })),
       bases: places(bases), garages: places(garages), businesses: businesses.toSave(), chefs: chefs.toSave(),
       wear: { cars: cars.map(c => Math.round(c.wear)), drones: drones.map(d => Math.round(d.wear)) },
@@ -194,21 +195,30 @@ function startPlacing(kind, text) {
 }
 
 let buyTier = 0;                      // picked next to the button: its place in TAXI_TIERS
+let carFor = null;                    // a taxi for one of the drivers waiting, from the report: { who, tier }
+const tierToBuy = () => carFor ? carFor.tier : buyTier;
+function buyCarFor(who, tier) {
+  if (placing) stopPlacing();
+  carFor = { who, tier };
+  buyCar();
+}
 function buyCar() {
   if (placing === "garage") { stopPlacing(); return; }        // a second click on the button
-  const price = Car.priceOf(buyTier);
+  const tier = tierToBuy(), price = Car.priceOf(tier);
   if (cash < price) return;
   if (cars.length >= garages.length * CARS_PER_GARAGE) {
     startPlacing("garage", "🏬 Click ANYWHERE on the map to place your Garage for the new Car! Yours are yellow, the best spots are pink. Esc to cancel.");
     return;
   }
   cash -= price;
-  const driverless = buyTier === 2, waiting = driverless ? null : bench.shift();      // drivers go on waiting for a taxi they can drive
+  const driverless = tier === 2, at = carFor ? Math.max(0, bench.indexOf(carFor.who)) : 0, [waiting] = driverless ? [] : bench.splice(at, 1);
+  carFor = null;
+       // drivers go on waiting for a taxi they can drive
   if (driverless) addCar(undefined, { ...NO_DRIVER, tier: 2, born: day.elapsed });
   else if (waiting) {
-    addCar(waiting.house, { ...waiting, tier: buyTier, born: day.elapsed, record: { ...waiting.record, breakdowns: 0 } });     // breakdowns are the old taxi's
+    addCar(waiting.house, { ...waiting, tier, born: day.elapsed, record: { ...waiting.record, breakdowns: 0 } });     // breakdowns are the old taxi's
     news.add(`🚖 ${waiting.name} is back at work in Taxi ${cars.at(-1).number}.`, cars.at(-1).marker);
-  } else addCar(undefined, { tier: buyTier, born: day.elapsed });
+  } else addCar(undefined, { tier, born: day.elapsed });
   sortCars();
   stats.drawn = 0;
   save();
@@ -219,7 +229,7 @@ function addCar(houseId, driver) {
   cars.push(new Car(home, houseId, driver));
   restoreAge(cars.at(-1), driver);
   const c = cars.at(-1);
-  if (c.auto && ice.cold) { c.pos = c.marker.pos = c.spot; c.goIdle(); c.marker.parked = true; }     // a game loaded during an ice storm: already parked
+  if (c.empty || c.auto && ice.cold) { c.pos = c.marker.pos = c.spot; c.goIdle(); c.marker.parked = true; }     // nobody to drive it, or a game loaded during an ice storm: already parked
 }
 /* Number and age of a vehicle from a saved game. Older saves have no ages: count those vehicles as a few days old. */
 const UNKNOWN_AGE_DAYS = 5;
@@ -343,7 +353,30 @@ function sellTaxis(taxis, keepDrivers) {
   bench.push(...keepDrivers.filter(c => cars.includes(c)).map(c => ({ ...c.driverInfo, house: c.house.id })));
   sell(cars, taxis);
 }
-function stopPlacing() { if (placing) { placing = null; setText("controls-text", HINT); } }
+/* Drivers who quit, and those waiting taking the taxis that need somebody */
+const turnover = {
+  update(dt) {
+    for (const c of cars) {
+      if (c.auto) continue;
+      if (c.needsDriver) {
+        const next = bench.shift();
+        if (next) {
+          c.seat(next);
+          news.add(`🚖 ${c.driver} is back at work in Taxi ${c.number}.`, c.marker);
+          save();
+        } else if (c.leaving && c.state === "IDLE" && c.marker.parked) c.vacate();
+      } else if (Math.random() < dt / day.seconds / DRIVER_STAYS_DAYS) c.quit();
+    }
+  },
+  need: () => cars.filter(c => !c.auto && c.needsDriver),
+  hireAll() { for (const c of this.need()) c.fireDriver(); },
+  draw() {
+    const n = this.need().length;
+    $("btn-driver").hidden = !n;
+    setText("btn-driver", `🧑‍✈️ ${n} need${n === 1 ? "s" : ""} a driver`);
+  }
+};
+function stopPlacing() { carFor = null; if (placing) { placing = null; setText("controls-text", HINT); } }
 /* A garage by itself. One also comes free with a taxi that has no room in the others: see buyCar */
 function buyGarage() {
   if (placing === "garage") { stopPlacing(); return; }
@@ -475,7 +508,7 @@ function placeAt(pos) {
   placing = null;
   setText("controls-text", HINT);
   // Cash can drop (refuel, recharge) between pressing the button and clicking the map.
-  if (cash < (kind === "base" ? COST.base : garageOnly ? COST.garage : Car.priceOf(buyTier))) {
+  if (cash < (kind === "base" ? COST.base : garageOnly ? COST.garage : Car.priceOf(tierToBuy()))) {
     setText("controls-text", "💸 Not enough cash for that any more.");
     return;
   }
@@ -866,7 +899,9 @@ class Car extends Courier {
       driver: driver.name || newDriverName(takenNames()),
       meters: driver.meters || 0,           // driven by this driver, ever
       habit: HABITS[driver.habit] ? driver.habit : newHabit(),
-      record: { crashes: 0, tickets: 0, fines: 0, breakdowns: 0, ...driver.record }
+      record: { crashes: 0, tickets: 0, fines: 0, breakdowns: 0, ...driver.record },
+      leaving: !!driver.leaving,            // the driver has quit, and is bringing the taxi home first
+      empty: !!driver.empty                 // no driver: parked until one is hired
     });
     this.warnings = driver.warnings || 0;
     this.warnedAt = Number.isFinite(driver.warnedAt) ? driver.warnedAt : null;    // hours on the game clock
@@ -884,7 +919,8 @@ class Car extends Courier {
     Object.assign(this.look.normal, Car.colours(this.tier));
     Object.assign(this.marker, Car.colours(this.tier));
     if (!this.auto) return;
-    bench.push({ ...this.driverInfo, house: this.house.id });
+    if (!this.empty && !this.leaving) bench.push({ ...this.driverInfo, house: this.house.id });
+    this.empty = this.leaving = false;
     Object.assign(this, { driver: NO_DRIVER.name, habit: NO_DRIVER.habit, driverAge: 0, dependents: 0, warnings: 0, warnedAt: null, pulledOver: 0,
       meters: 0, record: { crashes: 0, tickets: 0, fines: 0, breakdowns: this.record.breakdowns } });
     map.removeMarker(this.police);
@@ -919,22 +955,45 @@ class Car extends Courier {
   /* Let the driver go. A new one, with their own name, habits and home, takes over the same taxi and whatever it was doing. */
   fireDriver() {
     if (cash < COST.driver) return;
-    const old = this.driver;
+    const old = this.empty ? null : this.driver;
     payExpense(COST.driver);
-    this.driver = newDriverName(takenNames());
-    this.habit = newHabit();
-    this.driverAge = newDriverAge(this.habit);
-    this.dependents = newDependents(this.habit);
-    this.warnings = 0;
-    this.warnedAt = null;
-    this.record = { crashes: 0, tickets: 0, fines: 0, breakdowns: this.record.breakdowns };    // breakdowns are the taxi's
-    this.meters = this.done = this.earned = 0;
-    this.house = taxiHouse(this.home);
-    this.spot = this.parkingSpot();
-    if (this.state === "IDLE") { this.unpark(); this.goIdle(); }
-    news.add(`👋 ${old} was fired. ${this.driver} now drives Taxi ${this.number}.`);
+    this.seat();
+    news.add(old ? `👋 ${old} was fired. ${this.driver} now drives Taxi ${this.number}.` : `🧑‍✈️ ${this.driver} now drives Taxi ${this.number}.`, this.marker);
     save();
   }
+  /* Put someone behind the wheel: a driver who was waiting, or somebody new */
+  seat(who = {}) {
+    const habit = HABITS[who.habit] ? who.habit : newHabit();
+    Object.assign(this, { empty: false, leaving: false, driver: who.name || newDriverName(takenNames()), habit,
+      driverAge: Number.isInteger(who.age) ? who.age : newDriverAge(habit), dependents: Number.isInteger(who.dependents) ? who.dependents : newDependents(habit),
+      warnings: who.warnings || 0, warnedAt: Number.isFinite(who.warnedAt) ? who.warnedAt : null, meters: who.meters || 0, done: 0, earned: 0,
+      record: { crashes: 0, tickets: 0, fines: 0, ...who.record, breakdowns: this.record.breakdowns } });      // breakdowns are the taxi's
+    this.house = taxiHouse(this.home, who.house);
+    this.spot = this.parkingSpot();
+    if (this.state === "IDLE") { this.unpark(); this.goIdle(); }
+  }
+  /* The driver has had enough. One who is waiting takes over on the spot; otherwise they finish this delivery and park the taxi at home. */
+  quit() {
+    const old = this.driver, next = bench.shift();
+    if (next) {
+      this.seat(next);
+      news.add(`👋 ${old} quit. ${this.driver}, who was waiting, now drives Taxi ${this.number}.`, this.marker);
+    } else {
+      this.leaving = true;
+      news.add(`👋 ${old} quit. Taxi ${this.number} needs a new driver: hire one from its card or the 📊 report.`, this.marker);
+      if (this.state === "PICKUP" && this.service <= 0 && !this.pulledOver) { this.returnOrder(); super.goIdle(); }
+    }
+    save();
+  }
+  /* Parked, and the driver who quit has gone */
+  vacate() {
+    Object.assign(this, { empty: true, leaving: false, driver: "No driver", habit: "steady", driverAge: 0, dependents: 0, warnings: 0, warnedAt: null, meters: 0,
+      record: { crashes: 0, tickets: 0, fines: 0, breakdowns: this.record.breakdowns } });
+    save();
+  }
+  get needsDriver() { return this.empty || this.leaving; }
+  /* No new orders for it */
+  get staysPut() { return this.needsDriver || ice.staysHome(this); }
   /* On the driveway of the taxi's own house */
   parkingSpot() {
     if (this.auto) {                                          // at its garage, side by side
@@ -950,13 +1009,13 @@ class Car extends Courier {
   }
   /* No orders: fill up first if the tank isn't full, then head home */
   goIdle() {
-    if (this.runs < this.rules.runs && !ice.staysHome(this)) this.goHome(); else super.goIdle();
+    if (this.runs < this.rules.runs && !this.staysPut) this.goHome(); else super.goIdle();
   }
   // --- Ice storms: drivers told to stay home finish the delivery they are on, then park until the ice is gone ---
-  get available() { return super.available && !ice.staysHome(this); }
-  get wantsEarlyRepair() { return super.wantsEarlyRepair && !ice.staysHome(this); }
+  get available() { return super.available && !this.staysPut; }
+  get wantsEarlyRepair() { return super.wantsEarlyRepair && !this.staysPut; }
   nextPickup(order) {
-    if (!ice.staysHome(this)) { super.nextPickup(order); return; }
+    if (!this.staysPut) { super.nextPickup(order); return; }
     if (order) orders.add(order);
     super.goIdle();
   }
@@ -1069,6 +1128,7 @@ class Car extends Courier {
   }
 }
 
+const WIND_LANDING_SECONDS = 2, WIND_GIVE_UP_SECONDS = 10;      // to come down or go up when it is too windy; on the ground before leaving an order for others
 const LANDED = { size: 5, zoomRange: [5, 40] };     // drones on the pad are drawn small enough to sit side by side
 
 class Drone extends Courier {
@@ -1085,6 +1145,7 @@ class Drone extends Courier {
   get boost() { return DRONE_BOOST ** (this.version - 1); }
   get rainproof() { return this.version >= RAINPROOF; }
   get grounded() { return rain.falling && (rain.sleet || !this.rainproof); }
+  get tooWindy() { return wind.tooStrong(this.version); }
   get planned() { return this.version + this.due; }        // once its upgrades are done
   get price() { return dronePrice(this.planned); }          // with its upgrades
 
@@ -1153,6 +1214,7 @@ class Drone extends Courier {
     const landing = this.landing;
     if (this.at) {
       if (landing && this.pad === this.at) return false;                  // staying: at most moving over to another spot
+      if (this.tooWindy) { this.waitingTo = "take off"; return true; }
       if (!runway.ask(this.at, this, dt)) { this.waitingTo = "take off"; return true; }
       if (!landing) this.pad = null;                                      // its place is free now
       this.at = null;
@@ -1211,12 +1273,34 @@ class Drone extends Courier {
       this.goUpgrade();
       return;
     }
-    if (!this.grounded) { super.nextPickup(order); return; }
+    if (!this.grounded && !this.tooWindy) { super.nextPickup(order); return; }
     if (order) orders.add(order);
-    this.takeShelter();
+    if (this.grounded) this.takeShelter(); else this.goIdle();
   }
-  get available() { return super.available && !this.grounded && !this.due; }
-  get wantsEarlyRepair() { return super.wantsEarlyRepair && !this.grounded; }
+  get available() { return super.available && !this.grounded && !this.tooWindy && !this.down && !this.due; }
+  get wantsEarlyRepair() { return super.wantsEarlyRepair && !this.grounded && !this.tooWindy; }
+
+  // --- Too much wind for a v1 or v2: land right there, wait for it to drop, then carry on ---
+  down = 0; downFor = 0;                                   // 0 in the air to 1 on the ground, and seconds there
+  /* True while it is landing, on the ground or taking off again */
+  sitOut(dt) {
+    if (!this.down) {                                      // finish a pickup, a drop-off or a landing at the base, and get off the water first
+      if (!this.tooWindy || !this.flying || this.pause > 0 || this.cleared || inWater(this.pos)) return false;
+      this.downFor = 0;
+    }
+    this.waitingTo = null;
+    this.marker.hovering = false;
+    if (this.v > this.fullSpeed * 0.05) { this.move(dt, this.v ** 2 * RAMP_SECONDS / 2 / this.fullSpeed); this.down = this.down || 0.01; return true; }      // slow down
+    this.v = 0;
+    this.down = Math.min(1, Math.max(0, this.down + (this.tooWindy ? dt : -dt) / WIND_LANDING_SECONDS));
+    this.marker.landed = this.down >= 1;
+    if (this.marker.landed) {
+      this.marker.spotlight = 0;
+      this.downFor += dt;
+      if (this.state === "PICKUP" && this.downFor > WIND_GIVE_UP_SECONDS) { this.returnOrder(); this.goIdle(); }      // someone else can fetch it
+    } else this.marker.hovering = true;
+    return this.down > 0;
+  }
   goIdle() { this.topUp = 0; this.claimPad(); super.goIdle(); }
   unpark() {
     super.unpark();
@@ -1263,7 +1347,7 @@ class Drone extends Courier {
   }
   /* Called when a spell of high wind starts: a few of the drones in the air will be blown down. */
   windRises() { this.windCrashIn = this.flying && Math.random() * 100 < this.crashChance("wind") ? Math.random() * 6 : null; }
-  get flying() { return !this.at && !this.marker.parked && this.service <= 0 && this.state !== "REPAIR"; }
+  get flying() { return !this.at && !this.marker.landed && !this.marker.parked && this.service <= 0 && this.state !== "REPAIR"; }
   crash(cause = rain.sleet ? "in the sleet" : "in the rain") {
     if (this.hasOrder) this.returnOrder();
     stats.add(this, "crashed", this.price / COST.drone);      // counted in new drones
@@ -1307,7 +1391,7 @@ class Drone extends Courier {
   update(dt) {
     this.touchDown();
     if (!this.grounded || this.marker.parked) this.crashIn = null;
-    if (this.crashIn !== null && (this.crashIn -= dt) <= 0) { this.crash(); return; }
+    if (this.crashIn !== null && !this.marker.landed && (this.crashIn -= dt) <= 0) { this.crash(); return; }
     if (this.windCrashIn && (this.windCrashIn -= dt) <= 0) {
       this.windCrashIn = null;
       if (this.flying) { this.crash("in high wind"); return; }
@@ -1316,6 +1400,7 @@ class Drone extends Courier {
       this.marker.battery = this.plugged ? "charging" : "low";
       if (!this.plugged) return;                           // waiting for a charger, or for the base to be working
     }
+    if (this.sitOut(dt)) return;
     this.marker.hovering = false;
     if (this.mustWait(dt)) { this.marker.hovering = !this.at && !this.v; return; }
     if (!this.pad && this.service <= 0 && (["HOME", "IDLE", "UPGRADE"].includes(this.state) || (this.state === "SHELTER" && this.grounded))) {
@@ -1445,6 +1530,7 @@ function updateHUD() {
   show("btn-base", cash >= COST.base && drones.length >= DRONES_FOR_BASE);
   show("btn-business", cash >= COST.business);
   businesses.draw();
+  turnover.draw();
   jobs.draw();
 
   wind.draw();
@@ -1531,6 +1617,7 @@ function update(dt) {
   chargers.update();
   businesses.update(dt);
   jobs.update(dt);
+  turnover.update(dt);
   if (wind.update(dt)) drones.forEach(d => d.windRises());
   if (rain.update(dt)) {
     drones.forEach(d => d.recall());
@@ -1647,6 +1734,7 @@ function upgradeRow(box, v, title, list, upgrade) {
 for (let v = 1; v < DRONE_VERSIONS; v++) upgradeRow($("upgrade-rows"), v, `v${v} → <b>v${v + 1}</b>, $${upgradeCost(v)} each`, n => stats.toUpgrade(v, n), upgradeDrones);
 for (const t of [0, 1]) upgradeRow($("upgrade-taxi-rows"), `taxi${t}`, `${t ? "Electric" : "Gas"} → <b>${TAXI_TIERS[t + 1].name}</b>, $${TAXI_TIERS[t + 1].cost} each`, n => stats.taxisToUpgrade(t, n), upgradeTaxis);
 $("btn-upgrade-taxis").onclick = () => showUpgrades($("upgrades").hidden);
+$("btn-driver").onclick = () => { showReport(true); staff.show("drivers"); };
 $("btn-chef").onclick = () => {                              // each click goes to the next one
   const need = businesses.list.filter(b => b.chefGone);
   if (need.length) tooltip.goTo(need[(need.indexOf(tooltip.pinned) + 1) % need.length]);
@@ -1664,7 +1752,7 @@ for (const kind in KINDS) {
     const n = stats.sellCount(kind), sure = stats.confirming;
     if (kind === "car") {
       const going = cars.slice(0, n);
-      if (going.some(c => !c.auto)) { review.start(going); return; }
+      if (going.some(c => !c.auto && !c.needsDriver)) { review.start(going); return; }
     }      // decide about the drivers first
     if (n > 1 && !(sure && sure.kind === kind && sure.n === n && performance.now() < sure.until)) {     // there is no undo: ask first
       stats.confirming = { kind, n, until: performance.now() + 5000 };
@@ -1692,6 +1780,8 @@ businesses.listen();
 jobs.listen();
 review.listen();
 ice.listen();
+savefile.listen();
+staff.listen();
 for (const id in MAPS) {
   const btn = document.createElement("button");
   btn.textContent = MAPS[id].name;
@@ -1705,7 +1795,7 @@ for (const id in MAPS) {
   $("map-choices").append(btn);
 }
 if (ISLAND) $("attribution").textContent = "Made-up map";
-$("btn-hire").onclick = buyCar;
+$("btn-hire").onclick = () => { if (placing !== "garage") carFor = null; buyCar(); };
 TAXI_TIERS.forEach((t, i) => $("taxi-tier").add(new Option(t.name[0].toUpperCase() + t.name.slice(1), i)));
 try { buyTier = Math.min(TAXI_TIERS.length - 1, Math.max(0, localStorage.getItem("food_run_buy_tier") | 0)); } catch (e) { /* gas */ }
 $("taxi-tier").value = buyTier;

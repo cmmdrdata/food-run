@@ -16,7 +16,7 @@ function paintSpotlight(g, strength) {
 const DRONE_COLOURS = ["#e8ebef", "#7dd3fc", "#fbbf24", "#c084fc"];      // by version
 function paintDrone(g, m, now) {
   if (m.spotlight > 0 && sky.darkness > 0.01) paintSpotlight(g, m.spotlight);
-  const spinning = m.battery !== "charging" && !m.parked;
+  const spinning = m.battery !== "charging" && !m.parked && !m.landed;
   const lift = spinning ? 9 : 2;                // shadow sits further away in flight
   const rotors = [[-30, -28], [30, -28], [-30, 28], [30, 28]];
   const circle = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); };

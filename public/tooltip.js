@@ -93,20 +93,22 @@ function courierInfo(c) {
   else if (c.state === "PICKUP") status = `Picking up ${dish}${c.place.name ? ` from ${c.place.name}` : ""}`;
   else if (c.state === "DELIVERY") status = `Delivering ${dish}${c.to ? ` to ${ISLAND.name}` : ""}`;
   else if (c.state === "HOME") status = isDrone ? "Returning to base to charge" : c.runs > 0 ? `No orders, off to ${c.electric ? "charge" : "fill up with gas"}` : c.electric ? "Heading to a charger" : "Heading to a gas station";
-  else if (c.state === "IDLE") status = !isDrone && ice.staysHome(c) ? (parked ? "Parked at home until the ice melts" : "Heading home before it gets worse") : parked ? `Parked at ${homeName(c)}, no orders` : isDrone ? "No orders, returning to the base" : "No orders, heading home";
+  else if (c.state === "IDLE") status = c.empty ? "Parked: needs a driver" : c.leaving ? "The driver quit, and is parking it at home" : !isDrone && ice.staysHome(c) ? (parked ? "Parked at home until the ice melts" : "Heading home before it gets worse") : parked ? `Parked at ${homeName(c)}, no orders` : isDrone ? "No orders, returning to the base" : "No orders, heading home";
   else if (c.state === "TOWED") status = c.wreckLeft > 0 ? `${c.towedFor === "breakdown" ? "Broken down" : `Crashed ${c.crashCause || "in the rain"}`}, waiting for a tow` : "Being towed to the repair shop";
   else if (c.state === "REPAIR") status = c.repairLeft > 0 ? `In the repair shop, ${minutes(Math.ceil(c.repairLeft))} left` : `Fixed, waiting for $${c.bill}`;
   else if (c.state === "UPGRADE") status = parked ? `Being upgraded to v${c.version + 1}, ${minutes(Math.max(1, Math.ceil(c.upgradeLeft)))} left` : "Flying to the base for an upgrade";
   else if (c.state === "TO_SHOP") status = "Heading to the repair shop";
   else status = (parked ? `Waiting out the ${rain.sleet ? "sleet" : "rain"}` : `Flying home from the ${rain.sleet ? "sleet" : "rain"}`) + (c.undelivered ? ` with ${dish}` : "");
   if (isDrone && c.waitingTo) status = `Waiting for its turn to ${c.waitingTo}`;
-  if (isDrone && c.circling) status = "Circling: every base is full";
+  if (isDrone && c.down) status = c.marker.landed ? (c.tooWindy ? "On the ground until the wind drops" : "Wind has dropped, taking off") : c.tooWindy ? "Too windy: landing for safety" : "Wind has dropped, taking off";
+  else if (isDrone && c.tooWindy && !c.flying && (c.waitingTo || c.state === "IDLE")) status = "Too windy to take off";
+  else if (isDrone && c.circling) status = "Circling: every base is full";
   const level = c.service > 0 ? 1 - c.service / SERVICE_SECONDS
     : (c.runs + (["SHELTER", "IDLE", "UPGRADE"].includes(c.state) && c.runs < max ? c.topUp : 0)) / max;
   const atRed = !isDrone && c.walker.atRed && c.service <= 0 && c.pause <= 0;
   if (c.pulledOver) status = "Pulled over for speeding";
   if (atRed) status += " (red light)";
-  const still = atRed || !!c.waitingTo || c.state === "REPAIR" || c.pulledOver > 0 || (c.state === "TOWED" && c.wreckLeft > 0) || c.service > 0 || c.pause > 0 || parked;
+  const still = atRed || !!c.waitingTo || c.down > 0 || c.state === "REPAIR" || c.pulledOver > 0 || (c.state === "TOWED" && c.wreckLeft > 0) || c.service > 0 || c.pause > 0 || parked;
   return {
     title: isDrone ? `🚁 Drone ${c.number} · v${c.version}` : `🚖 Taxi ${c.number}${c.auto ? " · Self-driving" : c.electric ? " · Electric" : ""}`,
     status, taxi: isDrone || c.auto ? null : c, drone: isDrone ? c : null, car: isDrone ? null : c,
@@ -115,10 +117,10 @@ function courierInfo(c) {
       ["Distance to go", still && !atRed ? "–" : miles(metresLeft(c.walker))],
       ["Speed", still ? "Stopped" : isDrone ? speedText(c.rules.speed * c.boost, c.weatherFactor, "headwind", "tailwind")
         : speedText(c.rules.speed, c.weatherFactor, slowRoads(), "speeding")],
-      ...(isDrone ? [] : [...(c.electric ? [["Runs on", `Electricity, ${KWH_PER_MILE * 1000} Wh a mile`]] : []), ...(c.auto ? [] : [["Driver's age", c.driverAge]]), ["Driving style", HABITS[c.habit].text], ["Record", recordText(c.record)], ...(c.auto ? [["Parks at", c.home.name || "Its garage"]] : [["Warnings", c.warnings], ["Dependents", c.dependents], ["Home", addressOf(c.house, c.house.stop)]]), ["Miles driven", (c.meters / 1609.34).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })]]),
+      ...(isDrone ? [] : [...(c.electric ? [["Runs on", `Electricity, ${KWH_PER_MILE * 1000} Wh a mile`]] : []), ...(c.auto || c.empty ? [] : [["Driver's age", c.driverAge]]), ...(c.empty ? [] : [["Driving style", HABITS[c.habit].text]]), ["Record", recordText(c.record)], ...(c.auto ? [["Parks at", c.home.name || "Its garage"]] : c.empty ? [["Parked at", addressOf(c.house, c.house.stop)]] : [["Warnings", c.warnings], ["Dependents", c.dependents], ["Home", addressOf(c.house, c.house.stop)]]), ["Miles driven", (c.meters / 1609.34).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })]]),
       ...(isDrone && c.due ? [["Upgrading to", `v${c.planned}${c.state === "UPGRADE" ? "" : ", after this trip"}`]] : []),
       ["Deliveries", c.done], ["Earned", `$${commas(c.earned)}`],
-      [isDrone ? "Age" : "Taxi's age", c.ageDays < 1 ? "New today" : `${Math.floor(c.ageDays)} day${c.ageDays < 2 ? "" : "s"}`], ...(isDrone ? [["Crash risk", `${c.rainproof ? "None in rain" : `${percent(c.crashChance("rain"))} a shower`}, ${percent(c.crashChance("wind"))} a high wind`]] : []), ["Would sell for", `$${c.resale}`],
+      [isDrone ? "Age" : "Taxi's age", c.ageDays < 1 ? "New today" : `${Math.floor(c.ageDays)} day${c.ageDays < 2 ? "" : "s"}`], ...(isDrone ? [["Flies in", wind.limitOf(c.version) ? `Wind under ${Math.round(wind.limitOf(c.version))} mph` : "Any wind"], ["Crash risk", `${c.rainproof ? "None in rain" : `${percent(c.crashChance("rain"))} a shower`}, ${percent(c.crashChance("wind"))} a high wind`]] : []), ["Would sell for", `$${c.resale}`],
       ["Next repair", c.wear >= c.rules.repair * 3600 ? "Due now" : `In ${Math.ceil(c.rules.repair * 60 - c.wear / 60)} min of work${c.wear >= NEARLY_DUE * c.rules.repair * 3600 ? ", or tonight" : ""}`]
     ]
   };
@@ -192,6 +194,7 @@ function homeInfo(home, stop, dish, by) {
   const { pause } = by || player, { wait } = by || goal;
   let status = "Waiting for delivery", eta = etaText(by, stop);
   if (pause > 0) { status = "Food is at the door"; eta = "Now"; }
+  else if (by && by.down) { status = "Delayed by wind"; eta = "After the wind drops"; }
   else if (sheltering) { const what = rain.sleet ? "sleet" : "rain"; status = `Delayed by ${what}`; eta = `After the ${what}`; }
   return {
     title: `🏠 ${addressOf(home, stop)}`, status,
@@ -287,7 +290,7 @@ function houseAt(sx, sy) {
   return {
     house: best.id, pos: { x: best.x, y: best.y }, size: 20 * START_SCALE, zoomRange: [0, Infinity],
     info: () => ({ title: `🏠 ${addressOf({ id: best.id }, Homes.kerbOf(best))}`, status: "No order right now", rows: [...(isIslandHome(best.id) ? [["Deliveries", "Drones only"]] : []), ...zipRow({ id: best.id }),
-      ...cars.filter(c => !c.auto && c.house.id === best.id).flatMap(c => [["Home of", c.driver], ["Drives", whoText(c)]])] })
+      ...cars.filter(c => !c.auto && !c.empty && c.house.id === best.id).flatMap(c => [["Home of", c.driver], ["Drives", whoText(c)]])] })
   };
 }
 
@@ -352,7 +355,7 @@ const tooltip = {
   fire() {
     const c = this.taxi;
     if (!c) return;
-    if (!this.askedToFire(c)) { this.firing = { taxi: c, driver: c.driver, until: performance.now() + 5000 }; return; }
+    if (!c.needsDriver && !this.askedToFire(c)) { this.firing = { taxi: c, driver: c.driver, until: performance.now() + 5000 }; return; }
     this.firing = null;
     c.fireDriver();
   },
@@ -431,7 +434,7 @@ const tooltip = {
     $("tip-level").style.background = i.color;
     this.taxi = i.taxi || null;
     this.shop = i.shop || null;
-    const named = this.named = i.taxi || i.renames || (i.shop && i.shop.owned && i.shop) || null;
+    const named = this.named = (i.taxi && !i.taxi.empty && i.taxi) || i.renames || (i.shop && i.shop.owned && i.shop) || null;
     $("tip-driver").hidden = !named;
     if (named) {
       setText("tip-who", i.taxi ? "Driver" : "Name");
@@ -471,10 +474,11 @@ const tooltip = {
     $("tip-buttons").hidden = !i.taxi;
     if (i.taxi) {
       const wait = i.taxi.warningWait, better = BETTER_HABIT[i.taxi.habit];
+      $("tip-warn").hidden = i.taxi.needsDriver;
       setText("tip-warn", !better ? "Nothing to warn about" : wait ? `Warn again in ${Math.ceil(wait)}h` : "Warn driver");
       $("tip-warn").disabled = !better || wait > 0;
       const sure = this.askedToFire(i.taxi);
-      setText("tip-fire", cash < COST.driver ? `New one is $${COST.driver}` : sure ? "Click again to fire" : `Fire (new one $${COST.driver})`);
+      setText("tip-fire", cash < COST.driver ? `New one is $${COST.driver}` : i.taxi.needsDriver ? `Hire a driver ($${COST.driver})` : sure ? "Click again to fire" : `Fire (new one $${COST.driver})`);
       $("tip-fire").disabled = cash < COST.driver;
       $("tip-fire").classList.toggle("sure", sure);
     }

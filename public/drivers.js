@@ -23,6 +23,7 @@ function newDependents(habit) {
 /* What a driver who takes a warning to heart becomes. Careful drivers have nothing to improve. */
 const BETTER_HABIT = { reckless: "steady", speeder: "steady", steady: "careful" };
 const WARNING_WORKS = 0.25, WARNING_GAP_HOURS = 24;         // chance of it working, and hours on the clock before the next one
+const DRIVER_STAYS_DAYS = 30;                               // on average, before one quits. See turnover in game.js.
 function newHabit() {
   let r = Math.random();
   for (const name in HABITS) if ((r -= HABITS[name].share) < 0) return name;

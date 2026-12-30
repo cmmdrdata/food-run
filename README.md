@@ -11,6 +11,7 @@ Open `public/index.html` in a browser. No server or API key needed, and no inter
 - `public/orders.js`: game clock, rush hours and the order queue
 - `public/sky.js`: darkness at night, headlights and daytime clouds
 - `public/stats.js`: how vehicles spend their time, and advice on fleet size
+- `public/staff.js`: the Restaurants and Drivers tabs of the report
 - `public/review.js`: choosing which drivers to keep when taxis are sold
 - `public/drivers.js`: names and driving habits for taxi drivers
 - `public/tooltip.js`: the card shown when hovering over anything in the game
@@ -26,6 +27,7 @@ Open `public/index.html` in a browser. No server or API key needed, and no inter
 - `public/jobs.js`: repairs and drone base fixes the player can do as mini-games, and the mechanics
 - `public/business.js`: restaurants and gas stations the player opens or buys, their prices, names, chefs and what they earn
 - `public/spots.js`: suggested places for a new restaurant, gas station, garage or drone base
+- `public/savefile.js`: saving a game to a signed file, and checking and loading one
 - `public/picker.js`: the US map for picking a new place, and its download from OpenStreetMap's free Overpass server
 - `public/makemap.js`: turns that download into a map to play on, in the browser
 - `public/areas.js`: keeps downloaded places in the browser (IndexedDB)

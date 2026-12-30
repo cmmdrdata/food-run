@@ -7,6 +7,7 @@ const JOB_OFFER_SECONDS = 45;                               // how long an offer
 const JOB_PRICE = 0.5;                                      // share of the shop's bill that is still paid
 const JOB_REACH = 45;                                       // metres from a base that count as being there
 const MECHANIC = { wage: 250, fleet: 10, every: 300, hours: 1 };     // a day; vehicles for each one hired; seconds between repairs; hours on the clock to fix a base
+const MECHANIC_STAYS_DAYS = 8;                // on average. Then one quits, at the end of a day that was paid for.
 
 const JOB_GAMES = {
   car: [["bolts", "🛞 Change the tire", "Tighten the wheel nuts in order, 1 to 6."], ["needle", "🔧 Tune the engine", "Stop the needle in the green, 3 times."]],
@@ -239,14 +240,20 @@ const jobs = {
   },
   mechanicsWork() {
     const before = this.crew.length;
+    let left = 0;                                           // who quit by themselves
     this.crew = this.crew.filter(m => {
       if (day.elapsed < m.paidUntil) return true;
+      if (Math.random() < 1 / MECHANIC_STAYS_DAYS) { left++; return false; }
       if (cash < MECHANIC.wage) return false;
       payExpense(MECHANIC.wage);
       m.paidUntil += 24; m.saved = 0;
       return true;
     });
-    const quit = before - this.crew.length;
+    const quit = before - this.crew.length - left, now = this.crew.length;
+    if (left) {
+      news.add(`🧑‍🔧 ${left > 1 ? `${left} of your mechanics` : before === 1 ? "Your mechanic" : "One of your mechanics"} quit for another job. ${now ? `You have ${now} left.` : "You have none now."} Use + Mechanic to hire another.`);
+      save();
+    }
     if (quit) {
       news.add(`🧑‍🔧 ${before === 1 ? "Your mechanic" : `${quit} of your ${before} mechanics`} quit: there wasn't $${MECHANIC.wage} for their pay.`);
       save();
