@@ -158,6 +158,9 @@
     #report th[scope=row] { text-align: left; font-weight: normal; }
     #report td { font-weight: bold; }
     #report th[scope=col] { font-size: 12px; vertical-align: bottom; }
+    #report tr.group th { padding: 9px 8px 5px; text-align: left; background: #f3f4f6; }
+    #report tr.group small { display: inline; margin-left: 10px; font-weight: normal; }
+    #report tr.group.nobody small { color: #b91c1c; font-weight: bold; }
     #report tr.part th { padding-top: 10px; text-align: left; }
     #report [data-col][hidden] { display: none; }
     #report tr.main > * { background: #fef9c3; }
@@ -165,12 +168,12 @@
     #report-period, #report-typed { margin: 0 0 8px; color: #555; }
     #report.wide { width: 620px; }
     #report.wider { width: 940px; }
-    #report.taxis { width: 1080px; }
+    #report:is(.taxis, .crew) { width: 1080px; }
     #report.taxis #staff-table td:is(:nth-child(2), :nth-child(7)) { white-space: nowrap; }
     #staff-table .status { box-sizing: border-box; width: 172px; min-width: 172px; max-width: 172px; }      /* the same whatever it says, so that the buttons stay put */
-    #staff-table .gauge > span { display: block; width: 58px; padding-bottom: 7px; white-space: nowrap; background: linear-gradient(var(--fill, #16a34a) 0 0) 0 100% / var(--level) 5px no-repeat, linear-gradient(#d1d5db 0 0) 0 100% / 100% 5px no-repeat; }
-    #staff-table .gauge.half { --fill: #f59e0b; }
-    #staff-table .gauge.empty { --fill: #dc2626; }
+    :is(#staff-table, #solar) .gauge > span { display: block; width: 58px; padding-bottom: 7px; white-space: nowrap; background: linear-gradient(var(--fill, #16a34a) 0 0) 0 100% / var(--level) 5px no-repeat, linear-gradient(#d1d5db 0 0) 0 100% / 100% 5px no-repeat; }
+    :is(#staff-table, #solar) .gauge.half { --fill: #f59e0b; }
+    :is(#staff-table, #solar) .gauge.empty { --fill: #dc2626; }
     #report.wider #staff-table td:first-child { white-space: nowrap; }
     #report.wider #staff-table .do { min-width: 128px; white-space: normal; }      /* long ones go below each other */
     #report.wider #staff-table .do button { margin-bottom: 3px; white-space: nowrap; }
@@ -181,14 +184,14 @@
     #report-tabs button { flex: 1 1 auto; }
     #report-tabs [aria-pressed=true] { background: #1d4ed8; color: #fff; font-weight: bold; }
     @media (max-width: 640px) { #report-staff { overflow-x: auto; } }
-    :is(#manager-link, #manager, #wash-manager, #drone-manager, #fleet-manager, #station-manager):not([hidden]) { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin: 8px 0; padding: 8px 10px; border-radius: 6px; background: #eef2ff; }
+    :is(#manager-link, #manager, #wash-manager, #drone-manager, #fleet-manager, #station-manager, #mechanic-manager):not([hidden]) { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin: 8px 0; padding: 8px 10px; border-radius: 6px; background: #eef2ff; }
     #managers-table { width: 100%; margin-bottom: 12px; }
     #managers-now td:nth-child(2) { font-weight: bold; }
-    :is(#manager-link, #manager, #wash-manager, #drone-manager, #fleet-manager, #station-manager) button { flex: none; }
-    :is(#manager-report, #wash-manager-report, #drone-manager-report, #fleet-manager-report, #station-manager-report) { margin: 0 0 10px; padding: 7px 10px; border-radius: 6px; background: #eef2ff; }
-    :is(#manager-report, #wash-manager-report, #drone-manager-report, #fleet-manager-report, #station-manager-report) summary { cursor: pointer; font-weight: bold; }
-    :is(#manager-report, #wash-manager-report, #drone-manager-report, #fleet-manager-report, #station-manager-report) td { padding: 4px 8px 4px 0; text-align: left; vertical-align: top; }
-    :is(#manager-rows, #wash-manager-rows, #drone-manager-rows, #fleet-manager-rows, #station-manager-rows) td:last-child { font-weight: bold; text-align: right; padding-right: 0; }
+    :is(#manager-link, #manager, #wash-manager, #drone-manager, #fleet-manager, #station-manager, #mechanic-manager) button { flex: none; }
+    :is(#manager-report, #wash-manager-report, #drone-manager-report, #fleet-manager-report, #station-manager-report, #mechanic-manager-report) { margin: 0 0 10px; padding: 7px 10px; border-radius: 6px; background: #eef2ff; }
+    :is(#manager-report, #wash-manager-report, #drone-manager-report, #fleet-manager-report, #station-manager-report, #mechanic-manager-report) summary { cursor: pointer; font-weight: bold; }
+    :is(#manager-report, #wash-manager-report, #drone-manager-report, #fleet-manager-report, #station-manager-report, #mechanic-manager-report) td { padding: 4px 8px 4px 0; text-align: left; vertical-align: top; }
+    :is(#manager-rows, #wash-manager-rows, #drone-manager-rows, #fleet-manager-rows, #station-manager-rows, #mechanic-manager-rows) td:last-child { font-weight: bold; text-align: right; padding-right: 0; }
     #manager-hires td:nth-child(4) { color: #b45309; white-space: nowrap; }
     #report-staff h4 { margin: 10px 0 4px; font-size: 14px; }
     #poach, #managers-market, #attendant-market { margin-top: 14px; padding: 2px 12px 10px; border: 1px solid #fed7aa; border-radius: 8px; background: #fff7ed; }      /* another colour, as these aren't the player's */
@@ -206,12 +209,94 @@
     :is(#poach, #managers-market, #attendant-market) .do button { width: 96px; padding: 4px 2px; font-size: 12px; white-space: nowrap; }
     #managers-market tbody td.skill { white-space: normal; }
     #managers-market tbody td.do button { width: 88px; }
+    #report.crew #staff-table td:nth-child(n+7) > :is(span, small) { white-space: nowrap; }
+    #report.crew #staff-table .gauge > span { width: 50px; }
+    #report.crew #staff-table .status { width: 138px; min-width: 138px; max-width: 138px; }
+    #report.crew #staff-table .do { min-width: 0; }
+    #report.crew #staff-table .do button { display: block; width: 92px; padding-left: 4px; padding-right: 4px; }
+    #report.crew #staff-table .do button[hidden] { display: none; }
+    #repair-load { display: grid; grid-template-columns: 1.25fr 0.9fr 1.2fr 1.5fr; gap: 8px; margin: 10px 0 0; }
+    #repair-load[hidden] { display: none; }
+    #repair-load > div { padding: 8px 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; }
+    #repair-load :is(span, strong, small) { display: block; }
+    #repair-load :is(span, small) { font-size: 12px; color: #4b5563; }
+    #repair-load strong { font-size: 20px; line-height: 1.35; }
+    #repair-load #load-work { font-size: 16px; line-height: 1.5; padding-bottom: 8px; margin-bottom: 3px; background: linear-gradient(var(--fill, #16a34a) 0 0) 0 100% / var(--level) 6px no-repeat, linear-gradient(#d1d5db 0 0) 0 100% / 100% 6px no-repeat; }
+    #repair-load #load-work.half { --fill: #f59e0b; }
+    #repair-load #load-work.low { --fill: #dc2626; }
+    #repair-trend { grid-column: 1 / -1; padding: 8px 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; }
+    #repair-trend[hidden], #trend-tip[hidden] { display: none; }
+    #repair-trend h4 { margin: 0; font-size: 13px; }
+    #trend-chart { position: relative; margin-top: 4px; }
+    #trend-svg { display: block; }
+    #trend-tip { position: absolute; top: 22px; padding: 4px 9px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; box-shadow: 0 2px 8px #0002; font-size: 12px; pointer-events: none; }
+    #trend-tip td { padding: 1px 8px 1px 0; text-align: left; }
+    #trend-tip td:last-child, #trend-tip tr:first-child td:first-child { font-weight: bold; }
+    #repair-load p { grid-column: 1 / -1; margin: 0; font-size: 12px; color: #4b5563; }
+    #repair-load p:empty { display: none; }
+    #repair-load #trend-text { font-size: 13px; font-weight: bold; }
+    #repair-load #trend-text.worse { color: #b45309; }
+    #repair-load #trend-text.better { color: #15803d; }
+    #repair-load #load-shifts { font-size: 13px; font-weight: bold; color: #15803d; }
+    #repair-load #load-shifts.gap { color: #b45309; }
+    :is(#crew-bar, #loan-losses) { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 12px; padding: 7px 12px; border-radius: 8px; background: #eef2ff; }
+    :is(#crew-bar, #loan-losses)[hidden] { display: none; }
+    #loan-losses { background: #fef2f2; }
+    #loan-losses strong { color: #b91c1c; }
+    #loan-losses small { display: block; }
+    #loan-losses #loan-end { display: block; margin-top: 7px; }
+    #loan-losses :is(#loan-end, #loan-more)[hidden] { display: none; }
+    #loan-losses.fine { background: #f0fdf4; }
+    #loan-losses.fine #loan-end { color: #15803d; }
     #solar { margin: 8px 0 12px; padding: 7px 12px; border: 1px solid #fde68a; border-radius: 8px; background: #fffbeb; }
     #solar[hidden] { display: none; }
     #solar summary { cursor: pointer; font-weight: bold; }
-    #solar-bar { margin: 6px 0; text-align: right; }
+    #power { margin: 8px 0; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #fff; }
+    #power[hidden], #power-tip[hidden] { display: none; }
+    #power-now { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 12px; }
+    #power-now span { display: block; font-size: 12px; color: #4b5563; }
+    #power-now i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 3px; }
+    #power-now strong { font-size: 20px; }
+    #power-now small { margin-left: 8px; color: #4b5563; }
+    #power-meter { display: block; height: 12px; margin-top: 3px; border: 1px solid #6b7280; border-radius: 4px; background: linear-gradient(#15803d 0 0) var(--best) 0 / 3px 100% no-repeat, linear-gradient(var(--fill, #00b894) 0 0) 0 0 / var(--level) 100% no-repeat #f3f4f6; }
+    #power-record { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
+    #power-now #power-best { margin: 0; }
+    #power-reset { padding: 2px 8px; font-size: 12px; }
+    #power-best::before { content: ""; display: inline-block; width: 3px; height: 10px; margin-right: 5px; background: #15803d; vertical-align: -1px; }
+    #power-meter.half { --fill: #f59e0b; }
+    #power-meter.empty { --fill: #dc2626; }
+    #power-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 28px; margin-bottom: 8px; }
+    #power-head small { margin-left: 10px; color: #4b5563; }
+    #power-now #power-battery-name { display: inline; }
+    #power-new { margin: 6px 0; font-size: 12px; color: #4b5563; }
+    #power-new[hidden] { display: none; }
+    #solar :is(th, td)[hidden] { display: none; }
+    #solar td small { display: block; font-weight: normal; }
+    #solar tr.can { cursor: pointer; }
+    #solar tr.can:hover > td { background: #fef3c7; }
+    #solar tr.picked > td, #solar tr.picked:hover > td { background: #dbeafe; }
+    #solar tr.can:focus-visible { outline: 2px solid #1d4ed8; outline-offset: -2px; }
+    #solar :is(th, td):first-child { padding-left: 6px; white-space: nowrap; }
+    #solar button.pen { padding: 0 5px; margin-left: 2px; border: 0; background: none; color: #555; font: inherit; cursor: pointer; }
+    #solar button.pen:hover { color: #1d4ed8; }
+    #solar td:first-child > input { display: none; width: 100px; box-sizing: border-box; padding: 2px 4px; font: inherit; }
+    #solar td.editing > input { display: block; }
+    #solar td.editing > :is(button, span) { display: none; }
+    #power :is(#power-flow, #power-day) { margin: 6px 0; font-size: 13px; }
+    #power-chart { position: relative; }
+    #power-svg { display: block; }
+    #power-tip { position: absolute; top: 6px; padding: 4px 9px; border: 1px solid #d1d5db; border-radius: 6px; background: #fff; box-shadow: 0 2px 8px #0002; font-size: 12px; pointer-events: none; }
+    #solar #power-tip td { padding: 1px 8px 1px 0; }
+    #power-tip td:last-child { font-weight: bold; }
+    #power-tip tr:first-child td:first-child { font-weight: bold; }
+    #staff-table .duty > span:first-child::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: #22c55e; }
+    #staff-table .duty.off > span:first-child::before { background: #374151; }
+    #solar-bar { display: flex; align-items: center; justify-content: space-between; margin: 6px 0; }
     #solar :is(th, td) { text-align: left; vertical-align: top; padding: 5px 8px 5px 0; }
+    /* The thin green line is the highest charge so far */
+    #solar .gauge > span { width: 108px; padding-bottom: 12px; background: linear-gradient(#15803d 0 0) var(--best) 100% / 3px 11px no-repeat, linear-gradient(var(--fill, #16a34a) 0 0) 0 calc(100% - 2px) / var(--level) 7px no-repeat, linear-gradient(#d1d5db 0 0) 0 calc(100% - 2px) / 100% 7px no-repeat; }
     #solar .do { text-align: right; padding-right: 0; }
+    #solar .do button + button { margin-top: 4px; }
     #solar .do button { width: 118px; padding: 4px 2px; font-size: 12px; white-space: nowrap; }
     #crashed { margin-bottom: 12px; padding: 4px 12px 8px; border: 1px solid #fecaca; border-radius: 8px; background: #fef2f2; }
     #crashed-bar { display: flex; align-items: center; gap: 6px; }
@@ -258,10 +343,10 @@
     #staff-table .bad > :is(span, .go button, button:not(.pen)) { color: #b91c1c; }
     #staff-table .do { white-space: nowrap; text-align: right; padding-right: 0; }
     #staff-table .do button { margin-left: 4px; padding: 4px 8px; font-size: 12px; }
-    #report.taxis #staff-table :is(th, td):not(.do) { padding-right: 5px; }
+    #report:is(.taxis, .crew) #staff-table :is(th, td):not(.do) { padding-right: 5px; }
     #report.taxis #staff-table .status { width: 128px; min-width: 128px; max-width: 128px; }
     #report.taxis #staff-table .gauge > span { width: 50px; }
-    #report.taxis #staff-table .do { position: sticky; right: 0; background: #fff; }      /* the buttons stay in view in a narrow window */
+    #report:is(.taxis, .crew) #staff-table .do { position: sticky; right: 0; background: #fff; }      /* the buttons stay in view in a narrow window */
     #report .sell-row { display: flex; gap: 6px; }
     #report .sell-row button:nth-child(2) { flex: 1; }
     #report button.sure { background: #b91c1c; color: #fff; }
@@ -402,7 +487,11 @@
     #job-board.needle > div { position: relative; height: 44px; border-radius: 8px; background: #fee2e2; overflow: hidden; }
     #job-board.needle i { position: absolute; top: 0; bottom: 0; background: #4ade80; }
     #job-board.needle b { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #111827; }
-    #job-board.needle button { width: 100%; margin-top: 12px; padding: 13px; }
+    #job-board.needle { position: relative; }
+    #job-board.needle b.good { background: #15803d; width: 8px; margin-left: -4px; }
+    #job-board.needle b.bad { background: #dc2626; width: 8px; margin-left: -4px; }
+    #job-board.needle.watching > :not(.start) { opacity: 0.45; }
+    #job-board.needle button:not(.start) { width: 100%; margin-top: 12px; padding: 13px; }
     #job-board.divide { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 6px; }
     #job-board.divide > :is(strong, span, small) { grid-column: 1 / -1; }
     #job-board.divide strong { font-size: 40px; font-variant-numeric: tabular-nums; }
@@ -422,7 +511,25 @@
     #job-board.tangle text { fill: #fff; font: bold 14px Arial, sans-serif; pointer-events: none; }
     #job-board.breakers { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     #job-board.breakers button { height: 74px; font-size: 32px; }
-    #job-board:is(.breakers, .divide, .tangle) button.start { position: absolute; inset: 0; z-index: 1; width: 130px; height: 58px; margin: auto; border-color: #15803d; background: #15803d; color: #fff; font-size: 22px; opacity: 1; cursor: pointer; }
+    #job-board:is(.pipes, .short) { position: relative; }
+    #job-board.pipes svg { display: block; width: 100%; }
+    #job-board.pipes.watching svg { opacity: 0.45; }
+    #job-board.pipes rect:not(.tile) { fill: #94a3b8; }
+    #job-board.pipes rect.wet { fill: #2563eb; }
+    #job-board.pipes .tile { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 2; }
+    #job-board.pipes .way .tile { fill: #dcfce7; stroke: #15803d; }
+    #job-board.pipes path { fill: none; stroke: #94a3b8; stroke-width: 16; stroke-linejoin: round; transition: transform 0.15s; }
+    #job-board.pipes path.wet { stroke: #2563eb; }
+    #job-board.pipes .pipe { cursor: pointer; outline: none; touch-action: manipulation; }
+    #job-board.pipes .pipe:is(:hover, :focus-visible) .tile { stroke: #111827; }
+    @media (prefers-reduced-motion: reduce) { #job-board.pipes path { transition: none; } }
+    #job-board.short { display: grid; grid-template-columns: repeat(var(--across), minmax(0, 1fr)); gap: 5px; }
+    #job-board.short button:not(.start) { aspect-ratio: 1; min-width: 0; padding: 0; border-radius: 6px; font-size: 18px; }
+    #job-board.short.watching button:not(.start) { cursor: default; opacity: 0.55; }
+    #job-board.short button.told { border-color: #2563eb; background: #dbeafe; cursor: default; }
+    #job-board.short button.found { border-color: #15803d; background: #dcfce7; cursor: default; }
+    #job-board.short button.lost { border-color: #dc2626; background: #fecaca; cursor: default; }
+    #job-board:is(.breakers, .divide, .tangle, .pipes, .short, .needle) button.start { position: absolute; inset: 0; z-index: 1; width: 130px; height: 58px; margin: auto; border-color: #15803d; background: #15803d; color: #fff; font-size: 22px; opacity: 1; cursor: pointer; }
     #job-board.breakers.watching button:not(.start) { cursor: default; opacity: 0.55; }
     #job-board.breakers button.lit { border-color: #111827; background: #fde047; opacity: 1; }
     #settings { position: absolute; top: 88px; right: 15px; z-index: 11; width: 300px; max-width: calc(100vw - 30px); max-height: calc(100vh - 103px); overflow-y: auto; box-sizing: border-box; padding: 14px 16px; border-radius: 8px; background: rgba(255,255,255,0.94); box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 13px; }
@@ -456,6 +563,13 @@
     #tip-sell:hover { background: rgba(255,255,255,0.22); }
     #tip-sell.sure { background: #b91c1c; font-weight: bold; }
     #tip-sell[hidden] { display: none; }
+    #tip-battery { width: 100%; margin-top: 7px; padding: 6px 4px; border: 0; border-radius: 5px; background: #15803d; color: #fff; font: bold 12px Arial, sans-serif; cursor: pointer; }
+    #tip-battery:hover { background: #166534; }
+    #tip-battery:disabled { background: rgba(255,255,255,0.12); color: #cbd5e1; cursor: default; }
+    #tip-battery[hidden] { display: none; }
+    #tip-power { width: 100%; margin-top: 7px; padding: 6px 4px; border: 0; border-radius: 5px; background: #1d4ed8; color: #fff; font: bold 12px Arial, sans-serif; cursor: pointer; }
+    #tip-power:hover { background: #1e40af; }
+    #tip-power[hidden] { display: none; }
     #tip-solar { width: 100%; margin-top: 7px; padding: 6px 4px; border: 0; border-radius: 5px; background: #b45309; color: #fff; font: bold 12px Arial, sans-serif; cursor: pointer; }
     #tip-solar:hover { background: #92400e; }
     #tip-solar:disabled { background: rgba(255,255,255,0.12); color: #cbd5e1; cursor: default; }
@@ -599,7 +713,7 @@
 
     <div class="hire-container" id="mechanic-row" hidden>
       <div>Mechanics: <strong id="mechanic-text"></strong> <span id="mechanic-saved"></span><button id="btn-let-go" title="The rest of their day's pay isn't returned" hidden></button></div>
-      <button id="btn-mechanic" class="btn-hud btn-mechanic" title="Each does a repair every 5 minutes for half the price. They also fix drone bases. One for every 10 vehicles. Now and then one quits, after about 8 days on average."></button>
+      <button id="btn-mechanic" class="btn-hud btn-mechanic" title="Each works an 8-hour shift a day, and does repairs for half the price. They also fix your buildings. Three can cover all 24 hours. Now and then one quits: how often is in the settings."></button>
     </div>
 
     <div>In for Repairs: <strong id="repair-count">0</strong></div>
@@ -635,6 +749,8 @@
     <div id="tip-driver" hidden><span id="tip-who">Driver</span><button id="tip-name" title="Change this driver's name"></button><input id="tip-name-input" maxlength="24" aria-label="Driver's name" autocomplete="off" spellcheck="false" hidden></div>
     <dl id="tip-rows"></dl>
     <button id="tip-buy" hidden></button>
+    <button id="tip-power" hidden>📈 Power over the last 24 hours</button>
+    <button id="tip-battery" hidden></button>
     <button id="tip-solar" hidden></button>
     <button id="tip-sell" title="Offers change every day. It stays open as a competitor." hidden></button>
     <div id="tip-orders" tabindex="0" role="group" aria-label="Orders waiting here" hidden></div>
@@ -708,7 +824,7 @@
 
   <div id="report" role="region" aria-label="Report" hidden>
     <h3>📊 Report <button id="report-close" aria-label="Close report">✕</button></h3>
-    <div id="report-tabs"><button data-tab="fleet" aria-pressed="true">🚖 Fleet</button><button data-tab="restaurants" aria-pressed="false">🍽️ Restaurants</button><button data-tab="drivers" aria-pressed="false">🚕 Taxis</button><button data-tab="drones" aria-pressed="false">🚁 Drones</button><button data-tab="washes" aria-pressed="false">🧽 Car washes</button><button data-tab="stations" aria-pressed="false">⛽ Gas stations</button><button data-tab="managers" aria-pressed="false">🧑‍💼 Managers</button><button data-tab="loans" aria-pressed="false">🤝 Loans</button></div>
+    <div id="report-tabs"><button data-tab="fleet" aria-pressed="true">🚖 Fleet</button><button data-tab="restaurants" aria-pressed="false">🍽️ Restaurants</button><button data-tab="drivers" aria-pressed="false">🚕 Taxis</button><button data-tab="drones" aria-pressed="false">🚁 Drones</button><button data-tab="washes" aria-pressed="false">🧽 Car washes</button><button data-tab="stations" aria-pressed="false">⛽ Gas stations</button><button data-tab="mechanics" aria-pressed="false">🧑‍🔧 Mechanics</button><button data-tab="managers" aria-pressed="false">🧑‍💼 Managers</button><button data-tab="loans" aria-pressed="false">🤝 Loans</button></div>
     <div id="report-staff" hidden>
       <p id="staff-summary"></p>
       <div id="manager-link" hidden><span id="manager-link-text"></span><button id="manager-link-go"></button></div>
@@ -717,9 +833,36 @@
         <div id="crashed-bar"><h4 id="crashed-title"></h4><button id="crashed-replace"></button><button id="crashed-clear" title="Take them all off this list">Remove all</button></div>
         <div id="crashed-list"><table><thead id="crashed-head"></thead><tbody id="crashed-rows"></tbody></table></div>
       </div>
+      <div id="loan-losses" hidden><span><strong id="loan-lost"></strong><small id="loan-net"></small><strong id="loan-end"></strong><small id="loan-more"></small></span><button id="loan-clear"></button></div>
+      <div id="repair-load" hidden>
+        <div><span>Repairs needed now</span><strong id="load-now"></strong><small id="load-now-more"></small></div>
+        <div><span>On duty now</span><strong id="load-free"></strong><small id="load-free-more"></small></div>
+        <div><span>Average time to repair</span><strong id="load-time"></strong><small id="load-time-more"></small></div>
+        <div class="wide"><span>Work in a day</span><strong id="load-work"></strong><small id="load-work-more"></small></div>
+        <section id="repair-trend" hidden>
+          <h4>Average time to repair, last 24 hours</h4><p id="trend-text"></p>
+          <div id="trend-chart" tabindex="0" role="img" aria-label="Average time to repair over the last 24 hours, by shift. Use the arrow keys to read each half hour."><svg id="trend-svg" width="100%" aria-hidden="true"></svg><div id="trend-tip" hidden><table><tbody id="trend-tip-rows"></tbody></table></div></div>
+          <small>Line: average of the 4 hours before. Dots: each repair. By each shift: how many mechanics work it.</small>
+        </section>
+        <p id="load-shifts"></p>
+        <p id="load-who"></p>
+      </div>
+      <div id="crew-bar" hidden><span id="crew-text"></span><button id="crew-hire"></button></div>
       <details id="solar" hidden><summary id="solar-title"></summary>
-        <div id="solar-bar"><button id="solar-all"></button></div>
-        <table><thead><tr><th scope="col">Place</th><th scope="col">Panels</th><th scope="col">Making now</th><th scope="col">Battery</th><th scope="col">Made, last 24h</th><th scope="col" id="solar-money"></th><th scope="col">So far</th><td></td></tr></thead><tbody id="solar-rows"></tbody></table>
+        <div id="power" hidden>
+          <div id="power-head"><span><strong id="power-name"></strong><small id="power-about"></small></span><button id="power-all" hidden>Show all bases</button></div>
+          <div id="power-now">
+            <div><span><i style="background:#257de0"></i>Drones usage</span><strong id="power-use"></strong></div>
+            <div><span><i style="background:#f47230"></i>Solar production</span><strong id="power-sun"></strong></div>
+            <div><span><i style="background:#00b894"></i><span id="power-battery-name">Batteries</span></span><strong id="power-battery"></strong><small id="power-battery-more"></small><b id="power-meter"></b><div id="power-record"><small id="power-best"></small><button id="power-reset">Reset all</button></div></div>
+          </div>
+          <p id="power-flow"></p>
+          <p id="power-day"></p>
+          <p id="power-new" hidden>What one base uses and how full its battery is weren't recorded before, so those lines fill in over a day.</p>
+          <div id="power-chart" tabindex="0" role="img" aria-label="Power the drones use, power the solar panels make and battery charge over the last 24 hours. Use the arrow keys to read each hour."><svg id="power-svg" width="100%" aria-hidden="true"></svg><div id="power-tip" hidden><table><tbody id="power-tip-rows"></tbody></table></div></div>
+        </div>
+        <div id="solar-bar"><span id="solar-sky"></span><span><button id="solar-batteries" hidden></button> <button id="solar-all"></button></span></div>
+        <table><thead><tr><th scope="col">Place</th><th scope="col">Panels</th><th scope="col">Age</th><th scope="col">Making now</th><th scope="col">Battery</th><th scope="col" id="solar-storage">Storage</th><th scope="col">Made, last 24h</th><th scope="col" id="solar-money"></th><th scope="col">So far</th><td></td></tr></thead><tbody id="solar-rows"></tbody></table>
         <div class="who" id="solar-note"></div>
       </details>
       <div id="hangar" hidden>
@@ -776,6 +919,12 @@
         <div class="who" id="station-manager-from"></div>
         <table><tbody id="station-manager-rows"></tbody></table>
         <div id="station-manager-latest"><h4>Latest hires</h4><table><tbody id="station-manager-new"></tbody></table></div>
+      </details>
+      <div id="mechanic-manager" hidden><span id="mechanic-manager-text"></span><button id="mechanic-manager-button"></button></div>
+      <details id="mechanic-manager-report" hidden><summary id="mechanic-manager-title"></summary>
+        <div class="who" id="mechanic-manager-from"></div>
+        <table><tbody id="mechanic-manager-rows"></tbody></table>
+        <div id="mechanic-manager-latest"><h4>Latest hires</h4><table><tbody id="mechanic-manager-new"></tbody></table></div>
       </details>
       <div id="managers-market">
         <h4>🕵️ Competitors' managers</h4>
@@ -908,7 +1057,7 @@
   <script>
     /* Which map to play: each has its own data and its own saved game. Places the player picked are downloaded once and kept in the browser. */
     const MAPS = { fortworth: { name: "Fort Worth", folder: "", extra: ["places"] }, island: { name: "Lake island", folder: "island/" } };
-    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "lightning", "ice", "maintenance", "orders", "orderlog", "bank", "washes", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "closures", "crowds", "savefile", "staff", "firmware", "hangar", "poach", "manager", "washmanager", "dronemanager", "fleetmanager", "stationmanager", "solar", "bids", "loans", "donations", "managers", "attendants", "landmarks", "rides", "packages", "spacing", "game"];
+    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "lightning", "ice", "maintenance", "orders", "orderlog", "bank", "washes", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "closures", "crowds", "savefile", "staff", "firmware", "hangar", "poach", "manager", "washmanager", "dronemanager", "fleetmanager", "stationmanager", "solar", "powerchart", "trucks", "faults", "repairlog", "repairchart", "mechanics", "mechanicmanager", "bids", "loans", "donations", "managers", "attendants", "landmarks", "rides", "packages", "spacing", "game"];
     let MAP_ID = "fortworth", newPlayer = false;
     /* Add scripts in order, waiting for the last */
     const loadScripts = files => Promise.all(files.map(file => new Promise((done, failed) => {
@@ -920,6 +1069,13 @@
       if (typeof US_STATES === "undefined") await loadScripts(["usmap", "makemap", "picker"]);
       picker.open(options);
     }
+  </script>
+  <script>
+    /* A trackpad pinch over a menu would zoom the whole page and push the menus off the screen. The map does its own zooming.
+       Pinching back out still works, in case the page is zoomed in already. */
+    const zoomedIn = () => !!window.visualViewport && visualViewport.scale > 1.001;
+    document.addEventListener("wheel", e => { if (e.ctrlKey && !(zoomedIn() && e.deltaY > 0)) e.preventDefault(); }, { passive: false, capture: true });
+    for (const type of ["gesturestart", "gesturechange"]) document.addEventListener(type, e => { if (!zoomedIn()) e.preventDefault(); }, { passive: false });      // Safari
   </script>
   <script src="areas.js"></script>
   <script>

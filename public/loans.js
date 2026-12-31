@@ -13,7 +13,7 @@ const CREDIT = [[800, "Excellent"], [740, "Very good"], [670, "Good"], [580, "Fa
 
 const loans = {
   now: null, nextAt: null, sureUntil: 0, shown: null,          // now: the request on the card. shown: the one the rate box was filled in for
-  list: [],                                          // the latest first: { name, street, score, risk, sum, days, rate, pay, balance, made, at, nextAt, paid, interest, done }
+  list: [],                                          // the latest first: { name, street, score, risk, sum, days, rate, pay, balance, made, at, nextAt, paid, interest, done, hidden }. hidden: the player took it off the report
   log: [],                                           // the latest payments: { at, name, amount, interest }, or { at, name, lost }
   book: { received: 0, interest: 0, lost: 0 },       // since the game began
 
@@ -100,7 +100,20 @@ const loans = {
     this.end();
   },
   /* Forget the oldest ones that are over */
-  trim() { while (this.list.length > LOANS_LISTED) { const i = this.list.findLastIndex(l => l.done); if (i < 0) return; this.list.splice(i, 1); } },
+  trim() {
+    for (const hidden of [false, true]) {
+      const these = this.list.filter(l => !!l.hidden === hidden), over = new Set(these.slice().reverse().filter(l => l.done).slice(0, Math.max(0, these.length - LOANS_LISTED)));
+      this.list = this.list.filter(l => !over.has(l));
+    }
+  },
+  get listed() { return this.list.filter(l => !l.hidden); },
+  /* Off the report. It is still known who didn't pay, so they don't get to ask again, and book.lost keeps the loss. */
+  remove(which) {
+    for (const l of which) if (l.done === "lost") l.hidden = true;
+    this.trim();
+    save();
+    staff.draw();
+  },
 
   // --- Paying back ---
   collect(l) {
@@ -164,6 +177,30 @@ const loans = {
     $("loan-yes").disabled = short;
     $("loan-yes").classList.toggle("sure", sure);
   },
+  /* The interest that is still to come if this one is paid back to the end */
+  toCome(l) {
+    let balance = l.balance, sum = 0;
+    for (let made = l.made; balance > 0 && made < l.days; made++) {
+      const interest = Math.round(balance * l.rate), amount = made + 1 >= l.days ? balance + interest : Math.min(l.pay, balance + interest);
+      balance -= amount - interest; sum += interest;
+    }
+    return sum;
+  },
+  /* On the Loans tab, above the table: what the loans that weren't paid back cost in all */
+  drawLosses(on) {
+    const { lost, interest } = this.book, bad = this.listed.filter(l => l.done === "lost").length, net = interest - lost;
+    const { active } = this, more = active.reduce((sum, l) => sum + this.toCome(l), 0), end = net + more, signed = n => `${n < 0 ? "−" : "+"}$${commas(Math.abs(n))}`;
+    $("loan-losses").hidden = !on || !lost && !active.length;
+    $("loan-losses").classList.toggle("fine", end >= 0);
+    setText("loan-lost", lost ? `Total lost on defaulted loans: $${commas(lost)}` : "No loans lost so far");
+    $("loan-end").hidden = !active.length;
+    setText("loan-end", `Projected ${end < 0 ? "loss" : "profit"} if ${active.length === 1 ? "the running loan is" : `all ${active.length} running loans are`} paid back: ${signed(end)}`);
+    $("loan-more").hidden = !active.length;
+    setText("loan-more", `That counts $${commas(more)} of interest still to come. If ${active.length === 1 ? "it stops" : "they all stopped"} paying now instead: ${signed(net - this.owed)}.`);
+    setText("loan-net", `With the $${commas(interest)} of interest you made, that's ${signed(net)} so far.`);
+    $("loan-clear").hidden = !bad;
+    setText("loan-clear", bad === 1 ? "Remove the defaulted loan" : `Remove all ${bad} defaulted loans`);
+  },
   /* On the Loans tab, under the table of loans */
   drawPayments(on) {
     $("loan-payments").hidden = !on || !this.log.length;
@@ -178,7 +215,7 @@ const loans = {
     const { active, book } = this;
     if (!this.list.length) return "You haven't lent any money. Competitors come to you when they need a loan.";
     const daily = active.reduce((sum, l) => sum + l.pay, 0);
-    return `${active.length || "No"} loan${active.length === 1 ? "" : "s"} running${active.length ? `: you're owed $${commas(this.owed)}, and get $${commas(daily)} a day` : ""}. So far you made $${commas(book.interest)} in interest${book.lost ? `, and lost $${commas(book.lost)} on loans that weren't paid back` : ""}.`;
+    return `${active.length || "No"} loan${active.length === 1 ? "" : "s"} running${active.length ? `: you're owed $${commas(this.owed)}, and get $${commas(daily)} a day` : ""}.${book.lost ? "" : ` So far you made $${commas(book.interest)} in interest.`}`;
   },
   notes: () => "Interest is by the year, and each game day counts as a month of the loan: at 12% a year, 1% of what they still owe is added each day. Payments are the same every day, starting a day after you agree. When someone stops paying, you lose what they still owe. The suggested rate leaves you a small profit on average, after that risk.",
   /* For the net worth panel: rows that add up to what loans did to the profit */
@@ -191,6 +228,7 @@ const loans = {
   listen() {
     const input = $("loan-rate"), ask = () => { this.ask(input.value / 1200); if (this.now) input.value = this.yearly(this.now.asked || this.now.fair); };
     $("loan-ask").onclick = ask;
+    $("loan-clear").onclick = () => this.remove(this.listed);
     $("loan-yes").onclick = () => this.accept();
     $("loan-no").onclick = () => this.reject();
     input.oninput = () => this.draw();

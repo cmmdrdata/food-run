@@ -111,10 +111,12 @@ const maintenance = {
     base.sign = map.addMarker({ pos: { x: base.x + 9, y: base.y + 9 }, emoji: "🚧", size: 22, zoomRange: [12, 60], z: 7,
       onClick: () => { if (jobs.offer && jobs.offer.base === base) jobs.accept(); else drivePlayerTo(base.stop); } });
     const n = drones.filter(d => d.home === base).length;
-    news.add(`${iced ? `🧊 Ice knocked out ${lotName(base)}.` : `🚧 ${lotName(base)} is down for maintenance.`} Its ${n} drone${n === 1 ? "" : "s"} can't charge until ${jobs.crew.length ? "a mechanic has fixed it, in about an hour" : "you hire a mechanic or fix it yourself"}.`, base);
+    news.add(`${iced ? `🧊 Ice knocked out ${lotName(base)}.` : `🚧 ${lotName(base)} is down for maintenance.`} Its ${n} drone${n === 1 ? "" : "s"} can't charge until ${jobs.crew.length ? "a mechanic has fixed it" : "you hire a mechanic or fix it yourself"}.`, base);
     save();
   },
-  finish(base) {
+  /* by: see REPAIR_BY */
+  finish(base, by = "self") {
+    repairLog.fixed(base, by);
     base.downUntil = base.mechanicAt = null;
     base.jobPassed = base.jobTried = false;
     map.removeMarker(base.sign);
@@ -125,7 +127,7 @@ const maintenance = {
     outages.update(hours);
     for (const base of bases) {
       if (base.downUntil) {
-        if (!jobs.crew.length) {                             // nobody is working on it: the time only counts from when a mechanic starts
+        if (!mechanics.onDuty().length) {                    // nobody is working on it: the time only counts from when a mechanic starts
           base.mechanicAt = null;
           base.downUntil = Math.max(base.downUntil, day.elapsed + MAINTENANCE_HOURS[0]);
         }

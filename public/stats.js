@@ -283,9 +283,14 @@ const stats = {
   },
 
   /* For the saved game */
-  toSave() { return { use: this.use, used: this.used }; },
+  toSave() { return { use: this.use, used: this.used, now: this.nowUse, hour: this.hour }; },
   restore(s) {
     if (s && Array.isArray(s.use) && s.use.length === 24) this.use = s.use;
+    if (s && s.now && Number.isInteger(s.hour) && s.hour >= 0 && s.hour < 24) {      // the hour that was under way
+      const was = s.now, now = emptyUse();
+      for (const k in now) if (k === "time") now.time = +was.time || 0; else for (const what in now[k]) now[k][what] = was[k] && +was[k][what] || 0;
+      this.nowUse = now; this.hour = s.hour;
+    }
     if (s && s.used) this.used = { gas: +s.used.gas || 0, kwh: +s.used.kwh || 0 };
     else this.used = { gas: this.totals("car").energy / ENERGY.gas * GALLONS, kwh: this.totals("drone").energy / ENERGY.charge * KWH };      // a save from before this was counted: go by the last 24 hours
   }

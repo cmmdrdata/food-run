@@ -18,6 +18,7 @@ const SETTING_LIMITS = {                 // [min, max, step]
   minutes: [0.5, 5, 0.5],                // of play
   maintenance: [0, 3, 0.5],              // multiple of the normal amount
   wait: [2, 30, 1],                      // minutes of play between repair jobs offered to the player
+  stays: [4, 60, 4],                     // days on the clock before a mechanic quits, on average
   on: [0, 1, 1],                         // switch
   max: [5, 60, 5]                        // mph
 };
@@ -25,7 +26,8 @@ const SETTING_DEFAULTS = {
   player: { speed: 1, range: 5, runs: 5 },
   car: { speed: 1, range: 5, runs: 5, repair: 1, breakdowns: 1, tickets: 1 },
   drone: { speed: 1, range: 5, runs: 3, repair: 1, maintenance: 1 },
-  jobs: { on: 1, wait: 5 },
+  jobs: { on: 1, wait: 5, maintenance: 1 },
+  mechanics: { stays: 16 },
   rides: { on: 1, flat: 8, perMile: 1, pets: 15 },
   wash: { on: 1, messy: 20, minutes: 2.5 },
   packages: { on: 1 },
@@ -46,7 +48,8 @@ const SETTING_GROUPS = [
     breakdowns: "Breakdowns", tickets: "Speeding tickets" }],
   ["garages", "🏬 Garages", { on: "Put the free one for a new taxi at the best spot, without asking me" }],
   ["drone", "🚁 Drones", { speed: "Speed", range: "Max range from base", runs: "Full battery lasts about", repair: "Repairs after", maintenance: "Base maintenance" }],
-  ["jobs", "🔧 Hands-on jobs", { on: "Offer me repairs to do myself", wait: "Repair offers at most every" }],
+  ["jobs", "🔧 Hands-on jobs", { on: "Offer me repairs to do myself", wait: "Repair offers at most every", maintenance: "Repairs at my businesses and garages" }],
+  ["mechanics", "🧑‍🔧 Mechanics", { stays: "One stays with you for about" }],
   ["rides", "🧍 Passengers", { on: "Taxi rides", flat: "Everyday rides: flat fee", perMile: "Everyday rides: plus, for each mile", pets: "Passengers who bring a pet" }],
   ["wash", "🧽 Car washes", { on: "Taxis get dirty and need washing", messy: "Passengers who leave a mess", minutes: "A wash takes about" }],
   ["packages", "📦 Special packages", { on: "v3 and newer drones carry urgent packages" }],
@@ -57,7 +60,7 @@ const SETTING_GROUPS = [
   ["donations", "💝 Charity", { on: "Charities ask for donations" }],
   ["crowds", "🎪 Crowds", { on: "Crowds gather at landmarks" }],
   ["closures", "🚴 Races and parades", { on: "Close the main highway now and then" }],
-  ["clouds", "☁️ Clouds", { on: "Clouds drift over by day" }],
+  ["clouds", "☁️ Clouds", { on: "Clouds drift over by day and dim solar panels" }],
   ["lights", "🚦 Traffic lights", { on: "Cars stop at red lights" }]
 ];
 
@@ -78,7 +81,7 @@ const settings = (() => {
   const show = (what, v) => what === "on" ? (v ? "On" : "Off") : what === "max" ? `${v} mph` : ["speed", "amount", "breakdowns", "tickets", "maintenance"].includes(what) ? `${v.toFixed(1)}x`
     : ["crash", "droneCrash", "lightning", "messy", "pets"].includes(what) ? `${v}%`
     : what === "flat" || what === "perMile" ? `$${v.toFixed(2)}`
-    : what === "every" ? `${v} day${v === 1 ? "" : "s"}`
+    : what === "every" || what === "stays" ? `${v} day${v === 1 ? "" : "s"}`
     : ["day", "wait", "minutes"].includes(what) ? `${v} min`
     : what === "repair" ? (v < 1 ? `${Math.round(v * 60)} min` : `${v.toFixed(1)} hr`) + " of play"
     : what === "range" ? `${v.toFixed(1)} mi` : `${v} deliver${v === 1 ? "y" : "ies"}`;

@@ -1,5 +1,5 @@
 /* The Managers tab of the report: how good the player's managers are, how they are doing, and hiring better ones away from competitors.
-   The managers themselves are in manager.js, washmanager.js, dronemanager.js, fleetmanager.js and stationmanager.js. */
+   The managers themselves are in manager.js, washmanager.js, dronemanager.js, fleetmanager.js, stationmanager.js and mechanicmanager.js. */
 
 const MANAGER_LUCK = 0.3;                            // the chance that one who just comes along has 4 or 5 stars
 const USUAL_MANAGER = 3;                             // stars. Everything works as it does without counting them.
@@ -33,6 +33,7 @@ const MANAGER_CHECK_HOURS = 0.25;
 
 const MANAGERS_LISTED = 2;                           // competitors' managers for each job. One of them always has 5 stars.
 const TAXI_RIVALS = ["Checkered Cab Co.", "Gold Star Taxi", "Bayside Rides", "Metro Wheels", "Sunny Cab", "Roadrunner Taxi"];
+const GARAGE_RIVALS = ["Ace Auto Repair", "Wrench & Sons", "Quick Lane Motors", "Bay 9 Garage", "Honest Hank's", "Turbo Tire & Lube"];
 const DRONE_RIVALS = ["SkyHop Couriers", "Featherweight Air", "Bluebird Drones", "Rotor & Sons", "Cloudline Delivery", "Kitehawk Express"];
 
 const managers = {
@@ -56,7 +57,10 @@ const managers = {
     stations: { icon: "⛽", name: "Gas stations", job: "gas station manager", boss: stationManager, has: () => stationManager.mine().length, needs: "a gas station",
       rivals: () => { const named = Stations.list.filter(s => !s.owned && s.name).map(s => s.name); return named.length >= MANAGERS_LISTED ? named : STATION_NAMES; },
       income: () => stationManager.mine().reduce((sum, b) => sum + businesses.perDay(b), 0),
-      does: s => `Hires ${MANAGER_SKILL.late[s - 1] ? `after ${MANAGER_SKILL.late[s - 1]}h` : "at once"}, yes ${MANAGER_SKILL.yes[s - 1]}× as often` }
+      does: s => `Hires ${MANAGER_SKILL.late[s - 1] ? `after ${MANAGER_SKILL.late[s - 1]}h` : "at once"}, yes ${MANAGER_SKILL.yes[s - 1]}× as often` },
+    mechanics: { icon: "🧑‍🔧", name: "Mechanics", job: "mechanic manager", boss: mechanicManager, has: () => jobs.mostMechanics, needs: "a drone or 10 taxis",
+      rivals: () => GARAGE_RIVALS, pay: hired => mechanicManager.pay(hired),
+      does: s => `Replaces ${MANAGER_SKILL.late[s - 1] ? `after ${MANAGER_SKILL.late[s - 1]}h` : "at once"}${MECHANIC_MANAGER_KEEPS[s - 1] > 1 ? `, they stay ${MECHANIC_MANAGER_KEEPS[s - 1]}× as long` : ""}` }
   },
   quits: {}, checkAt: 0,                             // quits: by role, who left and has not been replaced: { name, stars, stayed }, until the warning is closed
   market: [], refillAt: {}, asked: new Map(), told: "", rows: new Map(),       // market: { name, role, place, stars }. asked: name -> when they said no
@@ -122,9 +126,9 @@ const managers = {
   // --- On screen ---
   draw() {
     this.fill();
-    manager.draw(true); washManager.draw(true); droneManager.draw(true); fleetManager.draw(true); stationManager.draw(true);
-    if (!this.renaming) fillRows("managers-now", Object.values(this.roles).map(({ icon, name, boss: { hired }, income, does }) => hired
-      ? [`${icon} ${name}`, `🧑‍💼 ${icon} ${hired.name}`, starText(hired.stars), does(hired.stars), manager.time(hired.since), `${percentText(payOf(hired))}: $${commas(Math.round(income() * payOf(hired)))} a day`, `$${commas(Math.floor(hired.cost))}`]
+    manager.draw(true); washManager.draw(true); droneManager.draw(true); fleetManager.draw(true); stationManager.draw(true); mechanicManager.draw(true);
+    if (!this.renaming) fillRows("managers-now", Object.values(this.roles).map(({ icon, name, boss: { hired }, income, pay, does }) => hired
+      ? [`${icon} ${name}`, `🧑‍💼 ${icon} ${hired.name}`, starText(hired.stars), does(hired.stars), manager.time(hired.since), pay ? `$${commas(pay(hired))} a day` : `${percentText(payOf(hired))}: $${commas(Math.round(income() * payOf(hired)))} a day`, `$${commas(Math.floor(hired.cost))}`]
       : [`${icon} ${name}`, "Nobody", "–", "–", "–", "–", "–"]));
     this.addPens();
     setText("managers-told", this.told);
@@ -170,7 +174,7 @@ const managers = {
   },
   addRow(m) {
     const tr = document.createElement("tr"), b = document.createElement("button"), role = this.roles[m.role];
-    for (const [text, cls] of [[`🧑‍💼 ${role.icon} ${m.name}`, ""], [m.place, ""], [`${role.icon} ${role.name}`, ""], [starText(m.stars), "stars"], [role.does(m.stars), "skill"], [percentText(payOf(m)), ""], [`${Math.round(OFFER_LUCK[m.stars] * 100)}%`, ""]]) {
+    for (const [text, cls] of [[`🧑‍💼 ${role.icon} ${m.name}`, ""], [m.place, ""], [`${role.icon} ${role.name}`, ""], [starText(m.stars), "stars"], [role.does(m.stars), "skill"], [role.pay ? `$${role.pay(m)} a day` : percentText(payOf(m)), ""], [`${Math.round(OFFER_LUCK[m.stars] * 100)}%`, ""]]) {
       const td = tr.insertCell();
       td.textContent = text; td.className = cls;
     }
@@ -196,19 +200,19 @@ const managers = {
       showReport(true);
       staff.show("managers");
       const panel = $("report");                     // down to the first job without one
-      const row = ["manager", "wash-manager", "drone-manager", "fleet-manager", "station-manager"].map($).find((el, i) => this.quits[Object.keys(this.roles)[i]] && !Object.values(this.roles)[i].boss.hired);
+      const row = ["manager", "wash-manager", "drone-manager", "fleet-manager", "station-manager", "mechanic-manager"].map($).find((el, i) => this.quits[Object.keys(this.roles)[i]] && !Object.values(this.roles)[i].boss.hired);
       if (row) panel.scrollTop += row.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12;
     };
     /* Straight to the report of the one who manages what this tab is about */
     $("manager-link-go").onclick = () => {
-      const report = $({ restaurants: "manager-report", washes: "wash-manager-report", drones: "drone-manager-report", drivers: "fleet-manager-report", stations: "station-manager-report" }[staff.tab]);
+      const report = $({ restaurants: "manager-report", washes: "wash-manager-report", drones: "drone-manager-report", drivers: "fleet-manager-report", stations: "station-manager-report", mechanics: "mechanic-manager-report" }[staff.tab]);
       staff.show("managers");
       if (report.hidden) return;
-      for (const id of ["manager-report", "wash-manager-report", "drone-manager-report", "fleet-manager-report", "station-manager-report"]) $(id).open = $(id) === report;      // only that one
+      for (const id of ["manager-report", "wash-manager-report", "drone-manager-report", "fleet-manager-report", "station-manager-report", "mechanic-manager-report"]) $(id).open = $(id) === report;      // only that one
       const panel = $("report");
       panel.scrollTop += report.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12;
     };
-    setText("managers-note", `Managers take 1% more of the income for each star: ${percentText(MANAGER_SKILL.share[0])} with one, ${percentText(MANAGER_SKILL.share[4])} with five. One who just comes along has a ${MANAGER_LUCK * 100}% chance of 4–5 stars. Competitors' managers cost money only if they say yes, and take the place of the one you have. After a no, you can ask again in ${OFFER_GAP_HOURS} hours. Managers quit after about ${MANAGER_STAYS_DAYS} days on average.`);
+    setText("managers-note", `Managers take 1% more of the income for each star: ${percentText(MANAGER_SKILL.share[0])} with one, ${percentText(MANAGER_SKILL.share[4])} with five. A mechanic manager gets $${MECHANIC_MANAGER_PAY} a day for each star instead. One who just comes along has a ${MANAGER_LUCK * 100}% chance of 4–5 stars. Competitors' managers cost money only if they say yes, and take the place of the one you have. After a no, you can ask again in ${OFFER_GAP_HOURS} hours. Managers quit after about ${MANAGER_STAYS_DAYS} days on average.`);
   },
   toSave() { return { quits: this.quits, market: this.market, refillAt: this.refillAt, asked: [...this.asked].filter(([, at]) => at + OFFER_GAP_HOURS > day.elapsed) }; },
   restore(s) {

@@ -74,12 +74,13 @@ const queues = {
   REACH: 260,                                     // metres before a light where this starts
   /* From one car to the next: nose to tail as they are drawn, which is longer on the ground when zoomed out */
   get spacing() { return cars.length ? Math.min(34, Math.max(11, map.sizeOf(cars[0].marker) / map.scale * 1.12)) : 11; },
-  onRoad: c => c.walker && !c.walker.finished && (c === player || !(c.marker.parked || c.service > 0 || c.pause > 0 || c.pulledOver > 0 || c.wreckLeft > 0 || c.state === "REPAIR")),
+  onRoad: c => c.walker && !c.walker.finished && (c === player || c instanceof Truck || !(c.marker.parked || c.service > 0 || c.pause > 0 || c.pulledOver > 0 || c.wreckLeft > 0 || c.state === "REPAIR")),
   update() {
-    for (const c of [player, ...cars]) c.room = Infinity;
+    const all = [player, ...cars, ...trucks.list];
+    for (const c of all) c.room = Infinity;
     if (!settings.lights.on) return;
     const lines = new Map(), gap = this.spacing;  // light -> [{ heading, cars: [{ c, left }] }], one for each side
-    for (const c of [player, ...cars]) {
+    for (const c of all) {
       if (!this.onRoad(c)) continue;
       const { route, nextStop, gone } = c.walker, stop = (route.stops || [])[nextStop];
       if (!stop || stop.at - gone > this.REACH) continue;

@@ -2,11 +2,40 @@
 
 const DAWN = [5, 7], DUSK = [19.5, 21.5];            // hours over which it gets light, and dark
 const NIGHT_GROUND = 0.58, NIGHT_ALL = 0.14;         // ground goes darkest, so vehicles and signs stand out
-const CLOUD_COUNT = 60;                              // over the whole map; one passes by now and then
+const CLOUD_COUNT = [20, 120];                       // over the whole map, on the clearest day and the cloudiest
+const CLOUDY_HOURS = [3, 9], CLOUDY_EASE = 2;        // hours until the weather turns, and how gradually
+const CLOUD_DIMS = { haze: 0.5, over: 0.65 };        // share of the sunlight lost under a fully cloudy sky, and under the middle of a cloud on top of that
+const CLOUD_SHADOW = 170;                            // metres to the side
 const CLOUD_MPS = 20, CLOUD_ALPHA = 0.9;
 
 const sky = {
   heading: null, clouds: [], sprites: null,
+  cover: Math.random() ** 1.5, next: null, turnsAt: 0,     // how cloudy it is, from 0 to 1, what it is on its way to, and when that changes
+
+  /* How much of each cloud is there: the last ones come and go with the weather */
+  shown(i) { return Math.min(1, Math.max(0, CLOUD_COUNT[0] + (CLOUD_COUNT[1] - CLOUD_COUNT[0]) * this.cover - i)); },
+  /* How deep in the shadow of a cloud a place is, from 0 to 1 */
+  shade(p) {
+    let light = 1;
+    this.clouds.forEach((c, i) => {
+      const x = (p.x - c.x - CLOUD_SHADOW) / (0.42 * c.size), y = (p.y - c.y + CLOUD_SHADOW) / (0.22 * c.size), d = x * x + y * y;
+      if (d < 1) light *= 1 - Math.min(1, 1.6 * (1 - d)) * this.shown(i);
+    });
+    return 1 - light;
+  },
+  /* Share of the sunlight that gets through the clouds */
+  lightAt(p) { return settings.clouds.on ? (1 - CLOUD_DIMS.haze * this.cover) * (1 - CLOUD_DIMS.over * this.shade(p)) : 1; },
+  get text() {
+    if (this.darkAt(day.hour)) return "🌙 Night";
+    if (rain.strength > 0.3) return rain.sleet ? "🌨️ Sleet" : "🌧️ Rain";
+    if (!settings.clouds.on || this.cover < 0.15) return "☀️ Clear sky";
+    return `${this.cover < 0.35 ? "🌤️ A few clouds" : this.cover < 0.65 ? "⛅ Partly cloudy" : "☁️ Mostly cloudy"}`;
+  },
+  toSave() { return { cover: +this.cover.toFixed(3), next: this.next, turnsAt: this.turnsAt }; },
+  restore(s) {
+    if (!s || ![s.cover, s.next, s.turnsAt].every(Number.isFinite)) return;
+    this.cover = Math.min(1, Math.max(0, s.cover)); this.next = Math.min(1, Math.max(0, s.next)); this.turnsAt = s.turnsAt;
+  },
 
   /* 0 by day, 1 in the middle of the night, smooth in between */
   get darkness() { return this.darknessAt(day.hour); },
@@ -40,7 +69,9 @@ const sky = {
     const PAD = 900, w = World.width + 2 * PAD, h = World.height + 2 * PAD;
     // Every cloud shares one heading. It follows the day's wind, and only changes while it is dark.
     if (this.heading === null || this.darkness === 1) this.heading = wind.heading;
-    while (this.clouds.length < CLOUD_COUNT) {
+    if (this.next === null || day.elapsed >= this.turnsAt) { this.next = Math.random() ** 1.5; this.turnsAt = day.elapsed + between(CLOUDY_HOURS); }      // clearer more often than not
+    this.cover += (this.next - this.cover) * (1 - Math.exp(-dt * 24 / day.seconds / CLOUDY_EASE));
+    while (this.clouds.length < CLOUD_COUNT[1]) {
       this.clouds.push({ x: Math.random() * w - PAD, y: Math.random() * h - PAD, size: 450 + Math.random() * 650, shape: this.clouds.length % 4 });
     }
     const dx = Math.sin(this.heading) * CLOUD_MPS * dt, dy = Math.cos(this.heading) * CLOUD_MPS * dt;
@@ -54,10 +85,12 @@ const sky = {
     alpha *= (1 - this.darkness) * (1 - rain.strength) * Math.min(1, 0.6 / map.scale);     // thinner close to the ground
     if (!settings.clouds.on || alpha < 0.01) return;
     this.sprites = this.sprites || this.makeSprites();
-    g.globalAlpha = alpha;
-    for (const c of this.clouds) {
+    for (const [i, c] of this.clouds.entries()) {
+      const there = this.shown(i);
+      if (!there) break;                             // nor are those after it
       const p = map.toScreen({ x: c.x + offset, y: c.y - offset }), w = c.size * map.scale, h = w * 300 / 512;
       if (p.x < -w / 2 || p.y < -h / 2 || p.x > map.w + w / 2 || p.y > map.h + h / 2) continue;
+      g.globalAlpha = alpha * there;
       g.drawImage(this.sprites[c.shape][kind], p.x - w / 2, p.y - h / 2, w, h);
     }
     g.globalAlpha = 1;
@@ -96,7 +129,7 @@ const sky = {
   },
 
   /* Under the vehicles and markers */
-  drawGround(g, map) { this.drawClouds(g, map, "shadow", 0.13, 170); this.tint(g, map, NIGHT_GROUND); this.drawHeadlights(g, map); },
+  drawGround(g, map) { this.drawClouds(g, map, "shadow", 0.13, CLOUD_SHADOW); this.tint(g, map, NIGHT_GROUND); this.drawHeadlights(g, map); },
   /* Over everything */
   drawAbove(g, map) { this.drawClouds(g, map, "white", CLOUD_ALPHA, 0); this.tint(g, map, NIGHT_ALL); }
 };

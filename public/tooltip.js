@@ -104,7 +104,7 @@ function courierInfo(c) {
   else if (c.converting) status = `In the shop to be made ${TAXI_TIERS[c.tier + 1].name}, ${Math.ceil(c.convertHours)}h left`;
   else if (c.forConversion && ["TO_SHOP", "TOWED"].includes(c.state)) status = `${c.state === "TOWED" ? "Being towed" : "Heading"} to a shop to be made ${TAXI_TIERS[c.tier + 1].name}`;
   else if (c.state === "TOWED") status = c.wreckLeft > 0 ? `${c.towedFor === "breakdown" ? "Broken down" : `Crashed ${c.crashCause || "in the rain"}`}, waiting for a tow` : "Being towed to the repair shop";
-  else if (c.state === "REPAIR") status = c.repairLeft > 0 ? `In the repair shop, ${minutes(Math.ceil(c.repairLeft))} left` : `Fixed, waiting for $${c.bill}`;
+  else if (c.state === "REPAIR") status = c.repairLeft > 0 ? `In the repair shop, ${minutes(Math.ceil(c.repairLeft))} left${jobs.fixerOf(c) ? `. ${c.fixer.name} is working on it` : jobs.waitsForNext(c) ? ", waiting for the next mechanic" : ""}` : `Fixed, waiting for $${c.bill}`;
   else if (c.state === "UPGRADE") status = parked ? `Being upgraded to v${c.version + 1}, ${minutes(Math.max(1, Math.ceil(c.upgradeLeft)))} left` : "Flying to the base for an upgrade";
   else if (c.state === "TO_SHOP") status = "Heading to the repair shop";
   else status = (parked ? `Waiting out the ${rain.sleet ? "sleet" : "rain"}` : `Flying home from the ${rain.sleet ? "sleet" : "rain"}`) + (c.undelivered ? ` with ${dish}` : "");
@@ -117,6 +117,7 @@ function courierInfo(c) {
   else if (isDrone && c.circling) status = "Circling: every base is full";
   const update = firmware.status(c);
   if (update) status = `${update[0]}${firmware.installing(c) ? ` to ${firmware.name(firmware.latest)}, ${update[1]}` : ` for a ${update[1].toLowerCase()}`}`;
+  if (c.stuckIn) status = `Stuck: the door of ${lotName(c.stuckIn)} won't open`;
   const level = levelOf(c);
   const atRed = !isDrone && c.walker.atRed && c.service <= 0 && c.pause <= 0;
   if (c.pulledOver) status = "Pulled over for speeding";
@@ -261,7 +262,7 @@ function garageInfo(garage) {
   return {
     renames: garage,
     title: `🏬 ${garage.name || `Garage on ${streetOf(garage)}`}`,
-    status: `Runs ${list.length} of ${CARS_PER_GARAGE} taxis`, rows: [...(garage.name ? [["Street", streetOf(garage)]] : []), ...fleetRows(list)]
+    status: `Runs ${list.length} of ${CARS_PER_GARAGE} taxis`, rows: [...(garage.name ? [["Street", streetOf(garage)]] : []), ...(garage.fault ? [["🔧 Needs a repair", "The door is stuck"], ["Taxis stuck inside", faults.stuck(garage).length]] : []), ...fleetRows(list)]
   };
 }
 function baseInfo(base) {
@@ -271,7 +272,7 @@ function baseInfo(base) {
     renames: base,
     solar: base,
     title: `⚡ ${base.name || `Drone base on ${streetOf(base)}`}`,
-    status: maintenance.isDown(base) ? `🚧 Down: ${jobs.crew.length ? "a mechanic is on it" : "needs a mechanic, or fix it yourself"}` : `Home to ${list.length} of ${DRONES_PER_BASE} drones`,
+    status: maintenance.isDown(base) ? `🚧 Down: ${trucks.going(base) ? "a mechanic is on it" : jobs.crew.length ? mechanics.onDuty().length ? "waiting for a mechanic" : `no mechanic until ${mechanics.nextStart()}` : "needs a mechanic, or fix it yourself"}` : `Home to ${list.length} of ${DRONES_PER_BASE} drones`,
     rows: [...(base.name ? [["Street", streetOf(base)]] : []), ...(maintenance.isDown(base) ? [["Drones", list.length]] : []), ["Charging", `${charging} of ${CHARGERS_PER_BASE} chargers`], ["Waiting for a charger", here.filter(d => d.wantsCharge && !d.plugged).length],
       ["Landed", `${here.filter(d => d.marker.parked).length} of ${DRONES_PER_BASE} spots`], ["Waiting to land", drones.filter(d => d.pad === base && d.waitingTo === "land").length],
       ["Waiting to take off", drones.filter(d => d.at === base && d.waitingTo === "take off").length], ...fleetRows(list).slice(1), ["Full charge", `$${Math.round(ENERGY.charge * settings.drone.runs * CHARGE_LIMIT)}`], ...solar.infoRows(base)]

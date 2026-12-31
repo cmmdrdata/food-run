@@ -193,7 +193,7 @@ const businesses = {
   perDay(b) {
     if (b.kind === "wash" && CarWashes.closed(b) || b.outUntil) return 0;
     const sharing = this.close(b);
-    return (b.bought ? this.walkIn(b) : WALK_IN[b.kind] * starPay(b) * this.incomeOf(b)) * attendants.draws(b) / sharing;
+    return (b.bought ? this.walkIn(b) : WALK_IN[b.kind] * starPay(b) * this.incomeOf(b)) * attendants.draws(b) * faults.income(b) / sharing;
   },
   between: ([least, most], b) => least + (most - least) * (businessKind(b) === "restaurant" ? Popularity.of(b) : locationOf(b)),
   /* What opening one at `p` (which has its `stop`) would add to the player's income a day. `draw` settles ties: more customers around. */
@@ -295,6 +295,7 @@ const businesses = {
     this.list.splice(this.list.indexOf(b), 1);
     news.add(`🤝 You sold ${b.name} on ${streetOf(b)} for $${commas(price)}.`, b);
     Object.assign(b, { owned: false, bought: false, refusedAt: null, earned: 0, till: 0, paid: undefined, level: undefined, managerOwed: 0, chefOwed: 0, chefShare: 0, hush: null, attendant: null, attendantQuit: null, attendantOwed: 0, noHelpSince: null });
+    faults.clear(b);
     if (b.solar) { map.removeMarker(b.solar.sign); b.solar = null; }
     if (kind === "restaurant") b.chefChanged = true;       // so that its stars and chef are saved
     if (b.mapName !== undefined) b.name = b.mapName;       // back to what the map calls it
@@ -347,7 +348,7 @@ const businesses = {
     const popular = Restaurants.list.includes(b) ? [["Popularity", Popularity.stars(b)], ["Its food earns", starPay(b) === 1 ? "The usual" : `${Math.round(Math.abs(starPay(b) - 1) * 100)}% ${starPay(b) > 1 ? "more" : "less"}`], ...chefs.rows(b), ["Homes within a mile", commas(Popularity.homesNear(b))]]
       : !b.owned || b.bought ? [["Location", LOCATIONS[Math.min(4, Math.floor(locationOf(b) * 5))]], ["Homes within a mile", commas(Popularity.homesNear(b))]] : [];
     if (!b.owned) return popular.length ? [...popular, ["Would earn you", `About $${commas(Math.round(this.walkIn(b) / (1 + this.close(b)) * (businessKind(b) === "wash" ? 1 - CarWashes.costShare : 1)))} a day`]] : [];
-    return [["Owner", "You"], ["Worth", `$${commas(Math.round(this.worth(b)))}`], ["Earned so far", `$${commas(b.earned)}`], ["From its customers", `About $${commas(Math.round(this.perDay(b) * this.kept(b)))} a day`], ...attendants.infoRows(b), ...popular];
+    return [["Owner", "You"], ...(b.fault ? [["🔧 Needs a repair", `${b.fault.what}: half its income`]] : []), ["Worth", `$${commas(Math.round(this.worth(b)))}`], ["Earned so far", `$${commas(b.earned)}`], ["From its customers", `About $${commas(Math.round(this.perDay(b) * this.kept(b)))} a day`], ...attendants.infoRows(b), ...popular];
   },
 
   toSave() { return this.list.map(b => (b.kind === "restaurant" && chefs.meet(b), { kind: b.kind, name: b.name, foods: b.foods, earned: b.earned, level: b.level, paid: b.paid, bought: b.bought, popularity: b.popularity, ...(b.kind === "restaurant" ? { ...chefInfo(b), hush: b.hush || undefined } : attendants.placeToSave(b)), ...World.toLatLng(b) })); },

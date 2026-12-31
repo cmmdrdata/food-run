@@ -12,6 +12,7 @@ const SERVICE_SECONDS = 30;
    Measured by playing. Taxis also have passengers, and the trip home. */
 const RUN_MILES = { car: range => 4 + 0.8 * range, drone: range => 1.6 * range };
 const SMART_CHARGING = 3;             // from this version on, drones charge that far before they leave when orders are piling up
+const RESTART_REST_HOURS = 6, RESTART_ENOUGH = 0.25;      // on the game clock, and a share of a full battery: see resting
 const CHARGE_LIMIT = 0.8;             // batteries are only charged this far, except for a special package, or a hospital or airport ride, that takes more
 const HOVER_USE = 0.25;               // a drone waiting in the air to land uses its battery at this share of what flying at the usual speed takes
 const FUEL_RESERVE = 0.03;            // of a full tank or battery, kept for the trip to the gas station or the base
@@ -146,12 +147,12 @@ function save() {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       cash, gross, expenses, deliveries, fuel: player.fuel, hour: day.hour,
       elapsed: day.elapsed, priceLevel: businesses.level, cars: cars.length, drones: drones.length, taxiHouses: cars.map(c => c.house.id),
-      drivers: cars.map(c => ({ ...c.driverInfo, empty: c.empty || undefined, leaving: c.leaving || undefined, openSince: c.openSince ?? undefined, ...firmware.vehicleToSave(c), tier: c.tier, planned: c.due ? c.planned : undefined, convertHours: c.convertHours || undefined, fuel: +(c.service > 0 ? c.fullAt : c.runs).toFixed(2), unbilled: Math.round(c.unbilled), messy: c.messy || undefined, spill: c.spill || undefined, grime: c.grime ? +c.grime.toFixed(3) : undefined, carried: c.carried || undefined, washedAt: +c.washedAt.toFixed(2), number: c.number, born: c.born, place: garages.indexOf(c.home) })), bench,
-      droneInfo: drones.map(d => ({ ...firmware.vehicleToSave(d), number: d.number, born: d.born, meters: Math.round(d.meters), place: bases.indexOf(d.home), fuel: +(d.service > 0 ? d.fullAt : d.runs).toFixed(2), version: d.version, due: d.due, upgradeLeft: Math.round(d.upgradeLeft) })),
+      drivers: cars.map(c => ({ ...c.driverInfo, done: c.done, earned: c.earned, empty: c.empty || undefined, leaving: c.leaving || undefined, stuck: c.auto && c.stuckIn ? true : undefined, openSince: c.openSince ?? undefined, ...firmware.vehicleToSave(c), tier: c.tier, planned: c.due ? c.planned : undefined, convertHours: c.convertHours || undefined, fuel: +(c.service > 0 ? c.fullAt : c.runs).toFixed(2), unbilled: Math.round(c.unbilled), messy: c.messy || undefined, spill: c.spill || undefined, grime: c.grime ? +c.grime.toFixed(3) : undefined, carried: c.carried || undefined, washedAt: +c.washedAt.toFixed(2), number: c.number, born: c.born, place: garages.indexOf(c.home) })), bench,
+      droneInfo: drones.map(d => ({ ...firmware.vehicleToSave(d), number: d.number, born: d.born, done: d.done, earned: d.earned, meters: Math.round(d.meters), place: bases.indexOf(d.home), fuel: +(d.service > 0 ? d.fullAt : d.runs).toFixed(2), version: d.version, due: d.due, upgradeLeft: Math.round(d.upgradeLeft) })),
       firmware: firmware.toSave(), crashedDrones: hangar.crashed,
-      bases: places(bases), garages: places(garages), washes: CarWashes.toSave(), washBook: CarWashes.bookToSave(), washManager: washManager.toSave(), droneManager: droneManager.toSave(), fleetManager: fleetManager.toSave(), stationManager: stationManager.toSave(), managers: managers.toSave(), attendants: attendants.toSave(), openedPlaces: businesses.openedToSave(), bids: bids.toSave(), businesses: businesses.toSave(), refusals: businesses.refusalsToSave(), chefs: chefs.toSave(), poach: poach.toSave(), manager: manager.toSave(),
+      bases: places(bases), garages: places(garages), washes: CarWashes.toSave(), washBook: CarWashes.bookToSave(), washManager: washManager.toSave(), droneManager: droneManager.toSave(), fleetManager: fleetManager.toSave(), stationManager: stationManager.toSave(), mechanicManager: mechanicManager.toSave(), power: powerChart.toSave(), managers: managers.toSave(), attendants: attendants.toSave(), openedPlaces: businesses.openedToSave(), bids: bids.toSave(), businesses: businesses.toSave(), refusals: businesses.refusalsToSave(), chefs: chefs.toSave(), poach: poach.toSave(), manager: manager.toSave(),
       wear: { cars: cars.map(c => Math.round(c.wear)), drones: drones.map(d => Math.round(d.wear)) },
-      mechanic: jobs.toSave(), orderLog: orderLog.toSave(), outages: outages.toSave(), solar: solar.toSave(), closures: closures.toSave(), crowds: crowds.toSave(), bank: bank.toSave(), loans: loans.toSave(), donations: donations.toSave(), baseDown: bases.map(b => b.downUntil || null),
+      mechanic: jobs.toSave(), trucks: trucks.toSave(), repairLog: repairLog.toSave(), orderLog: orderLog.toSave(), outages: outages.toSave(), solar: solar.toSave(), sky: sky.toSave(), faults: faults.toSave(), closures: closures.toSave(), crowds: crowds.toSave(), bank: bank.toSave(), loans: loans.toSave(), donations: donations.toSave(), baseDown: bases.map(b => b.downUntil || null),
       ice: ice.toSave(), stats: stats.toSave()
     }));
   } catch (e) { console.warn("Could not save the game:", e); }
@@ -249,7 +250,8 @@ function addCar(houseId, driver) {
   cars.push(new Car(home, houseId, driver));
   restoreAge(cars.at(-1), driver);
   const c = cars.at(-1);
-  if (c.empty || c.auto && ice.cold) { c.pos = c.marker.pos = c.spot; c.goIdle(); c.marker.parked = true; }     // nobody to drive it, or a game loaded during an ice storm: already parked
+  if (c.auto && driver && driver.stuck) c.stuckIn = c.home;
+  if (c.empty || c.stuckIn || c.auto && ice.cold) { c.pos = c.marker.pos = c.spot; c.goIdle(); c.marker.parked = true; }     // nobody to drive it, or a game loaded during an ice storm: already parked
   c.resumeConversion();
 }
 /* Number and age of a vehicle from a saved game. Older saves have no ages: count those vehicles as a few days old. */
@@ -258,6 +260,8 @@ function restoreAge(c, saved) {
   if (!saved) return;
   if (Number.isFinite(saved.number)) c.number = saved.number;
   c.born = Number.isFinite(saved.born) ? saved.born : day.elapsed - UNKNOWN_AGE_DAYS * 24;
+  if (saved.done > 0) c.done = +saved.done;
+  if (saved.earned > 0) c.earned = +saved.earned;
 }
 /* The house a taxi goes home to: the saved one, or one of its own close to the garage */
 const TAXI_HOME_MILES = 0.75;
@@ -738,7 +742,7 @@ class Courier {
     this.born = day.elapsed;                // when it was bought, in hours on the game clock
     this.crashIn = null;                    // seconds until this one crashes, if it is going to
     this.wear = 0;                          // seconds on the job since the last repair
-    this.done = this.earned = 0;            // since the page was opened
+    this.done = this.earned = 0;            // since it was bought
     this.dish = MENU[0];
     this.bag = [];                          // orders on board besides the one it is busy with: at most one
     this.bagMarker = null;
@@ -963,15 +967,19 @@ class Courier {
     this.marker.towed = false;
     this.repairLeft = between(REPAIR_SECONDS) * (this.electric ? ELECTRIC_REPAIRS : 1);
     this.bill = randInt(...REPAIR_COST);
+    this.begun = false; this.fixer = null;  // by a mechanic: see jobs.take
     this.jobPassed = false;                 // the player can be offered this one: see jobs
+    repairLog.came(this);
     map.removeMarker(this.marker);          // out of sight, inside the building
   }
   repair(dt) {
-    this.repairLeft = Math.max(0, this.repairLeft - dt);
+    if (!jobs.holds(this)) this.repairLeft = Math.max(0, this.repairLeft - dt);
     if (this.repairLeft > 0 || cash < this.bill) return;     // not fixed yet, or can't be paid for yet
     payExpense(this.bill);
     stats.add(this, "repairs", this.bill);
     if (this.towedFor === "breakdown") stats.add(this, "breakdowns", this.bill);
+    repairLog.left(this);
+    this.begun = false; this.fixer = null;
     this.towedFor = null;
     this.wear = 0;
     this.shop = null;
@@ -1111,7 +1119,7 @@ class Car extends Courier {
     if (this.due && this.forConversion) this.startConversion();
   }
   startConversion() {
-    Object.assign(this, { converting: true, bill: 0, jobPassed: true, towedFor: null, wear: 0, convertHours: this.convertHours || CONVERT_HOURS });
+    Object.assign(this, { converting: true, shopAt: null, bill: 0, jobPassed: true, towedFor: null, wear: 0, convertHours: this.convertHours || CONVERT_HOURS });
     this.repairLeft = this.convertHours * day.seconds / 24;
   }
   repair(dt) {
@@ -1231,7 +1239,7 @@ class Car extends Courier {
   }
   get needsDriver() { return this.empty || this.leaving; }
   /* No new orders for it */
-  get staysPut() { return this.needsDriver || ice.staysHome(this); }
+  get staysPut() { return this.needsDriver || !!this.stuckIn || ice.staysHome(this); }      // stuckIn: the garage whose door won't open
   /* On the driveway of the taxi's own house */
   parkingSpot() {
     if (this.auto) {                                          // at its garage, side by side
@@ -1295,15 +1303,17 @@ class Car extends Courier {
   }
   // --- Firmware: see firmware. It is updated in the garage, where it charges too, or while it is at a charger anyway. ---
   goUpdate() {
-    const { stop } = this.home;
+    const garage = faults.garageFor(this), { stop } = garage;
     this.unpark();
     if (!this.fuelFor([stop])) { this.goHome(); return; }
     map.removeMarker(this.targetMarker);
     this.targetMarker = null;
+    this.garage = garage;
     this.state = "TO_UPDATE";
     this.travelTo(stop);
   }
   enterGarage() {
+    if (this.garage && this.garage.fault && garages.some(g => !g.fault)) { this.goUpdate(); return; }      // the door is stuck: on to another
     this.state = "UPDATE";
     this.v = 0;
     this.updating = this.updating || UPDATE_SECONDS;
@@ -1312,6 +1322,7 @@ class Car extends Courier {
     save();
   }
   leaveGarage() {
+    if (this.stuckIn) return;                                // see faults
     map.markers.add(this.marker);
     this.nextPickup();
   }
@@ -1729,7 +1740,12 @@ class Drone extends Courier {
   }
   secondsBetween(from, to) { return tripSeconds(dist(from, to), FLEET_MPS_AT_25MPH * this.boost * this.rules.speed * wind.speedFactor(Math.atan2(to.x - from.x, to.y - from.y))); }
   plugged = false; queuedAt = null;                        // at a charger, and since when it has needed one: see chargers
+  /* After the game is loaded every drone is at its base at once. Those with enough left top up over the next hours, or after a flight, so they
+     don't empty the solar batteries all together. */
+  restUntil = 0;
+  get resting() { return day.elapsed < this.restUntil && !this.fullCharge && this.runs > this.rules.runs * RESTART_ENOUGH; }
   get wantsCharge() {
+    if (this.service <= 0 && this.resting) return false;
     return this.service > 0 || (this.marker.parked && this.runs < this.fullAt && ["IDLE", "SHELTER", "UPGRADE"].includes(this.state));
   }
   /* Smart ones (v3 and up) finish charging first when orders are piling up: one longer stop costs less time than many short ones.
@@ -1790,6 +1806,7 @@ class Drone extends Courier {
   goIdle() { this.topUp = 0; this.claimPad(); super.goIdle(); }
   unpark() {
     super.unpark();
+    this.restUntil = 0;
     this.touchDown();
     if (!this.at) this.pad = null;                         // on the ground it keeps its place until it takes off
     const { size, zoomRange } = this.look.normal;
@@ -1871,6 +1888,7 @@ class Drone extends Courier {
   }
   /* Top-up at the normal charging rate and price, while parked; the light turns green when full. */
   topUpAtBase(dt) {
+    if (this.resting) { this.marker.battery = "ok"; return; }
     if (this.runs < this.fullAt && !this.plugged) { this.marker.battery = "low"; return; }
     if (this.runs < this.fullAt) {
       this.marker.battery = "charging";
@@ -1957,7 +1975,7 @@ function worthRows() {
   for (let v = 1; v <= DRONE_VERSIONS; v++) add(`Drones, v${v}`, drones.filter(d => d.planned === v), d => d.resale);
   add("Garages", garages, () => COST.garage);
   add("Drone bases", bases, () => COST.base);
-  add("Solar panels and batteries", solar.plants(), s => SOLAR.price * (s.sets + (s.doneAt !== null ? 1 : 0)));
+  add("Solar panels and batteries", solar.plants(), s => SOLAR.price * (s.sets + (s.doneAt !== null ? 1 : 0)) + SOLAR.battery.price * (s.packs + (s.packAt !== null ? 1 : 0)));
   const worth = b => businesses.worth(b);
   add("Restaurants", businesses.list.filter(b => b.kind === "restaurant"), worth);
   add("Gas stations", businesses.list.filter(b => b.kind === "station"), worth);
@@ -2111,6 +2129,8 @@ function setUpGame() {
   droneManager.restore(s.droneManager);
   fleetManager.restore(s.fleetManager);
   stationManager.restore(s.stationManager);
+  mechanicManager.restore(s.mechanicManager);
+  powerChart.restore(s.power);
   managers.restore(s.managers);
   managers.checkAt = day.elapsed;
   attendants.restore(s.attendants);
@@ -2130,11 +2150,16 @@ function setUpGame() {
     drones.at(-1).meters = info.meters > 0 ? info.meters : 0;
   }
   spreadDrones();
+  for (const d of drones) d.restUntil = day.elapsed + Math.random() * RESTART_REST_HOURS;
   orderLog.restore(s.orderLog);
   bank.restore(s.bank);
   jobs.restore(s.mechanic);
+  trucks.restore(s.trucks);
   solar.restore(s.solar);
+  sky.restore(s.sky);
+  faults.restore(s.faults);
   if (Array.isArray(s.baseDown)) bases.forEach((b, i) => maintenance.restore(b, s.baseDown[i]));
+  repairLog.restore(s.repairLog);
   // Older saves have no wear: spread it out so they don't all need the shop at once.
   const restore = (list, wear) => list.forEach((c, i) => {
     c.wear = wear && Number.isFinite(wear[i]) ? wear[i] : Math.random() * c.rules.repair * 3600;
@@ -2154,6 +2179,7 @@ function update(dt) {
   orders.update(dt);
   ice.update();
   maintenance.update(dt);
+  faults.update(dt);
   solar.update(dt);
   chargers.update();
   businesses.update(dt);
@@ -2167,8 +2193,13 @@ function update(dt) {
   managers.update();
   attendants.update();
   stationManager.update();
+  mechanicManager.update(dt);
+  powerChart.update(dt);
   firmware.update(dt);
   jobs.update(dt);
+  trucks.update(dt);
+  mechanics.update(dt);
+  repairLog.update();
   turnover.update(dt);
   fleetManager.update();
   if (wind.update(dt)) drones.forEach(d => d.windRises());
@@ -2348,7 +2379,11 @@ washManager.listen();
 droneManager.listen();
 fleetManager.listen();
 stationManager.listen();
+mechanicManager.listen();
+powerChart.listen();
+repairChart.listen();
 solar.listen();
+mechanics.listen();
 bids.listen();
 loans.listen();
 donations.listen();

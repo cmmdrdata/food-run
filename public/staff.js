@@ -4,6 +4,7 @@
 const METERS_PER_NM = 1852;                             // drones go by nautical miles, taxis by ordinary ones
 
 const staff = {
+  groups: {}, groupRows: [],                         // for a tab with its rows in groups: { count, of: which group someone is in, title: [text, small print, class] }
   tab: "fleet", rows: new Map(), firing: null, editing: null,          // editing: the name being changed
   sort: { restaurants: { by: 2, down: true }, drivers: { by: 7, down: true }, drones: { by: 5, down: true }, washes: { by: 1, down: true }, stations: { by: 3, down: true }, loans: { by: 7, down: true } },
 
@@ -11,7 +12,7 @@ const staff = {
   columns: {
     washes: [
       ["Car wash", w => w.name, w => [w.name, streetOf(w), "go"], { what: "car wash", most: 40, now: w => w.owned ? w.name : null, set: (w, name) => businesses.rename(w, name) }],
-      ["Owner", w => w.owned ? 1 : 0, w => CarWashes.closed(w) ? ["You", "Closed: refill it", "bad"] : [w.owned ? "You" : "Competitor", ""]],
+      ["Owner", w => w.owned ? 1 : 0, w => CarWashes.closed(w) ? ["You", "Closed: refill it", "bad"] : w.fault ? ["You", `🔧 ${w.fault.what}`, "bad"] : [w.owned ? "You" : "Competitor", ""]],
       ["Cars", w => { const t = CarWashes.totals(w); return t[0] + t[1]; }, w => { const [ours, customers] = CarWashes.totals(w); return [commas(ours + customers), `${commas(ours)} yours, ${commas(customers)} customers`]; }],
       ["Income", w => CarWashes.totals(w)[2], w => [`$${commas(CarWashes.totals(w)[2])}`, w.owned ? `${CarWashes.profit(w) < 0 ? "−" : ""}$${commas(Math.abs(Math.round(CarWashes.profit(w))))} profit` : ""]],
       ["Location", w => locationOf(w), w => [w.owned && !w.bought ? "New" : LOCATIONS[Math.min(4, Math.floor(locationOf(w) * 5))], `${commas(Popularity.homesNear(w))} homes near`]],
@@ -32,7 +33,7 @@ const staff = {
       ["Attendant", b => b.attendant ? b.attendant.name : "", b => b.attendant ? [b.attendant.name, `${manager.time(b.attendant.since)} here`] : ["Nobody", b.attendantQuit ? "The last one quit" : "", b.attendantQuit ? "bad" : ""],
         { what: "attendant", most: 24, now: b => b.attendant ? b.attendant.name : null, set: (b, name) => { if (b.attendant) b.attendant.name = name; save(); } }],
       ["Stars", b => b.attendant ? b.attendant.stars : 0, b => b.attendant ? [starText(b.attendant.stars), "", "stars"] : ["–", ""]],
-      ["Income", b => staff.income(b), b => b.outUntil ? ["No power", `Ice: ${outages.text(b)}`, "bad"] : [`$${commas(Math.round(staff.income(b)))} a day`, `$${commas(b.earned)} so far`]],
+      ["Income", b => staff.income(b), b => b.outUntil ? ["No power", `Ice: ${outages.text(b)}`, "bad"] : [`$${commas(Math.round(staff.income(b)))} a day`, b.fault ? `🔧 ${b.fault.what}` : `$${commas(b.earned)} so far`, b.fault ? "bad" : ""]],
       ["Pay", b => attendants.share(b), b => b.attendant ? [percentText(attendants.share(b)), `$${commas(b.attendant.cost)} so far`] : ["–", ""]],
       ["Fill-up", b => attendants.timeAt(b), b => [`${Math.round(SERVICE_SECONDS * attendants.timeAt(b))}s`, b.attendant ? `${commas(b.attendant.served)} taxi${b.attendant.served === 1 ? "" : "s"} so far` : ""]],
       ["Location", b => locationOf(b), b => [b.bought ? LOCATIONS[Math.min(4, Math.floor(locationOf(b) * 5))] : "New", `${commas(Popularity.homesNear(b))} homes near`]]
@@ -40,7 +41,7 @@ const staff = {
     restaurants: [
       ["Restaurant", b => b.name, b => [b.name, streetOf(b), "go"], { what: "restaurant", most: 40, now: b => b.name, set: (b, name) => businesses.rename(b, name) }],
       ["Stars", b => Popularity.count(b), b => [Popularity.stars(b), "", "stars"]],
-      ["Income", b => staff.income(b), b => [`$${commas(Math.round(staff.income(b)))} a day`, `$${commas(b.earned)} so far`]],
+      ["Income", b => staff.income(b), b => [`$${commas(Math.round(staff.income(b)))} a day`, b.fault ? `🔧 ${b.fault.what}` : `$${commas(b.earned)} so far`, b.fault ? "bad" : ""]],
       ["Chef", b => b.chefGone ? "" : chefs.name(b), b => b.chefGone ? ["No chef", "The last one quit", "bad"] : [chefs.name(b), `${chefs.tenure(b)} here, ${chefs.pay(b)}`],
         { what: "chef", most: 24, now: b => b.chefGone ? null : chefs.name(b), set: (b, name) => { b.chefName = name; save(); } }]
     ],
@@ -89,7 +90,7 @@ const staff = {
   /* What a drone is doing, like status() for taxis */
   droneStatus(d) {
     const dish = `${d.dish.emoji} ${d.dish.name}`, left = s => `${minutes(Math.ceil(s))} left`, parked = !!d.marker.parked, wet = rain.sleet ? "sleet" : "rain";
-    if (d.state === "REPAIR") return d.repairLeft > 0 ? ["Shop: routine repair", left(d.repairLeft)] : ["Shop: routine repair", `Fixed, waiting for $${d.bill}`, "bad"];
+    if (d.state === "REPAIR") return d.repairLeft > 0 ? ["Shop: routine repair", jobs.waitsForNext(d) ? "Waits for the next mechanic" : left(d.repairLeft)] : ["Shop: routine repair", `Fixed, waiting for $${d.bill}`, "bad"];
     if (d.state === "TO_SHOP" && !d.down) return ["Going to the shop", "Routine repair"];
     if (d.down) return d.tooWindy ? [d.marker.landed ? "On the ground" : "Landing", "Too windy", "bad"] : ["Taking off", "The wind has dropped"];
     if (d.state === "UPGRADE") return parked ? [`Upgrading to v${d.version + 1}`, left(Math.max(1, d.upgradeLeft))] : ["Going to the base", `For its v${d.version + 1} upgrade`];
@@ -116,6 +117,7 @@ const staff = {
     const dish = `${c.dish.emoji} ${c.dish.name}`, left = s => `${minutes(Math.ceil(s))} left`;
     if (c.converting) return ["Shop: conversion", `To ${kind}, ${Math.ceil(c.convertHours)}h left`];
     if (c.pulledOver) return ["Pulled over", "Speeding ticket", "bad"];
+    if (c.stuckIn) return ["Stuck in garage", "The door won't open", "bad"];
     const update = firmware.status(c);
     if (update) return update;
     if (c.service > 0) return [c.electric ? "Charging" : "Getting gas", left(c.service)];
@@ -133,14 +135,14 @@ const staff = {
       case "TO_WASH": return [WASH_WORDS[c.washFor], "On the way there"];
       case "WASH": return [WASH_WORDS[c.washFor], left(c.washLeft)];
       case "TO_SHOP": return ["Going to the shop", c.forConversion ? `Conversion to ${kind}` : "Routine repair"];
-      case "REPAIR": return c.repairLeft > 0 ? [`Shop: ${why}`, left(c.repairLeft)] : [`Shop: ${why}`, `Fixed, waiting for $${c.bill}`, "bad"];
+      case "REPAIR": return c.repairLeft > 0 ? [`Shop: ${why}`, jobs.waitsForNext(c) ? "Waits for the next mechanic" : left(c.repairLeft)] : [`Shop: ${why}`, `Fixed, waiting for $${c.bill}`, "bad"];
     }
     return c.marker.parked ? ["Parked", c.needsDriver ? "No driver" : ice.staysHome(c) ? "Until the ice melts" : "No orders"] : ["Going home", ice.staysHome(c) ? "Because of the ice" : c.needsDriver ? "" : "No orders"];
   },
   income: b => businesses.perDay(b) * businesses.kept(b),       // from its own customers, after the chef's and the manager's part
   miles: (c, unit = 1609.34) => ((c.meters || 0) / unit).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
   record: c => ({ crashes: 0, tickets: 0, fines: 0, tips: 0, ...c.record }),
-  list: tab => tab === "washes" ? [...CarWashes.list].sort((a, b) => !!b.owned - !!a.owned) : tab === "drones" ? drones : tab === "restaurants" ? businesses.list.filter(b => b.kind === "restaurant") : tab === "stations" ? attendants.mine() : tab === "loans" ? loans.list : [...cars, ...bench],
+  list: tab => tab === "washes" ? [...CarWashes.list].sort((a, b) => !!b.owned - !!a.owned) : tab === "drones" ? drones : tab === "restaurants" ? businesses.list.filter(b => b.kind === "restaurant") : tab === "stations" ? attendants.mine() : tab === "loans" ? loans.listed : tab === "mechanics" ? jobs.crew : [...cars, ...bench],
 
   /* The buttons at the end of a row: [text, action, disabled, sure] */
   actions: {
@@ -151,7 +153,7 @@ const staff = {
       return [[sure ? "Click again" : `Offer $${commas(price)}`, () => businesses.buy(w), cash < price, sure]];
     },
     drones: () => [],
-    loans: () => [],
+    loans: l => l.done === "lost" ? [["Remove", () => loans.remove([l])]] : [],
     stations(b) { const [text, off, sure] = attendants.button(b); return [[text, () => attendants.replace(b), off, sure]]; },
     restaurants(b) {
       if (!chefs.canReplace(b)) return [["Doing great", null, true]];
@@ -263,12 +265,14 @@ const staff = {
     this.tab = tab;
     for (const b of $("report-tabs").children) b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
     $("report").classList.toggle("wide", tab !== "fleet");
-    $("report").classList.toggle("wider", tab === "managers" || tab === "loans" || tab === "stations" || tab === "drivers" || tab === "drones" || tab === "washes");
+    $("report").classList.toggle("wider", tab === "managers" || tab === "loans" || tab === "stations" || tab === "drivers" || tab === "drones" || tab === "washes" || tab === "mechanics");
     $("report").classList.toggle("taxis", tab === "drivers");
+    $("report").classList.toggle("crew", tab === "mechanics");
     $("report-fleet").hidden = tab !== "fleet";
     $("report-staff").hidden = tab === "fleet" || tab === "managers";
     $("report-managers").hidden = tab !== "managers";
     this.rows.clear();
+    this.groupRows = [];
     $("staff-rows").replaceChildren();
     if (tab !== "fleet" && tab !== "managers") this.head();
     this.draw();
@@ -311,11 +315,14 @@ const staff = {
     poach.draw(tab === "restaurants");
     attendants.draw(tab === "stations");
     solar.draw(tab);
+    mechanics.drawBar(tab === "mechanics");
     loans.drawPayments(tab === "loans");
+    loans.drawLosses(tab === "loans");
     managers.drawLink(tab);
     setText("staff-note", this.notes[tab]());
     $("staff-table").hidden = $("staff-note").hidden = !list.length;
-    const order = this.sorted(list, value, down);
+    const group = this.groups[tab], order = this.sorted(list, value, down);
+    if (group) order.sort((a, b) => group.of(a) - group.of(b));             // the order within each group stays
     for (const who of this.rows.keys()) if (!order.includes(who)) { this.rows.get(who).tr.remove(); this.rows.delete(who); }
     order.forEach((who, i) => {
       const row = this.rows.get(who) || this.addRow(who);
@@ -337,8 +344,30 @@ const staff = {
         b.hidden = false; b.disabled = !!off; b.onclick = act && (() => { act(); this.draw(); });
         b.classList.toggle("sure", !!sure);
       });
-      if (!this.editing && $("staff-rows").children[i] !== row.tr) $("staff-rows").insertBefore(row.tr, $("staff-rows").children[i] || null);
+      if (!group) this.place(row.tr, i);
     });
+    if (group) this.drawGroups(group, order);
+  },
+  place(tr, i) { if (!this.editing && $("staff-rows").children[i] !== tr) $("staff-rows").insertBefore(tr, $("staff-rows").children[i] || null); },
+  /* A heading above the rows of each group, also when nobody is in it */
+  drawGroups(group, order) {
+    let at = 0;
+    for (let g = 0; g < group.count; g++) {
+      let tr = this.groupRows[g];
+      if (!tr) {
+        tr = this.groupRows[g] = document.createElement("tr");
+        const th = document.createElement("th");
+        th.colSpan = this.columns[this.tab].length + 1; th.scope = "rowgroup";
+        th.append(document.createElement("span"), document.createElement("small"));
+        tr.append(th);
+      }
+      const [text, small, kind] = group.title(g), [big, little] = tr.firstChild.children;
+      if (big.textContent !== text) big.textContent = text;
+      if (little.textContent !== small) little.textContent = small;
+      if (tr.className !== `group ${kind}`) tr.className = `group ${kind}`;
+      this.place(tr, at++);
+      for (const who of order) if (group.of(who) === g) this.place(this.rows.get(who).tr, at++);
+    }
   },
   addRow(who) {
     const tr = document.createElement("tr"), place = ["restaurants", "washes", "stations"].includes(this.tab) ? who : who.marker || null;
@@ -365,7 +394,7 @@ const staff = {
     });
     const tick = this.tab === "drones" ? hangar.tickBox(who) : null;
     if (tick) cells[0].td.prepend(tick);
-    const last = document.createElement("td"), buttons = [0, 1].map(() => { const b = document.createElement("button"); b.hidden = true; return b; });
+    const last = document.createElement("td"), buttons = [0, 1, 2].map(() => { const b = document.createElement("button"); b.hidden = true; return b; });
     last.className = "do";
     last.append(...buttons);
     tr.append(last);

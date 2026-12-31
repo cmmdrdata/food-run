@@ -14,6 +14,8 @@ const CLOSURE_KINDS = {
   parade: { icon: "🎉", name: "parade", mps: 2.5, gap: 24, who: ["🚩", "🥁", "🎺", "🎷", "💃", "🎈", "🤡", "🐎", "🐎", "🎪", "🎈", "🥁", "🎺", "🕺", "🚒"] }
 };
 
+const WHEELS = { apart: 0.6, down: 0.21 };          // of a racer, as shares of their size: from tire to tire, and from the middle down to the middle of the tires
+
 const closures = {
   now: null, next: null,                              // now: { kind, name, pos, reach, left, segs, path, long, signs, held }
 
@@ -172,6 +174,11 @@ const closures = {
     g.stroke();
     g.restore();
   },
+  /* The place so many metres along the way */
+  along({ path, long }, at) {
+    const d = Math.min(long, Math.max(0, at)), j = Math.max(1, path.findIndex(p => p.at >= d)), a = path[j - 1], b = path[j], t = (d - a.at) / Math.max(0.01, b.at - a.at);
+    return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+  },
   draw(g, m) {
     const c = this.now;
     if (!c) return;
@@ -180,16 +187,21 @@ const closures = {
     g.save();
     g.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#000";
     for (let i = 0; i < n; i++) {
-      const at = ((front - i * gap) % c.long + c.long) % c.long, j = Math.max(1, c.path.findIndex(p => p.at >= at)), a = c.path[j - 1], b = c.path[j];
-      if (!a || !b) continue;
-      const t = (at - a.at) / Math.max(0.01, b.at - a.at), side = c.kind === "race" ? (i % 3 - 1) * 3 : 0;      // racers ride side by side
-      const s = m.toScreen({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t + side });
+      const at = ((front - i * gap) % c.long + c.long) % c.long, race = c.kind === "race";
+      if (c.path.length < 2) break;
+      // Racers lean with the road, so that both tires are on it
+      const reach = race ? size * WHEELS.apart / 2 / m.scale : 1;
+      const back = m.toScreen(this.along(c, at - reach)), ahead = m.toScreen(this.along(c, at + reach)), dx = ahead.x - back.x, dy = ahead.y - back.y;
+      const far = Math.hypot(dx, dy) || 1, side = race ? (i % 3 - 1) * 2 * m.scale : 0;      // racers ride side by side
+      const s = race ? { x: (back.x + ahead.x) / 2 - dy / far * side, y: (back.y + ahead.y) / 2 + dx / far * side } : m.toScreen(this.along(c, at));
       if (s.x < -size || s.y < -size || s.x > m.w + size || s.y > m.h + size) continue;
+      const right = dx > 0;
       g.globalAlpha = Math.min(1, at / 40, (c.long - at) / 40);       // they come and go at the ends
       g.save();
       g.translate(s.x, s.y);
-      if (b.x > a.x) g.scale(-1, 1);                          // these face left
-      g.fillText(kind.who[i], 0, 0);
+      if (race) g.rotate(Math.atan2(dy, dx) - (right ? 0 : Math.PI));
+      if (right) g.scale(-1, 1);                              // these face left
+      g.fillText(kind.who[i], 0, race ? -size * WHEELS.down : 0);
       g.restore();
     }
     g.restore();

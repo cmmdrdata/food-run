@@ -6,13 +6,16 @@ const JOB_SECONDS = 25, JOB_MISTAKES = 3;                   // time for a mini-g
 const JOB_OFFER_SECONDS = 45;                               // how long an offer stays up
 const JOB_PRICE = 0.5;                                      // share of the shop's bill that is still paid
 const JOB_REACH = 45;                                       // metres from a base that count as being there
-const MECHANIC = { wage: 250, fleet: 10, every: 300, hours: 1 };     // a day; vehicles for each one hired; seconds between repairs; hours on the clock to fix a base
-const MECHANIC_STAYS_DAYS = 8;                // on average. Then one quits, at the end of a day that was paid for.
+const MECHANIC = { wage: 250, fleet: 10, every: 100, hours: 1 };     // a day; vehicles for each one hired; seconds between repairs; hours on the clock to fix a base
 
 const JOB_GAMES = {
   car: [["bolts", "🛞 Change the tire", "Tighten the wheel nuts in order, 1 to 6."], ["needle", "🔧 Tune the engine", "Stop the needle in the green, 3 times."], ["divide", "🔢 Check the part numbers", "Say which numbers divide evenly."], ["tangle", "🔌 Untangle the engine wires", "Move plugs until no wires cross."]],
   drone: [["needle", "🚁 Balance the new propeller", "Stop the needle in the green, 3 times."], ["bolts", "🚁 Fit a new motor", "Tighten the screws in order, 1 to 6."], ["divide", "🔢 Check the part numbers", "Say which numbers divide evenly."], ["tangle", "🔌 Untangle the motor wires", "Move plugs until no wires cross."]],
-  base: [["breakers", "⚡ Reset the breakers", "Watch the order they light up, then repeat it."], ["divide", "🔢 Check the part numbers", "Say which numbers divide evenly."], ["tangle", "🔌 Untangle the charger wires", "Move plugs until no wires cross."]]
+  restaurant: [["breakers", "⚡ Reset the kitchen's breakers", "Watch the order they light up, then repeat it."], ["pipes", "🚰 Connect the dishwasher's pipes", "Turn the pipes until the water gets through."], ["bolts", "🍳 Bolt the new part in", "Tighten the bolts in order, 1 to 6."], ["needle", "🌡️ Set the temperature", "Stop the needle in the green, 3 times."], ["tangle", "🔌 Untangle the kitchen wires", "Move plugs until no wires cross."]],
+  station: [["needle", "⛽ Set the pump's pressure", "Stop the needle in the green, 3 times."], ["pipes", "⛽ Connect the pump's pipes", "Turn the pipes until the gas gets through."], ["short", "⚡ Find the short in the charger", "Test spots to find the short circuit."], ["bolts", "⛽ Bolt the new part on", "Tighten the bolts in order, 1 to 6."], ["divide", "🔢 Check the part numbers", "Say which numbers divide evenly."], ["tangle", "🔌 Untangle the pump wires", "Move plugs until no wires cross."]],
+  wash: [["bolts", "🧽 Bolt the brush back on", "Tighten the bolts in order, 1 to 6."], ["needle", "💧 Set the water pressure", "Stop the needle in the green, 3 times."], ["pipes", "🚰 Connect the water pipes", "Turn the pipes until the water gets through."], ["breakers", "⚡ Reset the breakers", "Watch the order they light up, then repeat it."], ["divide", "🔢 Check the part numbers", "Say which numbers divide evenly."]],
+  garage: [["bolts", "🚪 Bolt the door's track back on", "Tighten the bolts in order, 1 to 6."], ["needle", "🚪 Balance the door's spring", "Stop the needle in the green, 3 times."], ["breakers", "⚡ Reset the door opener", "Watch the order they light up, then repeat it."], ["short", "⚡ Find the short in the opener", "Test spots to find the short circuit."], ["tangle", "🔌 Untangle the opener's wires", "Move plugs until no wires cross."]],
+  base: [["short", "⚡ Find the short circuit", "Test spots to find the short circuit."], ["breakers", "⚡ Reset the breakers", "Watch the order they light up, then repeat it."], ["divide", "🔢 Check the part numbers", "Say which numbers divide evenly."], ["tangle", "🔌 Untangle the charger wires", "Move plugs until no wires cross."]]
 };
 const BREAKERS = [["▲", "#dc2626"], ["●", "#2563eb"], ["■", "#15803d"], ["◆", "#a16207"]];
 /* How hard the breakers are, picked at random: how many light up, and the seconds from one to the next */
@@ -47,7 +50,53 @@ function divideQuestion([least, most], by) {
 }
 const mixed = list => list.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
 
-/* Each mini-game fills `board` and calls hit(), miss() or win(). It may return a function to run every frame with the seconds passed,
+/* The pipes: how many across and down, and the seconds */
+const PIPE_LEVELS = [["🟢 Easy", 3, 20], ["🟡 Normal", 4, 30], ["🟠 Hard", 5, 45], ["🔴 Expert", 6, 60]];
+const PIPE_SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]];         // up, right, down, left
+/* Where the water gets to, coming in from the left at the top left, and whether it leaves to the right at the bottom right.
+   pipes: { ends, turns }, the two sides it opens to before it is turned, and the quarter turns. */
+function pipeFlow(pipes, n) {
+  const wet = new Set();
+  let x = 0, y = 0, from = 3;
+  while (x >= 0 && y >= 0 && x < n && y < n) {
+    const i = y * n + x, ends = pipes[i].ends.map(side => (side + pipes[i].turns) % 4);
+    if (wet.has(i) || !ends.includes(from)) break;
+    wet.add(i);
+    const to = ends[0] === from ? ends[1] : ends[0];
+    if (i === n * n - 1 && to === 1) return { wet, through: true };
+    x += PIPE_SIDES[to][0]; y += PIPE_SIDES[to][1];
+    from = (to + 2) % 4;
+  }
+  return { wet, through: false };
+}
+/* A route is made first and the pipes are chosen to fit it, so all can be solved. The rest are there to mislead.
+   route: which pipe, and the two sides it has to open to, from the first to the last */
+function newPipes(n) {
+  const seen = new Set(), route = [];
+  const go = (x, y) => {
+    if (x < 0 || y < 0 || x >= n || y >= n || seen.has(y * n + x)) return false;
+    seen.add(y * n + x);
+    route.push([x, y]);
+    if (y * n + x === n * n - 1 || mixed(PIPE_SIDES).some(([dx, dy]) => go(x + dx, y + dy))) return true;
+    route.pop();
+    return false;
+  };
+  go(0, 0);
+  const side = (a, b) => PIPE_SIDES.findIndex(([dx, dy]) => a[0] + dx === b[0] && a[1] + dy === b[1]);
+  const way = route.map((at, k) => ({ i: at[1] * n + at[0], sides: [k ? side(at, route[k - 1]) : 3, k < route.length - 1 ? side(at, route[k + 1]) : 1] }));
+  let pipes;
+  do {
+    pipes = Array.from({ length: n * n }, () => ({ ends: Math.random() < 0.6 ? [0, 1] : [0, 2], turns: randInt(0, 3) }));
+    for (const { i, sides: [a, b] } of way) pipes[i].ends = (a + b) % 2 ? [0, 1] : [0, 2];
+  } while (pipeFlow(pipes, n).through);
+  return { pipes, route: way };
+}
+/* The short circuits: how many across and down, how many shorts, tests and seconds. Good play needs at most 3, 3, 7 and 7 tests. */
+const SHORT_LEVELS = [["🟢 Easy", 5, 1, 6, 30], ["🟡 Normal", 7, 1, 4, 40], ["🟠 Hard", 5, 2, 9, 60], ["🔴 Expert", 7, 2, 8, 75]];
+const stepsApart = (a, b, n) => Math.abs(a % n - b % n) + Math.abs(Math.floor(a / n) - Math.floor(b / n));
+const JOB_LOOK = { won: 0.6, lost: 1.8, pipe: 0.14, needle: 0.7 };       // seconds to see how it ended, for each pipe of the solution, and where the needle stopped
+
+/* Each mini-game fills `board` and calls hit(), miss(), win() or lose(). It may return a function to run every frame with the seconds passed,
    which returns true while the clock should wait. */
 const MINI_GAMES = {
   bolts(board, { hit, miss, win }) {
@@ -65,20 +114,50 @@ const MINI_GAMES = {
       board.append(b);
     });
   },
-  needle(board, { hit, miss, win }) {
-    const dial = document.createElement("div"), zone = document.createElement("i"), needle = document.createElement("b"), stop = document.createElement("button");
-    let at = 0, turn = 0, left = 3, from = 0;
-    const wide = 22, move = () => { from = 8 + Math.random() * (84 - wide); zone.style.left = `${from}%`; zone.style.width = `${wide}%`; };
-    board.className = "needle";
-    dial.append(zone, needle); board.append(dial, stop);
-    stop.textContent = "Stop!";
-    move();
-    stop.onclick = () => {
-      if (at < from || at > from + wide) { miss(); return; }
-      if (!--left) { win(); return; }
-      move(); hit();
+  needle(board, { hit, miss, win, note }) {
+    const dial = document.createElement("div"), zone = document.createElement("i"), needle = document.createElement("b"), stop = document.createElement("button"), start = document.createElement("button");
+    const wide = 22, need = 3;
+    let at = 0, turn = 0, done = 0, missed = 0, from = 0, started = false, look = null, good = false;      // look: the seconds left to see where it stopped
+    const move = () => {                                     // away from the needle
+      do from = 8 + Math.random() * (84 - wide); while (Math.abs(from + wide / 2 - at) < wide);
+      zone.style.left = `${from}%`; zone.style.width = `${wide}%`;
     };
-    return dt => { turn += dt * (1.9 + 0.4 * (3 - left)); at = 50 - 50 * Math.cos(turn); needle.style.left = `${at}%`; };
+    const tell = () => note(`${done} of ${need} done · Mistakes: ${missed} of ${JOB_MISTAKES}`);
+    board.className = "needle watching";
+    start.className = "start"; start.textContent = "Start";
+    needle.style.left = "0%";
+    dial.append(zone, needle); board.append(start, dial, stop);
+    stop.textContent = "Stop!";
+    move(); tell();
+    /* Counts when the button is pressed, not when it is let go: the needle would be somewhere else by then */
+    const press = () => {
+      if (!started || look !== null) return;
+      good = at >= from - 1 && at <= from + wide + 1;          // the needle is this thick
+      if (good) done++; else missed++;
+      look = JOB_LOOK.needle;
+      needle.className = good ? "good" : "bad";
+      stop.textContent = good ? "✓ In the green" : at < from ? "✗ Left of the green" : "✗ Right of the green";
+      tell();
+      if (good) hit(); else if (missed < JOB_MISTAKES) miss();
+    };
+    stop.onpointerdown = e => { if (e.button === 0) press(); };
+    stop.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!e.repeat) press(); } };
+    stop.onclick = e => { if (!e.detail) press(); };           // a screen reader
+    start.onclick = () => { started = true; start.remove(); board.classList.remove("watching"); stop.focus(); };
+    return dt => {
+      if (!started) return true;
+      if (look !== null) {
+        if ((look -= dt) > 0) return true;
+        look = null;
+        if (done === need) { win(); return true; }
+        if (missed === JOB_MISTAKES) { miss(); return true; }
+        needle.className = ""; stop.textContent = "Stop!";
+        if (good) move();
+      }
+      turn += dt * (1.9 + 0.4 * done);
+      at = 50 - 50 * Math.cos(turn);
+      needle.style.left = `${at}%`;
+    };
   },
   divide(board, { hit, miss, win, time }) {
     const [level, needed, digits, by, seconds] = DIVIDE_LEVELS[Math.floor(Math.random() * DIVIDE_LEVELS.length)];
@@ -103,6 +182,106 @@ const MINI_GAMES = {
     no.onclick = () => answer(false);
     start.onclick = () => { started = true; start.remove(); yes.disabled = no.disabled = false; next(); yes.focus(); };
     return () => !started;
+  },
+  pipes(board, { win, lose, time, note, timeUp }) {
+    const [level, n, seconds] = PIPE_LEVELS[Math.floor(Math.random() * PIPE_LEVELS.length)], { pipes, route } = newPipes(n);
+    const make = (tag, attributes, parent) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attributes) e.setAttribute(k, attributes[k]); parent.append(e); return e; };
+    const start = document.createElement("button");
+    let started = false, turns = 0, look = null, solving = null;      // look: the seconds left to see the water run. solving: how many pipes of the solution are in place.
+    board.className = "pipes watching";
+    setText("job-how", `${level}: click a pipe to turn it. Bring the water from the top left to the bottom right. You don't need every pipe.`);
+    time(seconds);
+    start.className = "start"; start.textContent = "Start";
+    board.append(start);
+    const svg = make("svg", { viewBox: `-22 0 ${n * 60 + 44} ${n * 60}` }, board);
+    make("rect", { x: -22, y: 22, width: 24, height: 16, class: "wet" }, svg);
+    const out = make("rect", { x: n * 60 - 2, y: n * 60 - 38, width: 24, height: 16 }, svg);
+    const show = () => {
+      const { wet, through } = pipeFlow(pipes, n);
+      pipes.forEach((p, i) => {
+        p.part.style.transform = `rotate(${p.turns * 90}deg)`;
+        p.part.classList.toggle("wet", wet.has(i));
+        p.button.setAttribute("aria-label", `Row ${Math.floor(i / n) + 1}, column ${i % n + 1}: ${p.ends[1] === 2 ? "straight pipe" : "bend"}${wet.has(i) ? " with water" : ""}. Turn it`);
+      });
+      out.classList.toggle("wet", through);
+      if (solving === null) note(`${turns} turn${turns === 1 ? "" : "s"}`);
+      return through;
+    };
+    const turn = p => {
+      if (!started || look !== null || solving !== null) return;
+      p.turns++; turns++;
+      if (show()) look = JOB_LOOK.won;
+    };
+    pipes.forEach((p, i) => {
+      const g = p.button = make("g", { class: "pipe", role: "button", tabindex: 0, transform: `translate(${i % n * 60 + 30} ${Math.floor(i / n) * 60 + 30})` }, svg);
+      make("rect", { x: -28, y: -28, width: 56, height: 56, rx: 5, class: "tile" }, g);
+      p.part = make("path", { d: p.ends[1] === 2 ? "M0 -28V28" : "M0 -28V0H28" }, g);
+      g.onclick = () => turn(p);
+      g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); turn(p); } };
+    });
+    show();
+    start.onclick = () => { started = true; start.remove(); board.classList.remove("watching"); pipes[0].button.focus(); };
+    timeUp(() => {
+      solving = 0; look = 0;
+      setText("job-title", "⏱️ Out of time");
+      setText("job-how", "This is the way through.");
+      note(`${route.length} of the ${n * n} pipes are needed`);
+    });
+    return dt => {
+      if (look !== null && (look -= dt) <= 0) {
+        if (solving === null) win();
+        else if (solving === route.length) lose(true);
+        else {
+          const { i, sides } = route[solving++], p = pipes[i];
+          while (!sides.every(s => p.ends.some(e => (e + p.turns) % 4 === s))) p.turns++;
+          p.button.classList.add("way");
+          show();
+          look = JOB_LOOK.pipe;
+        }
+      }
+      return !started || look !== null;
+    };
+  },
+  short(board, { hit, win, lose, time, note }) {
+    const [level, n, count, most, seconds] = SHORT_LEVELS[Math.floor(Math.random() * SHORT_LEVELS.length)], start = document.createElement("button");
+    let bad = mixed(Array.from({ length: n * n }, (_, i) => i)).slice(0, count), tests = most, started = false, look = null, won = false;
+    board.className = "short watching";
+    board.style.setProperty("--across", n);
+    setText("job-how", `${level}: find ${count === 1 ? "the short" : "both shorts"} in ${most} tests. Each number is how many steps away the ${count === 1 ? "short" : "nearest one"} is, not counting diagonally.`);
+    time(seconds);
+    start.className = "start"; start.textContent = "Start";
+    board.append(start);
+    const tell = () => note(`${tests} test${tests === 1 ? "" : "s"} left${count > 1 ? ` · ${count - bad.length} of ${count} found` : ""}`);
+    const mark = (i, text, cls, label) => { spots[i].textContent = text; spots[i].className = cls; spots[i].setAttribute("aria-label", `Row ${Math.floor(i / n) + 1}, column ${i % n + 1}: ${label}`); };
+    const test = i => {
+      if (!started || look !== null || spots[i].className) return;
+      tests--;
+      if (bad.includes(i)) {
+        bad = bad.filter(b => b !== i);
+        mark(i, "✓", "found", "short found");
+        hit();
+      } else {
+        const steps = Math.min(...bad.map(b => stepsApart(b, i, n)));
+        mark(i, steps, "told", `${steps} step${steps === 1 ? "" : "s"} away`);
+      }
+      tell();
+      won = !bad.length;
+      if (!won && !tests) bad.forEach(b => mark(b, "⚡", "lost", "the short was here"));
+      if (won || !tests) look = won ? JOB_LOOK.won : JOB_LOOK.lost;
+    };
+    const spots = Array.from({ length: n * n }, (_, i) => {
+      const b = document.createElement("button");
+      b.onclick = () => test(i);
+      board.append(b);
+      return b;
+    });
+    spots.forEach((_, i) => mark(i, "", "", "test it"));
+    tell();
+    start.onclick = () => { started = true; start.remove(); board.classList.remove("watching"); spots[0].focus(); };
+    return dt => {
+      if (look !== null && (look -= dt) <= 0) (won ? win : lose)();
+      return !started || look !== null;
+    };
   },
   tangle(board, { win, time, note }) {
     const [level, count, least, seconds] = TANGLE_LEVELS[Math.floor(Math.random() * TANGLE_LEVELS.length)], { wires, ...rest } = newTangle(count, least);
@@ -197,17 +376,17 @@ const jobs = {
   offer: null,                                              // { car, until } or { base }
   lastOffer: -Infinity, going: null,                        // going: the base the player is driving to
   game: null,                                               // the mini-game that is open
-  crew: [],                                                 // mechanics: { paidUntil: hours on the game clock, saved: today, lastFix }
+  crew: [],                                                 // mechanics: { paidUntil: hours on the game clock, saved: today, fixing: the vehicle they are on }
   letGoUntil: 0,
 
   // --- Offers ---
-  /* Drone bases, and the solar panels at places of the player */
-  fixable: () => [...bases, ...solar.plants()],
+  /* Drone bases, and the solar panels and broken things at places of the player */
+  fixable: () => [...bases, ...solar.plants(), ...faults.list()],
   baseToFix() { return this.fixable().find(b => maintenance.isDown(b) && !b.jobPassed && !onIsland(b)); },
   /* Can the player fix this base by driving there? One try each time it goes down, but as many as it takes with no mechanic to do it. */
   canFix: base => jobs.fixable().includes(base) && maintenance.isDown(base) && !onIsland(base) && (!jobs.crew.length || settings.jobs.on && !base.jobTried),
   /* The base that someone driving to `pos` is going to fix, if any */
-  baseToFixAt(pos) { return this.fixable().find(b => this.canFix(b) && Math.min(dist(pos, b), dist(pos, b.stop)) < JOB_REACH) || null; },
+  baseToFixAt(pos) { return [...(this.offer && this.offer.base ? [this.offer.base] : []), ...this.fixable()].find(b => this.canFix(b) && Math.min(dist(pos, b), dist(pos, b.stop)) < JOB_REACH) || null; },
   drivingText() { return this.going ? `Driving to fix ${lotName(this.going)} 🔧` : "Driving..."; },
   atBase: base => Math.min(dist(player.pos, base), dist(player.pos, base.stop)) < JOB_REACH,
   update(dt) {
@@ -217,7 +396,10 @@ const jobs = {
       this.going = null;
       if (this.atBase(base)) { this.offer = null; this.play("base", base); return; }
     }
-    if (this.crew.length) { this.offer = null; this.mechanicsWork(); return; }        // no offers, but the player can still drive to a base
+    this.makeOffer();                                        // the player gets first pick
+    if (this.crew.length) this.mechanicsWork();
+  },
+  makeOffer() {
     if (!settings.jobs.on) { this.offer = null; return; }
     const o = this.offer, broken = this.baseToFix();
     if (broken) { this.offer = { base: broken }; return; }
@@ -228,7 +410,7 @@ const jobs = {
       this.offer = null;
     }
     if (clock - this.lastOffer < settings.jobs.wait * 60) return;
-    const car = [...cars, ...drones].find(c => c.state === "REPAIR" && !c.jobPassed && c.repairLeft > 60);
+    const car = [...cars, ...drones].find(c => c.state === "REPAIR" && !c.jobPassed && !c.begun && c.repairLeft > 60);
     if (!car) return;
     this.lastOffer = clock;
     this.offer = { car, until: clock + JOB_OFFER_SECONDS };
@@ -247,7 +429,7 @@ const jobs = {
 
   // --- Mini-games ---
   play(kind, thing) {
-    const [game, title, how] = JOB_GAMES[kind][Math.floor(Math.random() * JOB_GAMES[kind].length)], board = $("job-board");
+    const games = JOB_GAMES[thing instanceof Fault ? thing.kind : kind], [game, title, how] = games[Math.floor(Math.random() * games.length)], board = $("job-board");
     const g = this.game = { kind, thing, left: JOB_SECONDS, mistakes: 0, over: false };
     thing.jobPassed = thing.jobTried = true;                // one try
     setText("job-title", title);
@@ -259,6 +441,8 @@ const jobs = {
       hit: () => flash(true),
       miss: () => { if (g.over) return; flash(false); if (++g.mistakes >= JOB_MISTAKES) this.end(false); },
       win: () => this.end(true),
+      lose: keep => this.end(false, keep),                // keep: leave the board where it can be seen
+      timeUp: f => { g.timeUp = f; },                    // instead of ending at once. It has to call lose() later.
       time: seconds => { g.left = seconds; },            // instead of the usual
       note: text => { g.note = text; }                   // to show instead of the mistakes
     });
@@ -272,25 +456,31 @@ const jobs = {
     const g = this.game;
     if (g.over) return;
     const waiting = g.frame && g.frame(dt) === true;
-    if (!waiting && (g.left -= dt) <= 0) { g.left = 0; this.end(false); return; }
+    if (!waiting && !g.over && (g.left -= dt) <= 0) {
+      g.left = 0;
+      if (!g.timeUp) { this.end(false); return; }
+      g.timeUp();
+      g.timeUp = null;
+    }
+    if (g.over) return;
     this.drawGame();
   },
   drawGame() {
     const g = this.game;
     setText("job-score", `⏱️ ${Math.ceil(g.left)}s · ${g.note || `Mistakes: ${g.mistakes} of ${JOB_MISTAKES}`}`);
   },
-  end(won) {
+  end(won, keep = false) {
     const g = this.game, { kind, thing } = g;
     if (g.over) return;
     g.over = true;
     this.drawGame();
-    $("job-board").hidden = true;
+    $("job-board").hidden = !keep;
     let text;
     if (kind === "base") {
-      if (won) maintenance.finish(thing);
+      if (won) maintenance.finish(thing, "you");
       setStatus(won ? `You fixed ${lotName(thing)}!` : this.crew.length ? "Leaving it to the mechanic" : `${lotName(thing)} is still down`, won ? "idle" : "error");
-      text = won ? thing instanceof SolarPlant ? "The panels are making power again." : "Its drones can charge again." : this.crew.length ? "Your mechanic will finish the job." : "It stays down. Click its sign on the map to try again, or hire a mechanic.";
-    } else if (won) text = `You saved $${this.fix(thing)}, and ${whoText(thing)} is back on the job.`;
+      text = won ? thing instanceof Fault ? thing.kind === "garage" ? "Its door opens again." : "It earns the usual again." : thing instanceof SolarPlant ? "The panels are making power again." : "Its drones can charge again." : this.crew.length ? "Your mechanic will finish the job." : "It stays down. Click its sign on the map to try again, or hire a mechanic.";
+    } else if (won) text = `You saved $${this.fix(thing, "you")}, and ${whoText(thing)} is back on the job.`;
     else text = `The shop will finish the job at full price, $${thing.bill}.`;
     setText("job-title", won ? "✅ Fixed!" : g.left <= 0 ? "⏱️ Out of time" : "❌ That didn't work");
     setText("job-how", text);
@@ -304,7 +494,8 @@ const jobs = {
     $("job-game").hidden = true;
   },
   /* Finish a repair now for less. Returns what it saved. */
-  fix(c) {
+  fix(c, by) {
+    c.fixedBy = by;
     const saved = c.bill - Math.ceil(c.bill * JOB_PRICE);
     c.bill -= saved;
     c.repairLeft = 0;
@@ -312,37 +503,46 @@ const jobs = {
   },
 
   // --- Mechanics: each does one repair every so often, the longest one waiting ---
-  get mostMechanics() { return Math.max(drones.length ? 1 : 0, Math.floor((cars.length + drones.length) / MECHANIC.fleet)); },      // always one for the drone bases
+  get mostMechanics() { return Math.max(drones.length ? SHIFTS.length : 0, Math.floor((cars.length + drones.length) / MECHANIC.fleet)); },      // always one for each shift, for the drone bases
   get canHire() { return this.crew.length < this.mostMechanics && cash >= MECHANIC.wage; },
   hire() {
-    if (!this.canHire) return;
+    if (!this.canHire) return null;
     payExpense(MECHANIC.wage);
-    this.crew.push({ paidUntil: day.elapsed + 24, saved: 0, lastFix: -Infinity });
-    news.add(this.crew.length === 1 ? "🧑‍🔧 Your mechanic has started. They'll do repairs and fix drone bases for you." : `🧑‍🔧 Another mechanic has started. You have ${this.crew.length} now.`);
+    const m = mechanics.make(), place = mechanicManager.take();
+    if (place) m.shift = place.shift;
+    this.crew.push(m);
+    trucks.give(m);
+    news.add(this.crew.length === 1 ? `🧑‍🔧 ${m.name} has started as your mechanic, on the ${mechanics.shiftText(m)} shift. They'll do repairs and fix your buildings for you.` : `🧑‍🔧 ${m.name} has started as a mechanic, on the ${mechanics.shiftText(m)} shift. You have ${this.crew.length} now.`);
     save();
+    return m;
   },
   /* A second click, as the day's pay isn't returned. The one with the least of it left goes. */
   letGo() {
     if (!this.crew.length) return;
     if (performance.now() > this.letGoUntil) { this.letGoUntil = performance.now() + 5000; return; }
     this.letGoUntil = 0;
-    this.crew.splice(this.crew.indexOf(this.crew.reduce((a, b) => b.paidUntil < a.paidUntil ? b : a)), 1);
+    this.dismiss(this.crew.reduce((a, b) => b.paidUntil < a.paidUntil ? b : a));
+  },
+  dismiss(m) {
+    if (!this.crew.includes(m)) return;
+    this.crew.splice(this.crew.indexOf(m), 1);
     save();
   },
   mechanicsWork() {
     const before = this.crew.length;
-    let left = 0;                                           // who quit by themselves
+    const gone = [];                                        // who quit by themselves
+    let left = 0;
     this.crew = this.crew.filter(m => {
       if (day.elapsed < m.paidUntil) return true;
-      if (Math.random() < 1 / MECHANIC_STAYS_DAYS) { left++; return false; }
-      if (cash < MECHANIC.wage) return false;
+      if (Math.random() < 1 / settings.mechanics.stays / mechanicManager.keeps()) { left++; mechanicManager.quit(m); gone.push(`${m.name}, after ${manager.time(m.hired)}`); return false; }
+      if (cash < MECHANIC.wage) { mechanicManager.quit(m); return false; }
       payExpense(MECHANIC.wage);
       m.paidUntil += 24; m.saved = 0;
       return true;
     });
     const quit = before - this.crew.length - left, now = this.crew.length;
     if (left) {
-      news.add(`🧑‍🔧 ${left > 1 ? `${left} of your mechanics` : before === 1 ? "Your mechanic" : "One of your mechanics"} quit for another job. ${now ? `You have ${now} left.` : "You have none now, so a drone base that goes down will stay down."} Use + Mechanic to hire another.`);
+      news.add(`🧑‍🔧 ${left > 1 ? `${left} of your mechanics` : before === 1 ? "Your mechanic" : "One of your mechanics"} quit for another job: ${gone.join("; ")}. ${now ? `You have ${now} left.` : "You have none now, so a drone base that goes down will stay down."} ${mechanicManager.hired ? `${mechanicManager.hired.name} will hire another.` : "Use + Mechanic to hire another."}`);
       save();
     }
     if (quit) {
@@ -350,27 +550,35 @@ const jobs = {
       save();
     }
     if (!this.crew.length) return;
-    for (const base of this.fixable()) {
-      if (!maintenance.isDown(base) || base === this.going) continue;       // the player is on the way
-      if (!base.mechanicAt) base.mechanicAt = day.elapsed + MECHANIC.hours;
-      if (day.elapsed < base.mechanicAt) continue;
-      maintenance.finish(base);
-      news.add(`🧑‍🔧 Your mechanic got ${lotName(base)} working again.`, base);
-      save();
-    }
     for (const m of this.crew) {
-      if (!this.isFree(m)) continue;
-      const inShop = [...cars, ...drones].filter(c => c.state === "REPAIR" && c.repairLeft > 0 && !c.converting);
+      if (!this.isFree(m) || mechanics.isOut(m) || !mechanics.onShift(m)) continue;
+      const inShop = [...cars, ...drones].filter(c => c.state === "REPAIR" && c.repairLeft > 0 && !c.converting && !this.fixerOf(c) && !this.isMine(c)), begun = inShop.filter(c => c.begun);
       if (!inShop.length) return;
-      m.lastFix = clock;
-      m.saved += this.fix(inShop.reduce((a, b) => b.repairLeft > a.repairLeft ? b : a));
+      this.take(m, (begun.length ? begun : inShop).reduce((a, b) => b.repairLeft > a.repairLeft ? b : a));      // what the last shift left comes first
     }
   },
-  isFree: m => clock - m.lastFix >= MECHANIC.every,
-  toSave() { return this.crew.map(m => ({ paidUntil: m.paidUntil, saved: m.saved })); },
+  /* What the player is on the way to or working on, or a vehicle that is on offer: not for the mechanics */
+  isMine(thing) { return thing === this.going || !!this.game && !this.game.over && this.game.thing === thing || !!this.offer && this.offer.car === thing; },
+  isFree: m => !m.fixing,
+  /* Who is working on this vehicle. null: nobody, or the mechanic has left */
+  fixerOf(c) { return c.fixer && this.crew.includes(c.fixer) ? c.fixer : null; },
+  /* A mechanic starts on a vehicle, or goes on with what another one started. It stays in the shop until it is done: see mechanics.work */
+  take(m, c) {
+    if (!c.begun) {
+      const saved = c.bill - Math.ceil(c.bill * JOB_PRICE);
+      c.bill -= saved; m.saved += saved; m.savedAll += saved;
+      c.begun = true; c.fixedBy = "mechanic";
+      c.repairLeft = Math.min(c.repairLeft, MECHANIC.every);
+    }
+    c.fixer = m; m.fixing = c;
+  },
+  /* The outside shop leaves it alone: a mechanic works on it, or it waits for one to go on with it. With nobody on duty the shop finishes it. */
+  holds(c) { return !!this.fixerOf(c) || !!c.begun && mechanics.onDuty().length > 0; },
+  waitsForNext(c) { return this.holds(c) && !this.fixerOf(c); },
+  toSave() { return this.crew.map(mechanics.toSave); },
   /* Older saves have just the one */
   restore(saved) {
-    for (const m of Array.isArray(saved) ? saved : [saved]) if (m && Number.isFinite(m.paidUntil)) this.crew.push({ paidUntil: m.paidUntil, saved: m.saved || 0, lastFix: -Infinity });
+    for (const m of Array.isArray(saved) ? saved : [saved]) if (m && Number.isFinite(m.paidUntil)) this.crew.push(mechanics.make({ ...m, longer: m.longer === true || !Number.isFinite(m.hired) }));
   },
 
   draw() {
@@ -383,14 +591,14 @@ const jobs = {
       setText("job-no", `Leave it (${Math.max(0, Math.ceil(o.until - clock))}s)`);
     } else if (o) {
       const here = this.atBase(o.base) && !player.walker;
-      setText("job-text", `🚧 ${lotName(o.base)} is down. ${here ? "You're there: fix it now." : this.going ? "You're on your way to fix it." : "Drive there to fix it yourself, or hire a mechanic."}`);
+      setText("job-text", `${o.base instanceof Fault ? `🔧 ${o.base.what} at ${o.base.name}.` : `🚧 ${lotName(o.base)} is down.`} ${here ? "You're there: fix it now." : this.going ? "You're on your way to fix it." : this.crew.length ? `Drive there to fix it yourself, or leave it to a mechanic.${trucks.going(o.base) ? " Their truck is on its way." : ""}` : "Drive there to fix it yourself, or hire a mechanic."}`);
       setText("job-yes", here ? "Fix it" : "Drive there");
       setText("job-no", "Leave it");
       $("job-yes").hidden = !here && !!this.going;
     }
     if (!o || o.car) $("job-yes").hidden = false;
     $("mechanic-row").hidden = !crew.length && !this.canHire;
-    const idle = crew.filter(m => this.isFree(m)).length;
+    const idle = crew.filter(m => mechanics.at(m) === "idle").length;
     setText("mechanic-text", crew.length ? `${crew.length} of ${Math.max(crew.length, this.mostMechanics)}` : "None");
     setText("mechanic-saved", crew.length ? `(saved $${commas(crew.reduce((sum, m) => sum + m.saved, 0))} today${idle ? `, ${idle} free` : ""})` : "");
     setText("btn-mechanic", `+ Mechanic ($${MECHANIC.wage} a day)`);
