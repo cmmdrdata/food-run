@@ -639,7 +639,9 @@
     #maps .who { color: #555; font-size: 12px; }
     #ice-now, #crowd-now, #closure-now { margin-bottom: 4px; }
     #news > * { display: block; }
-    #news button { width: 100%; margin: 0 0 4px; padding: 0; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+    #news > :is(div, button) + :is(div, button, small) { margin-top: 6px; }
+    #news small { font-weight: normal; color: #cbd5e1; }
+    #news button { width: 100%; margin: 0; padding: 0; border: none; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
     #news button:hover, #news button:focus-visible { text-decoration: underline; }
     #rain { padding: 5px 12px; border-radius: 14px; background: rgba(30,41,59,0.85); color: #fff; font-size: 13px; font-weight: bold; }
     #rain[hidden] { display: none; }

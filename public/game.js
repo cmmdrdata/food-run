@@ -23,7 +23,7 @@ const DRONE_VERSIONS = DRONE_KNOTS.length, RAINPROOF = 4, TWO_ORDERS = 3;       
 const SECOND_ORDER = { saves: 0.15, late: 1.5, tries: 8 };           // worth picking up when it cuts the time for both by this share, and the first customer waits no longer than this many times what their food should take; how many of the closest to look at
 const UPGRADE_SECONDS = [120, 180];  // at the base, for each version
 const REPAIR_COST = [100, 300];       // and costs a random amount in this one
-const NEWS_MS = 9000;                 // how long a message stays up
+const NEWS = { most: 4, ms: 8000, letter: 80, hurry: 0.6 };      // messages at once, how long one stays up, and longer for each letter. hurry: the share of that when others are waiting
 const WRECK_SECONDS = 5;              // a crashed taxi waits this long for the tow truck
 /* Kinds of taxi, each an upgrade of the one before */
 const TAXI_TIERS = [
@@ -1948,21 +1948,28 @@ const wrecks = [];                      // { left: seconds to show it, marker }
 
 /* Short messages under the clock. Those about something on the map can be clicked to go and look at it. */
 const news = {
-  items: [],
-  add(text, marker) { this.items.push({ text, marker, until: performance.now() + NEWS_MS }); },
+  items: [], waiting: 0, drawn: 0,                 // the first few of the items are up, and the rest wait for room. waiting: how many
+  add(text, marker) { this.items.push({ text, marker, up: 0 }); },
+  /* Time only counts while a message is up, and stands still under the mouse or while the game isn't drawn */
+  time: n => NEWS.ms + NEWS.letter * n.text.length,
   draw() {
     const el = $("news"), now = performance.now();
-    if (el.matches(":hover")) for (const n of this.items) n.until = Math.max(n.until, now + 1000);     // don't vanish under the mouse
-    this.items = this.items.filter(n => n.until > now).slice(-3);
-    el.hidden = !this.items.length;
-    if (this.shown && this.shown.length === this.items.length && this.shown.every((n, i) => n === this.items[i])) return;
-    this.shown = this.items;
-    el.replaceChildren(...this.items.map(({ text, marker }) => {
+    const passed = el.matches(":hover") ? 0 : Math.min(250, now - this.drawn), share = this.items.length > NEWS.most ? NEWS.hurry : 1;
+    this.drawn = now;
+    this.items = this.items.filter((n, i) => i >= NEWS.most || (n.up += passed) < this.time(n) * share);
+    const shown = this.items.slice(0, NEWS.most), waiting = this.items.length - shown.length;
+    el.hidden = !shown.length;
+    if (this.shown && this.waiting === waiting && this.shown.length === shown.length && this.shown.every((n, i) => n === shown[i])) return;
+    this.shown = shown;
+    this.waiting = waiting;
+    const more = document.createElement("small");
+    more.textContent = `${waiting} more to come`;
+    el.replaceChildren(...shown.map(({ text, marker }) => {
       const line = document.createElement(marker ? "button" : "div");
       line.textContent = text;
       if (marker) { line.title = "Go and look"; line.onclick = () => tooltip.goTo(marker); }
       return line;
-    }));
+    }), ...(waiting ? [more] : []));
   }
 };
 const vehiclesIn = shop => [...cars, ...drones].filter(c => c.state === "REPAIR" && c.shop === shop || c.state === "WASH" && c.wash === shop);
