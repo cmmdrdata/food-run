@@ -98,7 +98,7 @@ const rain = {
 
   drawDrops(g, map) {
     if (this.strength < 0.02) return;
-    const now = performance.now() / 1000, slant = Math.sin(wind.heading) * wind.mph / 60 * 0.8;
+    const now = pausing.now() / 1000, slant = Math.sin(wind.heading) * wind.mph / 60 * 0.8;
     const count = Math.round(map.w * map.h / 3200 * this.strength), W = map.w + 80, H = map.h + 60;
     g.beginPath();
     for (let i = 0; i < count; i++) {

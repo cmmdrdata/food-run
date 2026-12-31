@@ -143,7 +143,12 @@
     #owned-key b:empty, #owned-key em:empty { display: none; }
     #owned-key b:empty + em { margin-left: auto; }
     #owned-key b { margin-left: auto; padding-left: 14px; }
-    #btn-min, #btn-settings, #btn-owned, #btn-report { width: 26px; height: 26px; border: none; border-radius: 4px; background: rgba(0,0,0,0.1); font-size: 16px; line-height: 1; cursor: pointer; }
+    #paused { position: absolute; top: 15px; left: 50%; transform: translateX(-50%); z-index: 13; display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 999px; background: #1e293b; color: #fff; font: bold 15px Arial, sans-serif; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,0.35); }
+    #paused[hidden] { display: none; }
+    #paused button { padding: 7px 16px; border: 0; border-radius: 999px; background: #15803d; color: #fff; font: inherit; cursor: pointer; }
+    #paused button:hover { background: #166534; }
+    @media (max-width: 1000px) { #paused { top: auto; bottom: 80px; } }
+    #btn-pause, #btn-min, #btn-settings, #btn-owned, #btn-report { width: 26px; height: 26px; border: none; border-radius: 4px; background: rgba(0,0,0,0.1); font-size: 16px; line-height: 1; cursor: pointer; }
     #hud.minimized { min-width: 0; padding: 8px 12px; }
     #hud.minimized > :not(h3):not(#cash-line):not(#advice) { display: none; }
     #hud.minimized > * { margin-bottom: 0; }
@@ -665,8 +670,9 @@
 </head>
 <body>
 
+  <div id="paused" role="status" hidden>Game paused <button id="btn-resume">▶ Resume</button></div>
   <div id="hud">
-    <h3>🚗 Food Run Express <span class="hud-buttons"><button id="btn-mute" title="Mute sound" aria-label="Mute sound" aria-pressed="false">🔊</button> <button id="btn-owned" title="Show businesses" aria-label="Show businesses" aria-pressed="false">🏪</button> <button id="btn-report" title="Reports" aria-label="Reports" aria-expanded="false">📊</button> <button id="btn-settings" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button> <button id="btn-min" title="Minimize scoreboard" aria-label="Minimize scoreboard" aria-expanded="true">−</button></span></h3>
+    <h3>🚗 Food Run Express <span class="hud-buttons"><button id="btn-pause" title="Pause the game (P)" aria-label="Pause the game (P)">⏸</button> <button id="btn-mute" title="Mute sound" aria-label="Mute sound" aria-pressed="false">🔊</button> <button id="btn-owned" title="Show businesses" aria-label="Show businesses" aria-pressed="false">🏪</button> <button id="btn-report" title="Reports" aria-label="Reports" aria-expanded="false">📊</button> <button id="btn-settings" title="Settings" aria-label="Settings" aria-expanded="false">⚙</button> <button id="btn-min" title="Minimize scoreboard" aria-label="Minimize scoreboard" aria-expanded="true">−</button></span></h3>
     <div id="cash-line">Available Cash: <span class="cash-text">$<span id="available-cash">0</span></span></div>
     <div><button id="btn-worth" title="See what it is made up of" aria-expanded="false">Net Worth: <span class="networth-text">$<span id="net-worth">0</span></span></button></div>
 
@@ -1059,7 +1065,7 @@
   <script>
     /* Which map to play: each has its own data and its own saved game. Places the player picked are downloaded once and kept in the browser. */
     const MAPS = { fortworth: { name: "Fort Worth", folder: "", extra: ["places"] }, island: { name: "Lake island", folder: "island/" } };
-    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "lightning", "ice", "maintenance", "orders", "orderlog", "bank", "washes", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "closures", "crowds", "savefile", "staff", "firmware", "hangar", "poach", "manager", "washmanager", "dronemanager", "fleetmanager", "stationmanager", "solar", "powerchart", "trucks", "faults", "repairlog", "repairchart", "mechanics", "mechanicmanager", "bids", "loans", "donations", "managers", "attendants", "landmarks", "rides", "packages", "spacing", "game"];
+    const GAME_FILES = ["pause", "map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "lightning", "ice", "maintenance", "orders", "orderlog", "bank", "washes", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "closures", "crowds", "savefile", "staff", "firmware", "hangar", "poach", "manager", "washmanager", "dronemanager", "fleetmanager", "stationmanager", "solar", "powerchart", "trucks", "faults", "repairlog", "repairchart", "mechanics", "mechanicmanager", "bids", "loans", "donations", "managers", "attendants", "landmarks", "rides", "packages", "spacing", "game"];
     let MAP_ID = "fortworth", newPlayer = false;
     /* Add scripts in order, waiting for the last */
     const loadScripts = files => Promise.all(files.map(file => new Promise((done, failed) => {

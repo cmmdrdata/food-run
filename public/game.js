@@ -1950,11 +1950,11 @@ const wrecks = [];                      // { left: seconds to show it, marker }
 const news = {
   items: [], waiting: 0, drawn: 0,                 // the first few of the items are up, and the rest wait for room. waiting: how many
   add(text, marker) { this.items.push({ text, marker, up: 0 }); },
-  /* Time only counts while a message is up, and stands still under the mouse or while the game isn't drawn */
+  /* Time only counts while a message is up, and stands still under the mouse, while the game is paused and while it isn't drawn */
   time: n => NEWS.ms + NEWS.letter * n.text.length,
   draw() {
     const el = $("news"), now = performance.now();
-    const passed = el.matches(":hover") ? 0 : Math.min(250, now - this.drawn), share = this.items.length > NEWS.most ? NEWS.hurry : 1;
+    const passed = el.matches(":hover") || pausing.on ? 0 : Math.min(250, now - this.drawn), share = this.items.length > NEWS.most ? NEWS.hurry : 1;
     this.drawn = now;
     this.items = this.items.filter((n, i) => i >= NEWS.most || (n.up += passed) < this.time(n) * share);
     const shown = this.items.slice(0, NEWS.most), waiting = this.items.length - shown.length;
@@ -2233,7 +2233,7 @@ let lastFrame = performance.now();
 function frame(now) {
   const dt = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000));
   lastFrame = now;
-  if (jobs.game) jobs.tick(dt); else update(dt * gameSpeed);      // paused during a mini-game
+  if (jobs.game) jobs.tick(dt); else if (!pausing.on) update(dt * gameSpeed);      // paused during a mini-game too
   updateHUD();
   tooltip.draw();
   map.setFrost(ice.cover);
@@ -2264,6 +2264,7 @@ function setMuted(on) {
   try { localStorage.setItem("food_run_muted", on ? "1" : ""); } catch (e) { /* not remembered */ }
 }
 $("btn-mute").onclick = () => setMuted(!muted);
+pausing.listen();
 try { setMuted(!!localStorage.getItem("food_run_muted")); } catch (e) { /* start with sound */ }
 
 function showSettings(on) {

@@ -88,7 +88,7 @@ const ice = {
   /* Sparkles drifting off the ice, drawn over everything */
   drawSky(g, map) {
     if (this.cover < 0.1) return;
-    const t = performance.now() / 1000;
+    const t = pausing.now() / 1000;
     g.fillStyle = "#fff";
     for (let i = 0; i < 40; i++) {
       const a = Math.sin(t * (0.8 + (i % 5) * 0.3) + i * 2.4) * this.cover;

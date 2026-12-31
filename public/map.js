@@ -610,7 +610,7 @@ class MapView {
       if (m.paint) {
         g.save();
         g.translate(s.x, s.y); g.rotate(m.heading); g.scale(size / 100, size / 100);
-        m.paint(g, m, performance.now());
+        m.paint(g, m, pausing.now());
         g.restore();
         continue;
       }
