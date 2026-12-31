@@ -95,6 +95,8 @@ function drawStation(g, m) {
   rect(-11.5, -9, 23, 10, "rgba(255,255,255,.42)", 0.5);
   g.strokeStyle = "#d62828"; g.lineWidth = 0.9; g.beginPath(); g.roundRect(-11.5, -9, 23, 10, 0.5); g.stroke();
 
+  solar.paint(g, m);
+
   // Price sign by the road, always upright
   g.save(); g.translate(14.8, -10.5); g.rotate(-m.heading);
   rect(-2.6, -2.6, 5.2, 5.2, "#d62828", 0.8);

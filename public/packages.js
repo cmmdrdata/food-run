@@ -2,6 +2,7 @@
    One of these is an order like any other whose "dish" has a fee, so the drone that has it handles it like food. */
 const PACKAGE_VERSION = 3;                           // drones from this version on
 const PACKAGE_HOURS = 2, SUPPLY_HOURS = 1;           // on the game clock, between packages on average: usually, and during an ice storm
+const THANKS_HOURS = 1;                              // between the extra ones for the hospital after a large donation: see donations
 const PACKAGE_FEE = { flat: 50, perMile: 10, most: 300, vary: 0.2 };      // vary: up or down, at random
 const PACKAGE_PATIENCE = 150;                        // seconds until someone else is asked to bring it
 const PACKAGE_BADGE = { color: "#ede9fe", ring: "#7c3aed" };
@@ -12,7 +13,7 @@ const PACKAGES = {
 
 const packages = {
   waiting: [],                                       // orders like those in `orders`, with `left`: seconds until they are gone
-  due: 1,
+  due: 1, thanksDue: 0.5,
 
   able: d => d.version >= PACKAGE_VERSION && !d.due,
   /* The hospital or the airport, where it really is: drones don't need a road there */
@@ -50,6 +51,7 @@ const packages = {
     }
     return null;
   },
+  siteName: ({ name }) => name.replace(/^the (.)/, (_, c) => `The ${c}`),
   goesTo: ({ dest }) => dest.name || addressOf(dest.home, dest.stop),
   add(order) {
     order.left = Math.max(order.left || 0, PACKAGE_PATIENCE);
@@ -93,6 +95,7 @@ const packages = {
     if (settings.packages.on && drones.some(this.able)) {
       this.due -= dt * 24 / day.seconds;
       if (this.due <= 0) this.due = this.create() ? -Math.log(1 - Math.random()) * (ice.cold ? SUPPLY_HOURS : PACKAGE_HOURS) : 0.25;
+      if (donations.hospitalLeft && (this.thanksDue -= dt * 24 / day.seconds) <= 0) this.thanksDue = this.create(Math.random() < 0.5 ? "medicine" : "samples") ? -Math.log(1 - Math.random()) * THANKS_HOURS : 0.25;
     }
     for (const o of [...this.waiting]) {
       if ((o.left -= dt) > 0) continue;

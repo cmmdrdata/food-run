@@ -1,12 +1,13 @@
 /* The Managers tab of the report: how good the player's managers are, how they are doing, and hiring better ones away from competitors.
-   The managers themselves are in manager.js, washmanager.js, dronemanager.js and fleetmanager.js. */
+   The managers themselves are in manager.js, washmanager.js, dronemanager.js, fleetmanager.js and stationmanager.js. */
 
 const MANAGER_LUCK = 0.3;                            // the chance that one who just comes along has 4 or 5 stars
 const USUAL_MANAGER = 3;                             // stars. Everything works as it does without counting them.
-/* What 1 to 5 stars do. yes: times the usual chance that a chef takes the job. wait: times the usual time between two things they do.
-   refill: what they buy more of when they restock: anything this low. late: hours they leave a car wash closed after it has run out;
-   with 0 they restock as soon as something is that low, so it never closes. price: what they pay for supplies, as a share of the usual.
-   replaces: the share of crashed drones they replace. applicants: how many drivers they see before they pick one */
+/* What 1 to 5 stars do. yes: times the usual chance that a chef or an attendant takes the job. wait: times the usual time between two things they do.
+   refill: what they buy more of when they restock: anything this low. late: hours they leave a car wash closed after it has run out,
+   a taxi without a driver, or a gas station without an attendant. With 0 they restock as soon as something is that low, so it never closes, and hire at once. price: what they pay for supplies, as a share of the usual.
+   replaces: the share of crashed drones they replace. applicants: how many drivers they see before they pick one.
+   warned: the chance that a driver takes their warning to heart. The player's own warnings have the usual chance: see drivers.js */
 const MANAGER_SKILL = {
   share: [0.03, 0.04, 0.05, 0.06, 0.07],             // their pay: of the income of what they manage
   yes: [0.6, 0.8, 1, 1.25, 1.6],
@@ -15,7 +16,8 @@ const MANAGER_SKILL = {
   late: [6, 3, 1, 0, 0],
   price: [1, 1, 1, 0.95, 0.9],
   replaces: [0.6, 0.7, 0.8, 0.9, 1],
-  applicants: [1, 2, 3, 4, 5]
+  applicants: [1, 2, 3, 4, 5],
+  warned: [0.15, 0.2, 0.25, 0.32, 0.4]
 };
 const skillOf = (hired, what) => MANAGER_SKILL[what][hired.stars - 1];
 const payOf = hired => MANAGER_SKILL.share[(hired ? hired.stars : USUAL_MANAGER) - 1];
@@ -50,7 +52,11 @@ const managers = {
     drivers: { icon: "🚖", name: "Drivers", job: "fleet manager", boss: fleetManager, has: () => fleetManager.mine().length, needs: "a taxi with a driver",
       rivals: () => TAXI_RIVALS,
       income: () => fleetManager.income(),
-      does: s => MANAGER_SKILL.applicants[s - 1] > 1 ? `Picks the best of ${MANAGER_SKILL.applicants[s - 1]} drivers` : "Hires the first driver" }
+      does: s => `${MANAGER_SKILL.applicants[s - 1] > 1 ? `Best of ${MANAGER_SKILL.applicants[s - 1]} drivers` : "First driver"} ${MANAGER_SKILL.late[s - 1] ? `after ${MANAGER_SKILL.late[s - 1]}h` : "at once"}, warnings ${percentText(MANAGER_SKILL.warned[s - 1])}` },
+    stations: { icon: "⛽", name: "Gas stations", job: "gas station manager", boss: stationManager, has: () => stationManager.mine().length, needs: "a gas station",
+      rivals: () => { const named = Stations.list.filter(s => !s.owned && s.name).map(s => s.name); return named.length >= MANAGERS_LISTED ? named : STATION_NAMES; },
+      income: () => stationManager.mine().reduce((sum, b) => sum + businesses.perDay(b), 0),
+      does: s => `Hires ${MANAGER_SKILL.late[s - 1] ? `after ${MANAGER_SKILL.late[s - 1]}h` : "at once"}, yes ${MANAGER_SKILL.yes[s - 1]}× as often` }
   },
   quits: {}, checkAt: 0,                             // quits: by role, who left and has not been replaced: { name, stars, stayed }, until the warning is closed
   market: [], refillAt: {}, asked: new Map(), told: "", rows: new Map(),       // market: { name, role, place, stars }. asked: name -> when they said no
@@ -116,10 +122,11 @@ const managers = {
   // --- On screen ---
   draw() {
     this.fill();
-    manager.draw(true); washManager.draw(true); droneManager.draw(true); fleetManager.draw(true);
-    fillRows("managers-now", Object.values(this.roles).map(({ icon, name, boss: { hired }, income, does }) => hired
+    manager.draw(true); washManager.draw(true); droneManager.draw(true); fleetManager.draw(true); stationManager.draw(true);
+    if (!this.renaming) fillRows("managers-now", Object.values(this.roles).map(({ icon, name, boss: { hired }, income, does }) => hired
       ? [`${icon} ${name}`, `🧑‍💼 ${icon} ${hired.name}`, starText(hired.stars), does(hired.stars), manager.time(hired.since), `${percentText(payOf(hired))}: $${commas(Math.round(income() * payOf(hired)))} a day`, `$${commas(Math.floor(hired.cost))}`]
       : [`${icon} ${name}`, "Nobody", "–", "–", "–", "–", "–"]));
+    this.addPens();
     setText("managers-told", this.told);
     for (const [m, tr] of this.rows) if (!this.market.includes(m)) { tr.remove(); this.rows.delete(m); }
     const order = Object.keys(this.roles);
@@ -132,9 +139,38 @@ const managers = {
       if ($("managers-rows").children[i] !== tr) $("managers-rows").insertBefore(tr, $("managers-rows").children[i] || null);
     });
   },
+  /* A pencil next to each manager's name, to change it. The table stays as it is until that is done. */
+  renaming: null,
+  addPens() {
+    Object.values(this.roles).forEach(({ boss, job }, i) => {
+      const td = $("managers-now").rows[i].cells[1];
+      if (!boss.hired || td.querySelector("button")) return;
+      const pen = document.createElement("button");
+      pen.className = "pen"; pen.textContent = "✎"; pen.title = pen.ariaLabel = `Change your ${job}'s name`;
+      pen.onclick = () => this.startRename(boss, td, pen.title);
+      td.append(pen);
+    });
+  },
+  startRename(boss, td, label) {
+    const input = document.createElement("input"), who = boss.hired;
+    this.renaming = who;
+    Object.assign(input, { value: who.name, maxLength: 24, ariaLabel: label, autocomplete: "off", spellcheck: false });
+    const end = keep => {
+      if (this.renaming !== who) return;
+      this.renaming = null;                          // first, as taking the box away fires blur
+      const name = input.value.trim().replace(/\s+/g, " ");
+      if (keep && name) { who.name = name; save(); }
+      delete $("managers-now").dataset.key;          // so that the table is made again
+      this.draw();
+    };
+    input.onblur = () => end(true);
+    input.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter" || e.key === "Escape") end(e.key === "Enter"); };      // Escape would close the report too
+    td.replaceChildren(input);
+    input.focus(); input.select();
+  },
   addRow(m) {
     const tr = document.createElement("tr"), b = document.createElement("button"), role = this.roles[m.role];
-    for (const [text, cls] of [[`🧑‍💼 ${role.icon} ${m.name}`, ""], [m.place, ""], [`${role.icon} ${role.name}`, ""], [starText(m.stars), "stars"], [role.does(m.stars), ""], [percentText(payOf(m)), ""], [`${Math.round(OFFER_LUCK[m.stars] * 100)}%`, ""]]) {
+    for (const [text, cls] of [[`🧑‍💼 ${role.icon} ${m.name}`, ""], [m.place, ""], [`${role.icon} ${role.name}`, ""], [starText(m.stars), "stars"], [role.does(m.stars), "skill"], [percentText(payOf(m)), ""], [`${Math.round(OFFER_LUCK[m.stars] * 100)}%`, ""]]) {
       const td = tr.insertCell();
       td.textContent = text; td.className = cls;
     }
@@ -160,15 +196,15 @@ const managers = {
       showReport(true);
       staff.show("managers");
       const panel = $("report");                     // down to the first job without one
-      const row = ["manager", "wash-manager", "drone-manager", "fleet-manager"].map($).find((el, i) => this.quits[Object.keys(this.roles)[i]] && !Object.values(this.roles)[i].boss.hired);
+      const row = ["manager", "wash-manager", "drone-manager", "fleet-manager", "station-manager"].map($).find((el, i) => this.quits[Object.keys(this.roles)[i]] && !Object.values(this.roles)[i].boss.hired);
       if (row) panel.scrollTop += row.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12;
     };
     /* Straight to the report of the one who manages what this tab is about */
     $("manager-link-go").onclick = () => {
-      const report = $({ restaurants: "manager-report", washes: "wash-manager-report", drones: "drone-manager-report", drivers: "fleet-manager-report" }[staff.tab]);
+      const report = $({ restaurants: "manager-report", washes: "wash-manager-report", drones: "drone-manager-report", drivers: "fleet-manager-report", stations: "station-manager-report" }[staff.tab]);
       staff.show("managers");
       if (report.hidden) return;
-      for (const id of ["manager-report", "wash-manager-report", "drone-manager-report", "fleet-manager-report"]) $(id).open = $(id) === report;      // only that one
+      for (const id of ["manager-report", "wash-manager-report", "drone-manager-report", "fleet-manager-report", "station-manager-report"]) $(id).open = $(id) === report;      // only that one
       const panel = $("report");
       panel.scrollTop += report.getBoundingClientRect().top - panel.getBoundingClientRect().top - 12;
     };

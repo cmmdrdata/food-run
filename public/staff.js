@@ -30,7 +30,7 @@ const staff = {
     stations: [
       ["Gas station", b => b.name, b => [b.name, streetOf(b), "go"], { what: "gas station", most: 40, now: b => b.name, set: (b, name) => businesses.rename(b, name) }],
       ["Attendant", b => b.attendant ? b.attendant.name : "", b => b.attendant ? [b.attendant.name, `${manager.time(b.attendant.since)} here`] : ["Nobody", b.attendantQuit ? "The last one quit" : "", b.attendantQuit ? "bad" : ""],
-        { what: "attendant", most: 24, now: b => b.attendant ? b.attendant.name : null, set: (b, name) => { b.attendant.name = name; save(); } }],
+        { what: "attendant", most: 24, now: b => b.attendant ? b.attendant.name : null, set: (b, name) => { if (b.attendant) b.attendant.name = name; save(); } }],
       ["Stars", b => b.attendant ? b.attendant.stars : 0, b => b.attendant ? [starText(b.attendant.stars), "", "stars"] : ["–", ""]],
       ["Income", b => staff.income(b), b => b.outUntil ? ["No power", `Ice: ${outages.text(b)}`, "bad"] : [`$${commas(Math.round(staff.income(b)))} a day`, `$${commas(b.earned)} so far`]],
       ["Pay", b => attendants.share(b), b => b.attendant ? [percentText(attendants.share(b)), `$${commas(b.attendant.cost)} so far`] : ["–", ""]],
@@ -60,14 +60,15 @@ const staff = {
       ["Taxi", c => c instanceof Car ? c.number : 1e9, c => c instanceof Car ? [`Taxi ${c.number}`, c.electric ? "Electric" : "Gas", "go"] : ["No taxi", ""]],
       ["Driver", c => c.auto ? "Self-driving" : c.driver || c.name, c => !(c instanceof Car) ? [c.name, "Waiting for a taxi"] : c.auto ? ["Self-driving", ""] : [c.driver, c.empty ? "" : c.leaving ? "Has quit" : `Age ${c.driverAge}${c.warnings ? `, warned ${c.warnings}×` : ""}`, c.needsDriver ? "bad" : ""],
         { what: "driver", most: 24, now: c => !(c instanceof Car) ? c.name : c.auto || c.needsDriver ? null : c.driver, set: (c, name) => { if (c instanceof Car) fleetManager.rename(c, name); else { c.name = name; save(); } } }],
+      ["With you", c => c.empty || c.auto ? -1 : tenureDays(c), c => c.empty || c.auto ? ["–", ""] : [manager.time(c.hired), ""]],
       ["Status", c => staff.status(c)[0], c => { const [text, small, kind = ""] = staff.status(c); return [text, small, `status ${kind}`.trim()]; }],
       ["Fuel", c => c instanceof Car ? levelOf(c) : -1, c => c instanceof Car ? staff.gauge(c) : ["–", ""]],
       ["Dirt", c => c instanceof Car && settings.wash.on ? c.dirt : -1, c => c instanceof Car && settings.wash.on ? staff.dirtGauge(c) : ["–", ""]],
-      ["Firmware", c => c instanceof Car && c.electric ? c.firmware : -1e9, c => c instanceof Car ? firmware.cell(c) : ["–", ""]],
       ["Style", c => Object.keys(HABITS).indexOf(c.habit), c => c.empty || c.auto ? ["–", ""] : [HABITS[c.habit].text.split(/[,:]/)[0], QUIRKS[c.quirk || "none"].text, ["reckless", "speeder"].includes(c.habit) ? "bad" : ""]],
-      ["Crashes", c => staff.record(c).crashes, c => [staff.record(c).crashes, "", staff.record(c).crashes ? "bad" : ""]],
+      ["Crashes", c => c.empty ? 0 : crashRate.of(c), c => { const word = c.empty ? "–" : crashRate.word(c); return [word, "", word === "High" ? "bad" : ""]; }],
       ["Tickets", c => staff.record(c).fines, c => c.auto ? ["–", ""] : [staff.record(c).tickets, staff.record(c).fines ? `$${commas(staff.record(c).fines)}` : ""]],
-      ["Miles", c => c.meters || 0, c => [staff.miles(c), ""]],
+      ["Miles", c => c.meters || 0, c => [commas(Math.round((c.meters || 0) / 1609.34)), ""]],
+      ["Taxi's age", c => c instanceof Car ? c.ageDays : -1, c => c instanceof Car ? [hangar.ageText(c.ageDays), ""] : ["–", ""]],
       ["Tips", c => staff.record(c).tips, c => c.empty || c.auto ? ["–", ""] : [`$${commas(staff.record(c).tips)}`, ""]]
     ]
   },
@@ -180,7 +181,7 @@ const staff = {
     const n = bench.length, empty = turnover.need().length, price = empty * COST.driver, full = cars.length >= garages.length * CARS_PER_GARAGE;
     $("staff-waiting").hidden = this.tab !== "drivers";
     setText("staff-need", empty ? `⚠ ${empty} taxi${empty === 1 ? " needs a driver" : "s need drivers"}.` : !n ? "✓ No taxi needs a driver, and no driver needs a taxi."
-      : `✓ No taxi needs a driver. ⚠ ${n} driver${n === 1 ? " needs a taxi" : "s need taxis"}.${full ? " Your garages are full: the next taxi comes with a free one to place." : ""}`);
+      : `✓ No taxi needs a driver. ⚠ ${n} driver${n === 1 ? " needs a taxi" : "s need taxis"}.${full ? ` Your garages are full: the next taxi comes with a free one${settings.garages.on ? "" : " to place"}.` : ""}`);
     $("staff-tier").parentElement.hidden = !n;
     $("staff-hire").hidden = !empty;
     setText("staff-hire", `Hire ${empty > 1 ? `${empty} drivers` : "a driver"} ($${commas(price)})`);
@@ -236,7 +237,7 @@ const staff = {
     stations: () => attendants.note(),
     loans: () => loans.notes(),
     restaurants: () => `A new chef has a ${CHEF_LUCK * 100}% chance of 4–5 stars, and takes ${CHEF_SHARE * 100}% of the income per star. Chefs can be fired at 1–3 stars.`,
-    drivers: () => `${cars.some(c => c.electric) ? `Electric taxis more than ${MOST_SKIPPED} firmware releases behind (the latest is ${firmware.name(firmware.latest)}) have to update before they take more work: ${UPDATE_SECONDS / 60} minutes, at their garage or while they charge. ` : ""}Firing costs $${COST.driver} for a new driver with a random style, or nothing if they are waiting for a taxi. Drivers quit after about ${DRIVER_STAYS_DAYS} days on average. A warning improves the style ${WARNING_WORKS * 100}% of the time. Careful drivers get the most passengers and the biggest tips.`
+    drivers: () => `${cars.some(c => c.electric) ? `Electric taxis more than ${MOST_SKIPPED} firmware releases behind (the latest is ${firmware.name(firmware.latest)}) have to update before they take more work: ${UPDATE_SECONDS / 60} minutes, at their garage or while they charge. ` : ""}Crashes are low, average or high for how long they have been driving, next to your other taxis. Firing costs $${COST.driver} for a new driver with a random style, or nothing if they are waiting for a taxi. Drivers quit after about ${DRIVER_STAYS_DAYS} days on average. A warning improves the style ${WARNING_WORKS * 100}% of the time. Careful drivers get the most passengers and the biggest tips.`
   },
 
   /* Enter or clicking away keeps the new name, Escape leaves it as it was */
@@ -309,6 +310,7 @@ const staff = {
     hangar.draw(tab === "drones");
     poach.draw(tab === "restaurants");
     attendants.draw(tab === "stations");
+    solar.draw(tab);
     loans.drawPayments(tab === "loans");
     managers.drawLink(tab);
     setText("staff-note", this.notes[tab]());

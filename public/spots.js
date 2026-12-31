@@ -1,6 +1,6 @@
 /* Suggests where to put a new restaurant or gas station (see findBusiness), garage or drone base. For the last two: where the trips from restaurants to customers are shortest, so more
    deliveries fit in a day. Being close to many restaurants turned out not to matter: vehicles seldom start from home. */
-const SPOT_COUNT = 3, SPOT_GRID = 500, SPOTS_APART = 1600;      // metres: between the places tried, and between suggestions
+const SPOT_COUNT = 3, SPOT_GRID = 500, SPOTS_APART = 1600, SPOTS_CLOSEST = 400;      // metres: between the places tried, and between suggestions: closer when there is no room left
 const SPOT_FOOD = 60, SPOT_HOMES = 400;                         // how many restaurants and streets to measure between
 const SPOT_NAMES = ["Best spot", "2nd best", "3rd best"];
 
@@ -66,7 +66,7 @@ const spots = {
       s.text = `${SPOT_NAMES[i]}: ${s.stars ? `${s.stars} star${s.stars === 1 ? "" : "s"}, ` : ""}${s.gain < 0 ? "−" : "+"}$${commas(Math.abs(Math.round(s.gain)))} a day`;
     });
   },
-  find(kind) {
+  find(kind, apart = SPOTS_APART) {
     while (kind !== "base" && this.driveNext());
     const own = kind === "base" ? bases : garages, tries = [];
     for (let x = SPOT_GRID / 2; x < World.width; x += SPOT_GRID) for (let y = SPOT_GRID / 2; y < World.height; y += SPOT_GRID) {
@@ -75,7 +75,7 @@ const spots = {
     }
     tries.sort((a, b) => a.trip - b.trip);
     this.clear();
-    const crowded = p => [...this.list, ...own].some(s => dist(s, p) < SPOTS_APART);
+    const crowded = p => [...this.list, ...own].some(s => dist(s, p) < apart);
     for (const t of tries) {
       if (this.list.length === SPOT_COUNT) break;
       if (crowded(t)) continue;
@@ -85,6 +85,7 @@ const spots = {
       if (!lot || inWater(lot) || onIsland(lot) || crowded(lot)) continue;
       this.list.push({ ...lot, trip: this.tripAt(lot, kind) });
     }
+    if (!this.list.length && apart / 2 >= SPOTS_CLOSEST) { this.find(kind, apart / 2); return; }
     this.list.sort((a, b) => a.trip - b.trip);
     const usual = own.reduce((sum, o) => sum + this.tripAt(o, kind), 0) / own.length;
     this.list.forEach((s, i) => {
@@ -92,6 +93,8 @@ const spots = {
       s.text = shorter > 0 ? `${SPOT_NAMES[i]}: trips ${shorter}% shorter` : SPOT_NAMES[i];
     });
   },
+  /* The best one, without showing any on the map */
+  best(kind) { this.find(kind); const [spot] = this.list; this.clear(); return spot; },
   clear() { this.list = []; this.edge = []; },
   edge: [],                                          // those out of view, with where their markers are on the edge of the screen
   atEdge(p) { const m = this.edge.find(m => Math.hypot(m.x - p.x, m.y - p.y) < 24); return m && m.place; },

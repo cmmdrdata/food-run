@@ -91,4 +91,4 @@ const washManager = {
   }
 };
 /* Who gets a share of what a business takes in */
-const bossOf = b => b.kind === "wash" ? washManager : manager;
+const bossOf = b => b.kind === "wash" ? washManager : b.kind === "station" ? stationManager : manager;

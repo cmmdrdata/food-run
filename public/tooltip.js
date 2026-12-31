@@ -134,7 +134,7 @@ function courierInfo(c) {
       ["Distance to go", still && !atRed && !held ? "–" : miles(metresLeft(c.walker))],
       ["Speed", c.state === "AWAY" ? `${OFF_MAP_MPH} mph` : still ? "Stopped" : isDrone ? `${Math.round(c.topKnots * c.weatherFactor)} kn${c.weatherFactor < 0.98 ? " (headwind)" : c.weatherFactor > 1.02 ? " (tailwind)" : ""}`
         : speedText(c.rules.speed, c.weatherFactor, slowRoads(), "speeding")],
-      ...(isDrone ? [] : [...(c.electric ? [["Runs on", `Electricity, ${KWH_PER_MILE * 1000} Wh a mile`]] : []), ...(c.auto || c.empty ? [] : [["Driver's age", c.driverAge]]), ...(c.empty ? [] : [["Driving style", HABITS[c.habit].text], ...(QUIRKS[c.quirk].text ? [["In the taxi", QUIRKS[c.quirk].text]] : [])]), ["Record", recordText(c.record)], ...(c.auto ? [["Parks at", c.home.name || "Its garage"]] : c.empty ? [["Parked at", addressOf(c.house, c.house.stop)]] : [["Warnings", c.warnings], ["Dependents", c.dependents], ["Home", addressOf(c.house, c.house.stop)]]), ["Miles driven", (c.meters / 1609.34).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })]]),
+      ...(isDrone ? [] : [...(c.electric ? [["Runs on", `Electricity, ${KWH_PER_MILE * 1000} Wh a mile`]] : []), ...(c.auto || c.empty ? [] : [["Driver's age", c.driverAge], ["With you", manager.time(c.hired)]]), ...(c.empty ? [] : [["Driving style", HABITS[c.habit].text], ...(QUIRKS[c.quirk].text ? [["In the taxi", QUIRKS[c.quirk].text]] : [])]), ["Record", recordText(c.record)], ...(c.auto ? [["Parks at", c.home.name || "Its garage"]] : c.empty ? [["Parked at", addressOf(c.house, c.house.stop)]] : [["Warnings", c.warnings], ["Dependents", c.dependents], ["Home", addressOf(c.house, c.house.stop)]]), ["Miles driven", (c.meters / 1609.34).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 })]]),
       ...(!isDrone && c.due ? [["Being made", `${TAXI_TIERS[c.planned].name}${c.forConversion ? "" : ", after this trip"}`]] : []),
       ...(isDrone && c.due ? [["Upgrading to", `v${c.planned}${c.state === "UPGRADE" ? "" : ", after this trip"}`]] : []),
       ["Carries", (isDrone ? c.version >= TWO_ORDERS : c.electric) ? `Up to 2 orders${isDrone ? ", or a special package" : ""}` : "1 order"],
@@ -235,9 +235,10 @@ function stationInfo(station) {
     + (goal.state === "REFUEL" && goal.pos.station === station && player.service <= 0 ? 1 : 0);
   return {
     shop: station,
+    solar: station.owned ? station : null,
     title: station.name ? `⛽ ${station.name}` : `⛽ Gas station on ${streetOf(station)}`,
     status: station.outUntil ? `🚧 No power because of the ice: ${outages.text(station)}` : busy.length ? `${busy.length} car${busy.length > 1 ? "s" : ""} refueling` : "No cars refueling",
-    rows: [...(station.name || station.address ? [["Address", station.address || `Near ${streetOf(station)}`]] : []), ...businesses.rows(station), ...busy, ["On the way", coming], ...(station.owned ? [["Gas for your cars", "Free"]] : [["Gas price", `$${ENERGY.gas} per delivery`], ["Full taxi tank", `$${ENERGY.gas * settings.car.runs}`]])]
+    rows: [...(station.name || station.address ? [["Address", station.address || `Near ${streetOf(station)}`]] : []), ...businesses.rows(station), ...(station.owned ? solar.infoRows(station) : []), ...busy, ["On the way", coming], ...(station.owned ? [["Gas for your cars", "Free"]] : [["Gas price", `$${ENERGY.gas} per delivery`], ["Full taxi tank", `$${ENERGY.gas * settings.car.runs}`]])]
   };
 }
 
@@ -268,11 +269,12 @@ function baseInfo(base) {
   const charging = here.filter(d => d.plugged).length;
   return {
     renames: base,
+    solar: base,
     title: `⚡ ${base.name || `Drone base on ${streetOf(base)}`}`,
     status: maintenance.isDown(base) ? `🚧 Down: ${jobs.crew.length ? "a mechanic is on it" : "needs a mechanic, or fix it yourself"}` : `Home to ${list.length} of ${DRONES_PER_BASE} drones`,
     rows: [...(base.name ? [["Street", streetOf(base)]] : []), ...(maintenance.isDown(base) ? [["Drones", list.length]] : []), ["Charging", `${charging} of ${CHARGERS_PER_BASE} chargers`], ["Waiting for a charger", here.filter(d => d.wantsCharge && !d.plugged).length],
       ["Landed", `${here.filter(d => d.marker.parked).length} of ${DRONES_PER_BASE} spots`], ["Waiting to land", drones.filter(d => d.pad === base && d.waitingTo === "land").length],
-      ["Waiting to take off", drones.filter(d => d.at === base && d.waitingTo === "take off").length], ...fleetRows(list).slice(1), ["Full charge", `$${Math.round(ENERGY.charge * settings.drone.runs * CHARGE_LIMIT)}`]]
+      ["Waiting to take off", drones.filter(d => d.at === base && d.waitingTo === "take off").length], ...fleetRows(list).slice(1), ["Full charge", `$${Math.round(ENERGY.charge * settings.drone.runs * CHARGE_LIMIT)}`], ...solar.infoRows(base)]
   };
 }
 
@@ -463,6 +465,7 @@ const tooltip = {
       $("tip-name").title = $("tip-name-input").ariaLabel = i.taxi ? "Change this driver's name" : "Change its name";
     }
     const sale = i.shop && !i.shop.owned;
+    solar.drawCard(i.solar);
     this.drone = i.drone || null;
     this.car = i.car || null;
     const better = i.car && TAXI_TIERS[i.car.planned + 1];

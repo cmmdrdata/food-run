@@ -45,7 +45,7 @@ const attendants = {
   },
 
   // --- Hiring, firing and quitting ---
-  seat(b, name, stars) { b.attendant = { name, stars, since: day.elapsed, cost: 0, served: 0 }; b.attendantQuit = null; b.attendantOwed = 0; },
+  seat(b, name, stars) { b.attendant = { name, stars, since: day.elapsed, cost: 0, served: 0 }; b.attendantQuit = null; b.attendantOwed = 0; b.noHelpSince = null; },
   trial: b => b.attendant ? Math.max(0, b.attendant.since + ATTENDANT_TRIAL_HOURS - day.elapsed) : 0,
   /* What the button says: [text, off, sure] */
   button(b) {
@@ -68,7 +68,9 @@ const attendants = {
     const { name, stars, since } = b.attendant, stayed = manager.time(since);
     b.attendant = null;
     b.attendantQuit = { name, stars, stayed };
-    news.add(`👋 ${name} quit as attendant at ${b.name} after ${stayed}!`, b);
+    b.noHelpSince = day.elapsed;
+    const { hired } = stationManager, late = hired ? skillOf(hired, "late") : 0;
+    news.add(`👋 ${name} quit as attendant at ${b.name} after ${stayed}!${hired ? ` ${hired.name} will look for a new one${late ? ` in about ${hoursText(late)}` : " now"}.` : ""}`, b);
     save();
   },
   update() {
@@ -93,12 +95,13 @@ const attendants = {
     const mine = this.mine(), stars = b => b.attendant ? b.attendant.stars : 0;
     return mine.includes(this.target) ? this.target : mine.reduce((a, b) => !a || stars(b) < stars(a) ? b : a, null);
   },
-  offer(m) {
-    const b = this.goesTo, price = ATTENDANT_PRICE[m.stars];
+  /* The gas station manager makes offers too: for a station they pick, and with their own luck */
+  offer(m, b = this.goesTo, luck = 0) {
+    const price = ATTENDANT_PRICE[m.stars];
     if (!b || cash < price || this.wait(m) || b.attendant && b.attendant.stars >= m.stars) return;
-    if (Math.random() >= OFFER_LUCK[m.stars]) {
+    if (Math.random() >= OFFER_LUCK[m.stars] * (luck || 1)) {
       this.asked.set(m.name, day.elapsed);
-      this.told = `🙅 ${m.name} turned you down. You can ask again in ${OFFER_GAP_HOURS} hours.`;
+      this.told = `🙅 ${m.name} turned ${luck ? `the job at ${b.name}` : "you"} down. You can ask again in ${OFFER_GAP_HOURS} hours.`;
     } else {
       const old = b.attendant && b.attendant.name;
       payExpense(price);
@@ -107,6 +110,7 @@ const attendants = {
       this.seat(b, m.name, m.stars);
       if (b === this.target) this.target = null;
       this.told = `🎉 ${m.name} left ${m.place} to work at ${b.name}${old ? `, and ${old} was let go` : ""}.`;
+      if (luck) news.add(`🎉 ${m.name} left ${m.place} to work at ${b.name}: ${starText(m.stars)}`, b);
     }
     save();
     staff.draw();
@@ -165,7 +169,7 @@ const attendants = {
   },
   /* The warning at the right stays until it is closed, or they have all been replaced */
   drawWarning() {
-    const list = this.mine().filter(b => b.attendantQuit && !b.attendant), n = list.length;
+    const list = stationManager.hired ? [] : this.mine().filter(b => b.attendantQuit && !b.attendant), n = list.length;
     $("no-attendant").hidden = !n;
     if (!n) return;
     setText("no-attendant-text", `🧑‍🔧 ${n === 1 ? "A gas station attendant" : `${n} gas station attendants`} quit`);
@@ -178,11 +182,12 @@ const attendants = {
   },
 
   /* With the station it is at */
-  placeToSave: b => b.kind === "station" ? { attendant: b.attendant || undefined, attendantQuit: b.attendantQuit || undefined } : {},
+  placeToSave: b => b.kind === "station" ? { attendant: b.attendant || undefined, attendantQuit: b.attendantQuit || undefined, noHelpSince: b.noHelpSince ?? undefined } : {},
   restorePlace(b, s) {
     const ok = p => p && typeof p.name === "string" && p.name && Number.isInteger(p.stars) && p.stars >= 1 && p.stars <= 5;
     if (ok(s.attendant)) b.attendant = { name: s.attendant.name, stars: s.attendant.stars, since: +s.attendant.since || 0, cost: +s.attendant.cost || 0, served: +s.attendant.served || 0 };
     if (ok(s.attendantQuit)) b.attendantQuit = { name: s.attendantQuit.name, stars: s.attendantQuit.stars, stayed: String(s.attendantQuit.stayed) };
+    if (Number.isFinite(s.noHelpSince) && !b.attendant) b.noHelpSince = s.noHelpSince;
   },
   toSave() { return { market: this.market, refillAt: this.refillAt, asked: [...this.asked].filter(([, at]) => at + OFFER_GAP_HOURS > day.elapsed) }; },
   restore(s) {

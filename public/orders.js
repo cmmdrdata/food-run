@@ -7,7 +7,8 @@ const NIGHT = [22, 6];
 const EARLY_REPAIRS = [22, 4];                       // idle vehicles nearly due for repair go in these hours
 const DEMAND = { rush: 1, normal: 0.5, night: 0.1 };
 const RAIN_RUSH_DEMAND = 1.3, RAIN_NIGHT_DEMAND = 0.2;      // rain by day counts as a rush
-const RUSH_ORDERS = { start: 15, garage: 3, base: 13 };     // orders a minute in a rush: to begin with, plus for each garage and extra base
+const RUSH_ORDERS = { start: 15, garage: 3, base: 13 };     // orders a minute in a rush: to begin with, plus for each garage (or for every 5 taxis, if that is more) and extra base
+const TAXIS_PER_BONUS = 5;
 
 const day = {
   hour: START_HOUR, elapsed: 0,                      // elapsed: hours on the clock since the game began
@@ -49,7 +50,7 @@ const orders = {
 
   get perMinute() { return this.rushPerMinute * day.demand * (cars.length + drones.length ? 1 : ALONE_DEMAND); },
   get rushPerMinute() {
-    return (RUSH_ORDERS.start + RUSH_ORDERS.garage * garages.length + RUSH_ORDERS.base * Math.max(0, bases.length - 1)) * settings.orders.amount;
+    return (RUSH_ORDERS.start + RUSH_ORDERS.garage * Math.max(garages.length, cars.length / TAXIS_PER_BONUS) + RUSH_ORDERS.base * Math.max(0, bases.length - 1)) * settings.orders.amount;
   },
   /* More are waiting than the fleet gets to soon */
   get piling() { return this.waiting.length >= Math.max(5, (cars.length + drones.length) * PILING_SHARE); },

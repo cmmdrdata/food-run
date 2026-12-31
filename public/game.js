@@ -6,7 +6,7 @@ const COST = { car: 50, drone: 100, base: 250, garage: 150, driver: 100, busines
 const RESALE = { start: 0.75, perDay: 0.05, scrap: 0.1 };   // share of the price: when new, lost each day on the clock, at least
 const GALLONS = 1, KWH = 5;             // per delivery's worth, which makes it $3 a gallon and 40¢ a kWh
 const ENERGY = { gas: 3, charge: 2 };  // dollars per delivery's worth: a full tank for 5 deliveries is $15, a full battery for 3 is $6
-const CARS_PER_GARAGE = 5, DRONES_FOR_BASE = 10, DRONES_PER_BASE = 20;     // drones needed before buying a base, and the most each one holds
+const CARS_PER_GARAGE = 10, DRONES_FOR_BASE = 10, DRONES_PER_BASE = 20;     // drones needed before buying a base, and the most each one holds
 const SERVICE_SECONDS = 30;
 /* Fuel and charge are counted in deliveries, but used up by the distance: these are the miles in a typical one, which depend on the range in the settings.
    Measured by playing. Taxis also have passengers, and the trip home. */
@@ -146,12 +146,12 @@ function save() {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
       cash, gross, expenses, deliveries, fuel: player.fuel, hour: day.hour,
       elapsed: day.elapsed, priceLevel: businesses.level, cars: cars.length, drones: drones.length, taxiHouses: cars.map(c => c.house.id),
-      drivers: cars.map(c => ({ ...c.driverInfo, empty: c.empty || undefined, leaving: c.leaving || undefined, ...firmware.vehicleToSave(c), tier: c.tier, planned: c.due ? c.planned : undefined, convertHours: c.convertHours || undefined, fuel: +(c.service > 0 ? c.fullAt : c.runs).toFixed(2), unbilled: Math.round(c.unbilled), messy: c.messy || undefined, spill: c.spill || undefined, grime: c.grime ? +c.grime.toFixed(3) : undefined, carried: c.carried || undefined, washedAt: +c.washedAt.toFixed(2), number: c.number, born: c.born, place: garages.indexOf(c.home) })), bench,
+      drivers: cars.map(c => ({ ...c.driverInfo, empty: c.empty || undefined, leaving: c.leaving || undefined, openSince: c.openSince ?? undefined, ...firmware.vehicleToSave(c), tier: c.tier, planned: c.due ? c.planned : undefined, convertHours: c.convertHours || undefined, fuel: +(c.service > 0 ? c.fullAt : c.runs).toFixed(2), unbilled: Math.round(c.unbilled), messy: c.messy || undefined, spill: c.spill || undefined, grime: c.grime ? +c.grime.toFixed(3) : undefined, carried: c.carried || undefined, washedAt: +c.washedAt.toFixed(2), number: c.number, born: c.born, place: garages.indexOf(c.home) })), bench,
       droneInfo: drones.map(d => ({ ...firmware.vehicleToSave(d), number: d.number, born: d.born, meters: Math.round(d.meters), place: bases.indexOf(d.home), fuel: +(d.service > 0 ? d.fullAt : d.runs).toFixed(2), version: d.version, due: d.due, upgradeLeft: Math.round(d.upgradeLeft) })),
       firmware: firmware.toSave(), crashedDrones: hangar.crashed,
-      bases: places(bases), garages: places(garages), washes: CarWashes.toSave(), washBook: CarWashes.bookToSave(), washManager: washManager.toSave(), droneManager: droneManager.toSave(), fleetManager: fleetManager.toSave(), managers: managers.toSave(), attendants: attendants.toSave(), openedPlaces: businesses.openedToSave(), bids: bids.toSave(), businesses: businesses.toSave(), refusals: businesses.refusalsToSave(), chefs: chefs.toSave(), poach: poach.toSave(), manager: manager.toSave(),
+      bases: places(bases), garages: places(garages), washes: CarWashes.toSave(), washBook: CarWashes.bookToSave(), washManager: washManager.toSave(), droneManager: droneManager.toSave(), fleetManager: fleetManager.toSave(), stationManager: stationManager.toSave(), managers: managers.toSave(), attendants: attendants.toSave(), openedPlaces: businesses.openedToSave(), bids: bids.toSave(), businesses: businesses.toSave(), refusals: businesses.refusalsToSave(), chefs: chefs.toSave(), poach: poach.toSave(), manager: manager.toSave(),
       wear: { cars: cars.map(c => Math.round(c.wear)), drones: drones.map(d => Math.round(d.wear)) },
-      mechanic: jobs.toSave(), orderLog: orderLog.toSave(), outages: outages.toSave(), closures: closures.toSave(), crowds: crowds.toSave(), bank: bank.toSave(), loans: loans.toSave(), donations: donations.toSave(), baseDown: bases.map(b => b.downUntil || null),
+      mechanic: jobs.toSave(), orderLog: orderLog.toSave(), outages: outages.toSave(), solar: solar.toSave(), closures: closures.toSave(), crowds: crowds.toSave(), bank: bank.toSave(), loans: loans.toSave(), donations: donations.toSave(), baseDown: bases.map(b => b.downUntil || null),
       ice: ice.toSave(), stats: stats.toSave()
     }));
   } catch (e) { console.warn("Could not save the game:", e); }
@@ -214,11 +214,19 @@ function buyCarFor(who, tier) {
   carFor = { who, tier };
   buyCar();
 }
+/* The garage that comes with a taxi when the others are full, at the best spot. Returns whether it is there: the player may want to choose, see the settings. */
+function freeGarage() {
+  const spot = settings.garages.on && spots.best("garage");
+  if (!spot) return false;
+  addGarage(spot);
+  news.add(`🏬 Your garages were full, so a free one was built on ${streetOf(garages.at(-1))}. It has room for ${CARS_PER_GARAGE} taxis.`, garages.at(-1));
+  return true;
+}
 function buyCar() {
   if (placing === "garage") { stopPlacing(); return; }        // a second click on the button
   const tier = tierToBuy(), price = Car.priceOf(tier);
   if (cash < price) return;
-  if (cars.length >= garages.length * CARS_PER_GARAGE) {
+  if (cars.length >= garages.length * CARS_PER_GARAGE && !freeGarage()) {
     startPlacing("garage", "🏬 Click ANYWHERE on the map to place your Garage for the new Car! Yours are yellow, the best spots are pink. Esc to cancel.");
     return;
   }
@@ -645,7 +653,7 @@ function spawnGasStation() {
 }
 
 function finishDropOff() {
-  const base = Math.round(randInt(10, 40) * starPay(goal.place)), pay = payFor(base, goal.wait), extra = pay - base;
+  const base = Math.round(randInt(10, 40) * starPay(goal.place) * crowds.feeds(goal.dest)), pay = payFor(base, goal.wait), extra = pay - base;
   earn(pay);
   orderLog.settle(goal.wait, "filled");
   crowds.served(goal.dest, pay);
@@ -780,7 +788,9 @@ class Courier {
   }
   buyFuel(missing) {
     const power = this.electric ? this.takeCharge() : null, full = power ? power.price : this.payForFuel(missing);
-    const price = this instanceof Car && businesses.ownStationAt(this.pos) ? 0 : full;
+    const sunny = solar.use(this, power ? power.kwh : this instanceof Drone ? KWH * missing : 0), exact = full * (1 - sunny);
+    const price = this instanceof Car && businesses.ownStationAt(this.pos) ? 0 : Math.floor(exact + 1e-6);
+    if (sunny && this instanceof Drone) { this.cents += exact - price; (this.pad || this.home).solar.earn(full - exact); }
     payExpense(price);
     stats.add(this, "energy", price);
     if (power) stats.used.kwh += power.kwh; else stats.fill(this, missing);
@@ -970,7 +980,7 @@ class Courier {
     save();
   }
   finishDropOff() {
-    const { fee } = this.dish, base = fee || randInt(10, 20) * starPay(this.place) * (this.to ? ISLAND_PAY : 1);
+    const { fee } = this.dish, base = fee || randInt(10, 20) * starPay(this.place) * (this.to ? ISLAND_PAY : 1) * crowds.feeds(this.dest);
     let pay = payFor(base, this.wait), tip = Math.round(Math.max(0, pay - base));
     if (this.habit === "careful") { const more = Math.round(tip * (CAREFUL_TIP - 1)); tip += more; pay += more; }
     if (this.record) this.record.tips = (this.record.tips || 0) + tip;
@@ -1068,12 +1078,14 @@ class Car extends Courier {
       fuel: driver.fuel,
       driver: driver.name || newDriverName(takenNames()),
       meters: driver.meters || 0,           // driven by this driver, ever
+      hired: hiredAt(driver),               // or since when it has been driving itself
       habit: HABITS[driver.habit] ? driver.habit : newHabit(),
       record: { crashes: 0, tickets: 0, fines: 0, breakdowns: 0, ...driver.record },
       leaving: !!driver.leaving,            // the driver has quit, and is bringing the taxi home first
       empty: !!driver.empty                 // no driver: parked until one is hired
     });
     this.warnings = driver.warnings || 0;
+    this.openSince = Number.isFinite(driver.openSince) ? driver.openSince : null;    // since when it has had no driver, in hours on the game clock
     this.warnedAt = Number.isFinite(driver.warnedAt) ? driver.warnedAt : null;    // hours on the game clock
     this.driverAge = Number.isInteger(driver.age) ? driver.age : newDriverAge(this.habit);
     this.dependents = Number.isInteger(driver.dependents) ? driver.dependents : newDependents(this.habit);
@@ -1143,7 +1155,7 @@ class Car extends Courier {
     if (!this.empty && !this.leaving) bench.push({ ...this.driverInfo, house: this.house.id });
     this.empty = this.leaving = false;
     Object.assign(this, { driver: NO_DRIVER.name, habit: NO_DRIVER.habit, quirk: "none", driverAge: 0, dependents: 0, warnings: 0, warnedAt: null, pulledOver: 0,
-      meters: 0, record: { crashes: 0, tickets: 0, fines: 0, breakdowns: this.record.breakdowns } });
+      meters: 0, hired: day.elapsed, record: { crashes: 0, tickets: 0, fines: 0, breakdowns: this.record.breakdowns } });
     map.removeMarker(this.police);
     this.spot = this.parkingSpot();
     if (this.state === "IDLE") { this.unpark(); this.goIdle(); }
@@ -1158,20 +1170,22 @@ class Car extends Courier {
   }
   /* All there is to know about the driver, for saving or for moving them to another taxi */
   get driverInfo() {
-    return { name: this.driver, meters: Math.round(this.meters), habit: this.habit, quirk: this.quirk, age: this.driverAge, dependents: this.dependents,
+    return { name: this.driver, hired: +this.hired.toFixed(2), meters: Math.round(this.meters), habit: this.habit, quirk: this.quirk, age: this.driverAge, dependents: this.dependents,
       warnings: this.warnings, warnedAt: this.warnedAt, record: this.record };
   }
   /* Hours until this driver can be warned again */
   get warningWait() { return this.warnedAt === null ? 0 : Math.max(0, this.warnedAt + WARNING_GAP_HOURS - day.elapsed); }
-  warnDriver() {
+  /* by: the fleet manager, { name, works: the chance }, if it isn't the player. Only their warnings that work make the news. Returns whether it did. */
+  warnDriver(by) {
     const better = BETTER_HABIT[this.habit];
-    if (!better || this.warningWait > 0) return;
+    if (!better || this.warningWait > 0) return false;
     this.warnings++;
     this.warnedAt = day.elapsed;
-    const works = Math.random() < WARNING_WORKS;
+    const works = Math.random() < (by ? by.works : WARNING_WORKS);
     if (works) this.habit = better;
-    news.add(works ? `✅ ${this.driver} took the warning to heart. New driving style: ${HABITS[better].text.toLowerCase()}.` : `🙄 ${this.driver} shrugged off the warning.`);
+    if (works || !by) news.add(works ? `✅ ${this.driver} took ${by ? `${by.name}'s` : "the"} warning to heart. New driving style: ${HABITS[better].text.toLowerCase()}.` : `🙄 ${this.driver} shrugged off the warning.`);
     save();
+    return works;
   }
   /* Let the driver go. A new one, with their own name, habits and home, takes over the same taxi and whatever it was doing. */
   fireDriver() {
@@ -1188,7 +1202,7 @@ class Car extends Courier {
     const habit = HABITS[who.habit] ? who.habit : newHabit();
     Object.assign(this, { empty: false, leaving: false, driver: who.name || newDriverName(takenNames()), habit, quirk: quirkOf(who.quirk),
       driverAge: Number.isInteger(who.age) ? who.age : newDriverAge(habit), dependents: Number.isInteger(who.dependents) ? who.dependents : newDependents(habit),
-      warnings: who.warnings || 0, warnedAt: Number.isFinite(who.warnedAt) ? who.warnedAt : null, meters: who.meters || 0, done: 0, earned: 0,
+      warnings: who.warnings || 0, warnedAt: Number.isFinite(who.warnedAt) ? who.warnedAt : null, meters: who.meters || 0, hired: hiredAt(who), done: 0, earned: 0,
       record: { crashes: 0, tickets: 0, fines: 0, ...who.record, breakdowns: this.record.breakdowns } });      // breakdowns are the taxi's
     this.house = taxiHouse(this.home, who.house);
     this.spot = this.parkingSpot();
@@ -1202,7 +1216,8 @@ class Car extends Courier {
       news.add(`👋 ${old} quit. ${this.driver}, who was waiting, now drives Taxi ${this.number}.`, this.marker);
     } else if (!fleetManager.fill(this, old)) {
       this.leaving = true;
-      news.add(`👋 ${old} quit. Taxi ${this.number} needs a new driver: hire one, or make it self-driving, in the 📊 report.`, this.marker);
+      const { hired } = fleetManager, late = hired ? skillOf(hired, "late") : 0;
+      news.add(late ? `👋 ${old} quit. ${hired.name} will find a new driver for Taxi ${this.number} in about ${hoursText(late)}.` : `👋 ${old} quit. Taxi ${this.number} needs a new driver: hire one, or make it self-driving, in the 📊 report.`, this.marker);
       if (this.state === "PICKUP" && this.service <= 0 && !this.pulledOver && !this.dropPickup()) super.goIdle();
       else if (this.state === "FETCH" && !this.pulledOver) this.dropRide();
     }
@@ -1221,10 +1236,10 @@ class Car extends Courier {
   parkingSpot() {
     if (this.auto) {                                          // at its garage, side by side
       const g = this.home, taken = new Set(cars.filter(c => c !== this && c.auto && c.home === g).map(c => c.slot));
-      this.slot = [0, 1, 2, 3, 4].find(n => !taken.has(n)) || 0;
+      this.slot = Array.from({ length: CARS_PER_GARAGE }, (_, n) => n).find(n => !taken.has(n)) || 0;
       if (g.heading === undefined) return this.pos || { x: g.x, y: g.y, stop: g.stop };
-      const side = (this.slot - 2) * 6, c = Math.cos(g.heading), n = Math.sin(g.heading);
-      return { x: g.x + side * c + 15 * n, y: g.y - side * n + 15 * c, stop: g.stop };
+      const side = (this.slot % 5 - 2) * 6, out = this.slot < 5 ? 15 : 9, c = Math.cos(g.heading), n = Math.sin(g.heading);       // the second row is closer to the doors
+      return { x: g.x + side * c + out * n, y: g.y - side * n + out * c, stop: g.stop };
     }
     const { x, y, heading, stop, id } = this.house, c = Math.cos(heading), n = Math.sin(heading);
     const s = houseStyle(id), px = s.side * (s.w / 2 - 3.2), py = -10.5;
@@ -1942,6 +1957,7 @@ function worthRows() {
   for (let v = 1; v <= DRONE_VERSIONS; v++) add(`Drones, v${v}`, drones.filter(d => d.planned === v), d => d.resale);
   add("Garages", garages, () => COST.garage);
   add("Drone bases", bases, () => COST.base);
+  add("Solar panels and batteries", solar.plants(), s => SOLAR.price * (s.sets + (s.doneAt !== null ? 1 : 0)));
   const worth = b => businesses.worth(b);
   add("Restaurants", businesses.list.filter(b => b.kind === "restaurant"), worth);
   add("Gas stations", businesses.list.filter(b => b.kind === "station"), worth);
@@ -2074,7 +2090,7 @@ function setUpGame() {
   firmware.restore(s.firmware);
   stats.restore(s.stats);
   ice.restore(s.ice);
-  if (Array.isArray(s.bench)) bench.push(...s.bench.filter(b => b && b.name).map(b => ({ ...b, quirk: quirkOf(b.quirk) })));
+  if (Array.isArray(s.bench)) bench.push(...s.bench.filter(b => b && b.name).map(b => ({ ...b, quirk: quirkOf(b.quirk), hired: hiredAt(b) })));
   player.fuel = Math.min(s.fuel, settings.player.runs);
   s.bases.slice(1).forEach(p => addBase(World.fromLatLng(p)));
   s.garages.forEach(p => addGarage(World.fromLatLng(p)));
@@ -2094,6 +2110,7 @@ function setUpGame() {
   washManager.restore(s.washManager);
   droneManager.restore(s.droneManager);
   fleetManager.restore(s.fleetManager);
+  stationManager.restore(s.stationManager);
   managers.restore(s.managers);
   managers.checkAt = day.elapsed;
   attendants.restore(s.attendants);
@@ -2116,6 +2133,7 @@ function setUpGame() {
   orderLog.restore(s.orderLog);
   bank.restore(s.bank);
   jobs.restore(s.mechanic);
+  solar.restore(s.solar);
   if (Array.isArray(s.baseDown)) bases.forEach((b, i) => maintenance.restore(b, s.baseDown[i]));
   // Older saves have no wear: spread it out so they don't all need the shop at once.
   const restore = (list, wear) => list.forEach((c, i) => {
@@ -2136,6 +2154,7 @@ function update(dt) {
   orders.update(dt);
   ice.update();
   maintenance.update(dt);
+  solar.update(dt);
   chargers.update();
   businesses.update(dt);
   manager.update();
@@ -2147,6 +2166,7 @@ function update(dt) {
   donations.update();
   managers.update();
   attendants.update();
+  stationManager.update();
   firmware.update(dt);
   jobs.update(dt);
   turnover.update(dt);
@@ -2327,6 +2347,8 @@ manager.listen();
 washManager.listen();
 droneManager.listen();
 fleetManager.listen();
+stationManager.listen();
+solar.listen();
 bids.listen();
 loans.listen();
 donations.listen();

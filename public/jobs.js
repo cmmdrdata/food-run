@@ -10,15 +10,34 @@ const MECHANIC = { wage: 250, fleet: 10, every: 300, hours: 1 };     // a day; v
 const MECHANIC_STAYS_DAYS = 8;                // on average. Then one quits, at the end of a day that was paid for.
 
 const JOB_GAMES = {
-  car: [["bolts", "🛞 Change the tire", "Tighten the wheel nuts in order, 1 to 6."], ["needle", "🔧 Tune the engine", "Stop the needle in the green, 3 times."], ["divide", "🔢 Check the part numbers", "Say which numbers divide evenly."]],
-  drone: [["needle", "🚁 Balance the new propeller", "Stop the needle in the green, 3 times."], ["bolts", "🚁 Fit a new motor", "Tighten the screws in order, 1 to 6."], ["divide", "🔢 Check the part numbers", "Say which numbers divide evenly."]],
-  base: [["cables", "🔌 Reconnect the chargers", "Click a plug, then the socket that matches."], ["breakers", "⚡ Reset the breakers", "Watch the order they light up, then repeat it."], ["divide", "🔢 Check the part numbers", "Say which numbers divide evenly."]]
+  car: [["bolts", "🛞 Change the tire", "Tighten the wheel nuts in order, 1 to 6."], ["needle", "🔧 Tune the engine", "Stop the needle in the green, 3 times."], ["divide", "🔢 Check the part numbers", "Say which numbers divide evenly."], ["tangle", "🔌 Untangle the engine wires", "Move plugs until no wires cross."]],
+  drone: [["needle", "🚁 Balance the new propeller", "Stop the needle in the green, 3 times."], ["bolts", "🚁 Fit a new motor", "Tighten the screws in order, 1 to 6."], ["divide", "🔢 Check the part numbers", "Say which numbers divide evenly."], ["tangle", "🔌 Untangle the motor wires", "Move plugs until no wires cross."]],
+  base: [["breakers", "⚡ Reset the breakers", "Watch the order they light up, then repeat it."], ["divide", "🔢 Check the part numbers", "Say which numbers divide evenly."], ["tangle", "🔌 Untangle the charger wires", "Move plugs until no wires cross."]]
 };
-const CABLES = [["▲", "#dc2626"], ["●", "#2563eb"], ["■", "#15803d"], ["◆", "#a16207"]];
+const BREAKERS = [["▲", "#dc2626"], ["●", "#2563eb"], ["■", "#15803d"], ["◆", "#a16207"]];
 /* How hard the breakers are, picked at random: how many light up, and the seconds from one to the next */
 const BREAKER_LEVELS = [["🟢 Easy", 3, 0.85], ["🟡 Normal", 4, 0.7], ["🟠 Hard", 5, 0.6], ["🔴 Expert", 6, 0.5]];
 /* The part numbers: how many right answers it takes, the fewest and most digits, what they may have to divide by, and the seconds for all of them */
 const DIVIDE_LEVELS = [["🟢 Easy", 4, [4, 4], [3], 30], ["🟡 Normal", 5, [4, 5], [3, 6], 35], ["🟠 Hard", 6, [5, 6], [3, 6], 35], ["🔴 Expert", 7, [6, 6], [3, 6, 6], 35]];
+/* The wires: how many, the fewest crossings to begin with, and the seconds. There is always one empty socket. */
+const TANGLE_LEVELS = [["🟢 Easy", 4, 3, 25], ["🟡 Normal", 5, 5, 35], ["🟠 Hard", 6, 7, 45], ["🔴 Expert", 7, 10, 60]];
+const WIRE_COLORS = ["#c2410c", "#2563eb", "#15803d", "#7c3aed", "#a16207", "#be185d", "#0f766e"];
+/* The sockets are in a ring, so two wires cross when just one end of the second is between the ends of the first */
+function wiresCross(p, q) {
+  const from = Math.min(...p), to = Math.max(...p), between = n => n > from && n < to;
+  return between(q[0]) !== between(q[1]);
+}
+const crossings = wires => wires.reduce((sum, p, i) => sum + wires.slice(i + 1).filter(q => wiresCross(p, q)).length, 0);
+/* Which sockets each wire is in, and the empty one. The empty one makes it possible to get any plug anywhere, so all can be solved. */
+function newTangle(count, least) {
+  let wires, empty;
+  do {
+    const order = mixed(Array.from({ length: 2 * count + 1 }, (_, i) => i));
+    empty = order.pop();
+    wires = Array.from({ length: count }, (_, i) => [order[2 * i], order[2 * i + 1]]);
+  } while (crossings(wires) < least);
+  return { wires, empty };
+}
 /* Half of them divide evenly. For 6, those that don't are often close: odd, or even but not a multiple of 3. */
 function divideQuestion([least, most], by) {
   const digits = randInt(least, most), divisor = by[Math.floor(Math.random() * by.length)], even = Math.random() < 0.5;
@@ -61,34 +80,6 @@ const MINI_GAMES = {
     };
     return dt => { turn += dt * (1.9 + 0.4 * (3 - left)); at = 50 - 50 * Math.cos(turn); needle.style.left = `${at}%`; };
   },
-  cables(board, { hit, miss, win }) {
-    let held = null, left = CABLES.length;
-    board.className = "cables";
-    for (const side of ["Plug", "Socket"]) {
-      const column = document.createElement("div");
-      for (const [shape, color] of mixed(CABLES)) {
-        const b = document.createElement("button");
-        b.textContent = `${side === "Plug" ? "🔌 " : ""}${shape}${side === "Socket" ? " ▢" : ""}`;
-        b.style.color = color;
-        b.setAttribute("aria-label", `${side} ${shape}`);
-        b.onclick = () => {
-          if (held && held.side !== side) {
-            const other = held.b, match = held.shape === shape;
-            other.classList.remove("held"); held = null;
-            if (!match) { miss(); return; }
-            b.disabled = other.disabled = true;
-            if (!--left) win(); else hit();
-            return;
-          }
-          if (held) held.b.classList.remove("held");
-          held = { side, shape, b };
-          b.classList.add("held");
-        };
-        column.append(b);
-      }
-      board.append(column);
-    }
-  },
   divide(board, { hit, miss, win, time }) {
     const [level, needed, digits, by, seconds] = DIVIDE_LEVELS[Math.floor(Math.random() * DIVIDE_LEVELS.length)];
     const make = (tag, cls, text = "") => { const e = document.createElement(tag); e.className = cls; e.textContent = text; board.append(e); return e; };
@@ -113,6 +104,60 @@ const MINI_GAMES = {
     start.onclick = () => { started = true; start.remove(); yes.disabled = no.disabled = false; next(); yes.focus(); };
     return () => !started;
   },
+  tangle(board, { win, time, note }) {
+    const [level, count, least, seconds] = TANGLE_LEVELS[Math.floor(Math.random() * TANGLE_LEVELS.length)], { wires, ...rest } = newTangle(count, least);
+    const make = (tag, attributes, parent) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attributes) e.setAttribute(k, attributes[k]); parent.append(e); return e; };
+    const spot = n => { const turn = 2 * Math.PI * n / (2 * count + 1); return [150 + 127 * Math.sin(turn), 150 - 127 * Math.cos(turn)]; };
+    const start = document.createElement("button"), svg = make("svg", { viewBox: "0 0 300 300" }, board), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let { empty } = rest, moves = 0, started = false, solved = false, going = [];                  // going: plugs on their way, { i, end, from, to, t }
+    board.className = "tangle";
+    setText("job-how", `${level}: click a plug to move it to the empty socket. Get rid of every crossing.`);
+    time(seconds);
+    for (let n = 0; n <= 2 * count; n++) { const [cx, cy] = spot(n); make("circle", { cx, cy, r: 15, class: "socket" }, svg); }
+    const lines = wires.map((_, i) => [make("line", { class: "edge" }, svg), make("line", { class: "wire", stroke: WIRE_COLORS[i] }, svg)]);
+    const place = (i, end, [x, y]) => {
+      for (const l of lines[i]) { l.setAttribute(`x${end + 1}`, x); l.setAttribute(`y${end + 1}`, y); }
+      plugs[i][end].setAttribute("transform", `translate(${x} ${y})`);
+    };
+    const tell = () => {
+      const n = crossings(wires);
+      note(`${n} crossing${n === 1 ? "" : "s"} left · ${moves} move${moves === 1 ? "" : "s"}`);
+      wires.forEach((w, i) => w.forEach((at, end) => plugs[i][end].setAttribute("aria-label", `Wire ${i + 1}, in socket ${at + 1}. Move it to socket ${empty + 1}`)));
+    };
+    const move = (i, end) => {
+      if (!started || solved) return;
+      const was = wires[i][end];
+      going = going.filter(g => g.i !== i || g.end !== end);
+      going.push({ i, end, from: spot(was), to: spot(empty), t: still ? 1 : 0 });
+      wires[i][end] = empty; empty = was; moves++;
+      solved = !crossings(wires);
+      tell();
+    };
+    const plugs = wires.map((_, i) => [0, 1].map(end => {
+      const g = make("g", { class: "plug", role: "button", tabindex: 0 }, svg);
+      make("circle", { r: 14, fill: WIRE_COLORS[i] }, g);
+      make("text", { "text-anchor": "middle", y: 5 }, g).textContent = i + 1;
+      g.onclick = () => move(i, end);
+      g.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); move(i, end); } };
+      return g;
+    }));
+    wires.forEach((w, i) => w.forEach((at, end) => place(i, end, spot(at))));
+    tell();
+    start.className = "start"; start.textContent = "Start";
+    start.onclick = () => { started = true; start.remove(); board.classList.remove("watching"); plugs[0][0].focus(); };
+    board.classList.add("watching");
+    board.append(start);
+    return dt => {
+      for (const g of going) {
+        g.t = Math.min(1, g.t + dt / 0.2);
+        const e = g.t * (2 - g.t);
+        place(g.i, g.end, [0, 1].map(k => g.from[k] + (g.to[k] - g.from[k]) * e));
+      }
+      going = going.filter(g => g.t < 1);
+      if (solved && !going.length) win();                    // once the last plug is in, so that it can be seen
+      return !started || solved;
+    };
+  },
   breakers(board, { hit, miss, win }) {
     const [level, lights, pace] = BREAKER_LEVELS[Math.floor(Math.random() * BREAKER_LEVELS.length)];
     const order = Array.from({ length: lights }, () => Math.floor(Math.random() * 4)), start = document.createElement("button");
@@ -122,7 +167,7 @@ const MINI_GAMES = {
     start.className = "start"; start.textContent = "Start";
     start.onclick = () => { started = true; start.remove(); all[0].focus(); };
     board.append(start);
-    const all = CABLES.map(([shape, color], i) => {
+    const all = BREAKERS.map(([shape, color], i) => {
       const b = document.createElement("button");
       b.textContent = shape; b.style.color = color;
       b.onclick = () => {
@@ -156,11 +201,13 @@ const jobs = {
   letGoUntil: 0,
 
   // --- Offers ---
-  baseToFix() { return bases.find(b => maintenance.isDown(b) && !b.jobPassed && !onIsland(b)); },
+  /* Drone bases, and the solar panels at places of the player */
+  fixable: () => [...bases, ...solar.plants()],
+  baseToFix() { return this.fixable().find(b => maintenance.isDown(b) && !b.jobPassed && !onIsland(b)); },
   /* Can the player fix this base by driving there? One try each time it goes down, but as many as it takes with no mechanic to do it. */
-  canFix: base => bases.includes(base) && maintenance.isDown(base) && !onIsland(base) && (!jobs.crew.length || settings.jobs.on && !base.jobTried),
+  canFix: base => jobs.fixable().includes(base) && maintenance.isDown(base) && !onIsland(base) && (!jobs.crew.length || settings.jobs.on && !base.jobTried),
   /* The base that someone driving to `pos` is going to fix, if any */
-  baseToFixAt(pos) { return bases.find(b => this.canFix(b) && Math.min(dist(pos, b), dist(pos, b.stop)) < JOB_REACH) || null; },
+  baseToFixAt(pos) { return this.fixable().find(b => this.canFix(b) && Math.min(dist(pos, b), dist(pos, b.stop)) < JOB_REACH) || null; },
   drivingText() { return this.going ? `Driving to fix ${lotName(this.going)} 🔧` : "Driving..."; },
   atBase: base => Math.min(dist(player.pos, base), dist(player.pos, base.stop)) < JOB_REACH,
   update(dt) {
@@ -212,7 +259,8 @@ const jobs = {
       hit: () => flash(true),
       miss: () => { if (g.over) return; flash(false); if (++g.mistakes >= JOB_MISTAKES) this.end(false); },
       win: () => this.end(true),
-      time: seconds => { g.left = seconds; }             // instead of the usual
+      time: seconds => { g.left = seconds; },            // instead of the usual
+      note: text => { g.note = text; }                   // to show instead of the mistakes
     });
     setText("job-leave", kind !== "base" ? "Leave it to the shop" : this.crew.length ? "Leave it to the mechanic" : "Leave it");
     $("job-game").hidden = false;
@@ -229,7 +277,7 @@ const jobs = {
   },
   drawGame() {
     const g = this.game;
-    setText("job-score", `⏱️ ${Math.ceil(g.left)}s · Mistakes: ${g.mistakes} of ${JOB_MISTAKES}`);
+    setText("job-score", `⏱️ ${Math.ceil(g.left)}s · ${g.note || `Mistakes: ${g.mistakes} of ${JOB_MISTAKES}`}`);
   },
   end(won) {
     const g = this.game, { kind, thing } = g;
@@ -240,8 +288,8 @@ const jobs = {
     let text;
     if (kind === "base") {
       if (won) maintenance.finish(thing);
-      setStatus(won ? `You fixed ${lotName(thing)}!` : this.crew.length ? "Leaving the base to the mechanic" : "The base is still down", won ? "idle" : "error");
-      text = won ? "Its drones can charge again." : this.crew.length ? "Your mechanic will finish the job." : "It stays down. Click its 🚧 sign to try again, or hire a mechanic.";
+      setStatus(won ? `You fixed ${lotName(thing)}!` : this.crew.length ? "Leaving it to the mechanic" : `${lotName(thing)} is still down`, won ? "idle" : "error");
+      text = won ? thing instanceof SolarPlant ? "The panels are making power again." : "Its drones can charge again." : this.crew.length ? "Your mechanic will finish the job." : "It stays down. Click its sign on the map to try again, or hire a mechanic.";
     } else if (won) text = `You saved $${this.fix(thing)}, and ${whoText(thing)} is back on the job.`;
     else text = `The shop will finish the job at full price, $${thing.bill}.`;
     setText("job-title", won ? "✅ Fixed!" : g.left <= 0 ? "⏱️ Out of time" : "❌ That didn't work");
@@ -302,7 +350,7 @@ const jobs = {
       save();
     }
     if (!this.crew.length) return;
-    for (const base of bases) {
+    for (const base of this.fixable()) {
       if (!maintenance.isDown(base) || base === this.going) continue;       // the player is on the way
       if (!base.mechanicAt) base.mechanicAt = day.elapsed + MECHANIC.hours;
       if (day.elapsed < base.mechanicAt) continue;

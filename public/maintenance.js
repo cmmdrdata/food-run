@@ -51,6 +51,7 @@ const chargers = {
 };
 
 /* Ice storms bring down power lines: several drone bases and gas stations can be out at once. A base needs a mechanic or the player, as always.
+   Those with working solar panels carry on: see solar.
    A gas station gets its power back by itself, and until then nobody can fill up or charge there. */
 const OUTAGE_CHANCE = { sleet: 0.15, icy: 0.035 };         // an hour on the clock, for each of them. Over a whole storm that is about one in three.
 const OUTAGE_HOURS = [3, 7];                               // for a gas station
@@ -64,8 +65,8 @@ const outages = {
     for (const s of this.out()) if (day.elapsed >= s.outUntil) this.end(s);
     const chance = OUTAGE_CHANCE[ice.phase] * hours;
     if (!chance) return;
-    for (const s of Stations.list) if (!s.outUntil && Math.random() < chance && this.spare(Stations.list.length, this.out().length)) this.start(s);
-    for (const b of bases) if (!b.downUntil && Math.random() < chance && this.spare(bases.length, bases.filter(maintenance.isDown).length)) maintenance.start(b, true);
+    for (const s of Stations.list) if (!s.outUntil && Math.random() < chance && this.spare(Stations.list.length, this.out().length)) { if (solar.works(s)) solar.carry(s); else this.start(s); }
+    for (const b of bases) if (!b.downUntil && Math.random() < chance && this.spare(bases.length, bases.filter(maintenance.isDown).length)) { if (solar.works(b)) solar.carry(b); else maintenance.start(b, true); }
   },
   start(s, until = day.elapsed + OUTAGE_HOURS[0] + Math.random() * (OUTAGE_HOURS[1] - OUTAGE_HOURS[0]), quiet) {
     s.outUntil = until;

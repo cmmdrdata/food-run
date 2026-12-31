@@ -294,7 +294,8 @@ const businesses = {
     cash += price;                                        // like buying one, not part of the profit
     this.list.splice(this.list.indexOf(b), 1);
     news.add(`🤝 You sold ${b.name} on ${streetOf(b)} for $${commas(price)}.`, b);
-    Object.assign(b, { owned: false, bought: false, refusedAt: null, earned: 0, till: 0, paid: undefined, level: undefined, managerOwed: 0, chefOwed: 0, chefShare: 0, hush: null, attendant: null, attendantQuit: null, attendantOwed: 0 });
+    Object.assign(b, { owned: false, bought: false, refusedAt: null, earned: 0, till: 0, paid: undefined, level: undefined, managerOwed: 0, chefOwed: 0, chefShare: 0, hush: null, attendant: null, attendantQuit: null, attendantOwed: 0, noHelpSince: null });
+    if (b.solar) { map.removeMarker(b.solar.sign); b.solar = null; }
     if (kind === "restaurant") b.chefChanged = true;       // so that its stars and chef are saved
     if (b.mapName !== undefined) b.name = b.mapName;       // back to what the map calls it
     if (kind === "wash") Object.assign(b, { gallons: 0, kwh: 0, owed: 0, book: newBook(), customers: 0, taxis: 0, supplies: { soap: 1, wax: 1, brushes: 1 }, outAt: null });
@@ -302,6 +303,10 @@ const businesses = {
     if (washManager.hired && !washManager.mine().length) {
       news.add(`👋 ${washManager.hired.name} left, as you have no car washes to manage.`);
       washManager.hired = null;
+    }
+    if (stationManager.hired && !stationManager.mine().length) {
+      news.add(`👋 ${stationManager.hired.name} left, as you have no gas stations to manage.`);
+      stationManager.hired = null;
     }
     save();
   },

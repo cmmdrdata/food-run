@@ -262,4 +262,5 @@ function drawDroneBase(g, b) {
   // Chargers
   for (const x of [11, 14]) for (const y of [-11, 8]) rect(x, y, 1.8, 3, "#22c55e", 0.4);
   sign("⚡", -13, -9, 4.5, "#0284c7");
+  solar.paint(g, b);
 }

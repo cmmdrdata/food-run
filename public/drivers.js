@@ -42,6 +42,20 @@ function quirkOf(saved) {
 /* What a driver who takes a warning to heart becomes. Careful drivers have nothing to improve. */
 const BETTER_HABIT = { reckless: "steady", speeder: "steady", steady: "careful" };
 const WARNING_WORKS = 0.25, WARNING_GAP_HOURS = 24;         // chance of it working, and hours on the clock before the next one
+/* When a driver was hired, in hours on the game clock. Older saves don't say, so then it is worked out from the miles they have driven. */
+const MILES_A_DAY = 43;
+const hiredAt = who => Number.isFinite(who.hired) ? who.hired : Math.max(0, day.elapsed - (who.meters || 0) / 1609.34 / MILES_A_DAY * 24);
+const tenureDays = c => (day.elapsed - c.hired) / 24;
+/* How often someone crashes for the time they have been driving, next to everybody else. CRASH_CALM more are added to both sides, so that those who
+   have just started count as average, even after one crash, until there is something to go by. */
+const CRASH_CALM = 2, CRASH_WORDS = { low: 0.7, high: 1.5 };     // below and above these many times the average
+const crashRate = {
+  of(c) {
+    const all = [...cars.filter(c => !c.empty), ...bench], crashes = all.reduce((sum, c) => sum + staff.record(c).crashes, 0), days = all.reduce((sum, c) => sum + tenureDays(c), 0);
+    return (staff.record(c).crashes + CRASH_CALM) / ((days > 0 ? crashes / days * tenureDays(c) : 0) + CRASH_CALM);
+  },
+  word(c) { const r = this.of(c); return r < CRASH_WORDS.low ? "Low" : r > CRASH_WORDS.high ? "High" : "Average"; }
+};
 const DRIVER_STAYS_DAYS = 30;                               // on average, before one quits. See turnover in game.js.
 function newHabit() {
   let r = Math.random();

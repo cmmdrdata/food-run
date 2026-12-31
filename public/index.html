@@ -165,7 +165,7 @@
     #report-period, #report-typed { margin: 0 0 8px; color: #555; }
     #report.wide { width: 620px; }
     #report.wider { width: 940px; }
-    #report.taxis { width: 1050px; }
+    #report.taxis { width: 1080px; }
     #report.taxis #staff-table td:is(:nth-child(2), :nth-child(7)) { white-space: nowrap; }
     #staff-table .status { box-sizing: border-box; width: 172px; min-width: 172px; max-width: 172px; }      /* the same whatever it says, so that the buttons stay put */
     #staff-table .gauge > span { display: block; width: 58px; padding-bottom: 7px; white-space: nowrap; background: linear-gradient(var(--fill, #16a34a) 0 0) 0 100% / var(--level) 5px no-repeat, linear-gradient(#d1d5db 0 0) 0 100% / 100% 5px no-repeat; }
@@ -181,14 +181,14 @@
     #report-tabs button { flex: 1 1 auto; }
     #report-tabs [aria-pressed=true] { background: #1d4ed8; color: #fff; font-weight: bold; }
     @media (max-width: 640px) { #report-staff { overflow-x: auto; } }
-    :is(#manager-link, #manager, #wash-manager, #drone-manager, #fleet-manager):not([hidden]) { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin: 8px 0; padding: 8px 10px; border-radius: 6px; background: #eef2ff; }
+    :is(#manager-link, #manager, #wash-manager, #drone-manager, #fleet-manager, #station-manager):not([hidden]) { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin: 8px 0; padding: 8px 10px; border-radius: 6px; background: #eef2ff; }
     #managers-table { width: 100%; margin-bottom: 12px; }
     #managers-now td:nth-child(2) { font-weight: bold; }
-    :is(#manager-link, #manager, #wash-manager, #drone-manager, #fleet-manager) button { flex: none; }
-    :is(#manager-report, #wash-manager-report, #drone-manager-report, #fleet-manager-report) { margin: 0 0 10px; padding: 7px 10px; border-radius: 6px; background: #eef2ff; }
-    :is(#manager-report, #wash-manager-report, #drone-manager-report, #fleet-manager-report) summary { cursor: pointer; font-weight: bold; }
-    :is(#manager-report, #wash-manager-report, #drone-manager-report, #fleet-manager-report) td { padding: 4px 8px 4px 0; text-align: left; vertical-align: top; }
-    :is(#manager-rows, #wash-manager-rows, #drone-manager-rows, #fleet-manager-rows) td:last-child { font-weight: bold; text-align: right; padding-right: 0; }
+    :is(#manager-link, #manager, #wash-manager, #drone-manager, #fleet-manager, #station-manager) button { flex: none; }
+    :is(#manager-report, #wash-manager-report, #drone-manager-report, #fleet-manager-report, #station-manager-report) { margin: 0 0 10px; padding: 7px 10px; border-radius: 6px; background: #eef2ff; }
+    :is(#manager-report, #wash-manager-report, #drone-manager-report, #fleet-manager-report, #station-manager-report) summary { cursor: pointer; font-weight: bold; }
+    :is(#manager-report, #wash-manager-report, #drone-manager-report, #fleet-manager-report, #station-manager-report) td { padding: 4px 8px 4px 0; text-align: left; vertical-align: top; }
+    :is(#manager-rows, #wash-manager-rows, #drone-manager-rows, #fleet-manager-rows, #station-manager-rows) td:last-child { font-weight: bold; text-align: right; padding-right: 0; }
     #manager-hires td:nth-child(4) { color: #b45309; white-space: nowrap; }
     #report-staff h4 { margin: 10px 0 4px; font-size: 14px; }
     #poach, #managers-market, #attendant-market { margin-top: 14px; padding: 2px 12px 10px; border: 1px solid #fed7aa; border-radius: 8px; background: #fff7ed; }      /* another colour, as these aren't the player's */
@@ -204,6 +204,15 @@
     :is(#poach .stars, #attendant-market .stars, #managers-market .stars, #managers-now td:nth-child(3)) { color: #b45309; white-space: nowrap; }
     :is(#poach, #managers-market, #attendant-market) .do { text-align: right; padding-right: 0; }
     :is(#poach, #managers-market, #attendant-market) .do button { width: 96px; padding: 4px 2px; font-size: 12px; white-space: nowrap; }
+    #managers-market tbody td.skill { white-space: normal; }
+    #managers-market tbody td.do button { width: 88px; }
+    #solar { margin: 8px 0 12px; padding: 7px 12px; border: 1px solid #fde68a; border-radius: 8px; background: #fffbeb; }
+    #solar[hidden] { display: none; }
+    #solar summary { cursor: pointer; font-weight: bold; }
+    #solar-bar { margin: 6px 0; text-align: right; }
+    #solar :is(th, td) { text-align: left; vertical-align: top; padding: 5px 8px 5px 0; }
+    #solar .do { text-align: right; padding-right: 0; }
+    #solar .do button { width: 118px; padding: 4px 2px; font-size: 12px; white-space: nowrap; }
     #crashed { margin-bottom: 12px; padding: 4px 12px 8px; border: 1px solid #fecaca; border-radius: 8px; background: #fef2f2; }
     #crashed-bar { display: flex; align-items: center; gap: 6px; }
     #crashed-bar h4 { flex: 1; margin: 6px 0; }
@@ -239,7 +248,9 @@
     #staff-table small { display: block; font-weight: normal; color: #555; font-size: 11px; }
     #staff-table .go button { padding: 0; background: none; font-weight: bold; color: #1d4ed8; text-align: left; }
     #staff-table button.pen { padding: 0 5px; margin-left: 2px; background: none; color: #555; }
-    #staff-table button.pen:hover { color: #1d4ed8; }
+    #staff-table button.pen:hover, #managers-now .pen:hover { color: #1d4ed8; }
+    #managers-now .pen { padding: 0 5px; margin-left: 2px; border: 0; background: none; color: #555; font: inherit; cursor: pointer; }
+    #managers-now input { width: 130px; font: inherit; }
     #staff-table input { display: none; width: 140px; box-sizing: border-box; padding: 2px 6px; border: 1px solid #60a5fa; border-radius: 5px; font: bold 13px inherit; font-family: inherit; }
     #staff-table .editing > input { display: block; }
     #staff-table .editing > :is(button, span) { display: none; }
@@ -247,6 +258,10 @@
     #staff-table .bad > :is(span, .go button, button:not(.pen)) { color: #b91c1c; }
     #staff-table .do { white-space: nowrap; text-align: right; padding-right: 0; }
     #staff-table .do button { margin-left: 4px; padding: 4px 8px; font-size: 12px; }
+    #report.taxis #staff-table :is(th, td):not(.do) { padding-right: 5px; }
+    #report.taxis #staff-table .status { width: 128px; min-width: 128px; max-width: 128px; }
+    #report.taxis #staff-table .gauge > span { width: 50px; }
+    #report.taxis #staff-table .do { position: sticky; right: 0; background: #fff; }      /* the buttons stay in view in a narrow window */
     #report .sell-row { display: flex; gap: 6px; }
     #report .sell-row button:nth-child(2) { flex: 1; }
     #report button.sure { background: #b91c1c; color: #fff; }
@@ -334,7 +349,8 @@
     #picker-bottom small { color: #64748b; }
     #new-place { width: 100%; margin-top: 7px; }
     #job { box-sizing: border-box; width: 100%; padding: 9px 12px; border-radius: 8px; background: #fef3c7; color: #713f12; box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 13px; }
-    #job[hidden], #job [hidden], #job-game[hidden], #job-board[hidden] { display: none; }
+    #job[hidden], #job [hidden], #job-game[hidden] { display: none; }
+    #job-board[hidden] { display: none !important; }      /* each mini-game has its own display, further down */
     #job .pair { display: flex; gap: 6px; margin-top: 8px; }
     #job button { flex: 1; padding: 6px 4px; border: 0; border-radius: 5px; background: rgba(0,0,0,0.1); color: inherit; font: inherit; cursor: pointer; }
     #job #job-yes { background: #b45309; color: #fff; font-weight: bold; }
@@ -387,10 +403,6 @@
     #job-board.needle i { position: absolute; top: 0; bottom: 0; background: #4ade80; }
     #job-board.needle b { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #111827; }
     #job-board.needle button { width: 100%; margin-top: 12px; padding: 13px; }
-    #job-board.cables { display: flex; justify-content: space-between; }
-    #job-board.cables div { display: flex; flex-direction: column; gap: 9px; width: 38%; }
-    #job-board.cables button { padding: 9px 0; }
-    #job-board.cables .held { border-color: #111827; background: #fde68a; }
     #job-board.divide { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 6px; }
     #job-board.divide > :is(strong, span, small) { grid-column: 1 / -1; }
     #job-board.divide strong { font-size: 40px; font-variant-numeric: tabular-nums; }
@@ -398,9 +410,19 @@
     #job-board.divide small { min-height: 34px; color: #475569; font-size: 13px; }
     #job-board.divide button { height: 58px; font-size: 22px; }
     #job-board.divide button:disabled { border-color: #94a3b8; background: #f8fafc; opacity: 0.5; }
+    #job-board.tangle { position: relative; }
+    #job-board.tangle svg { display: block; width: 100%; }
+    #job-board.tangle.watching svg { opacity: 0.45; }
+    #job-board.tangle .socket { fill: #f1f5f9; stroke: #64748b; stroke-width: 2; stroke-dasharray: 4 3; }
+    #job-board.tangle line { stroke-width: 7; stroke-linecap: round; }
+    #job-board.tangle .edge { stroke: #fff; stroke-width: 12; }
+    #job-board.tangle .plug { cursor: pointer; outline: none; touch-action: manipulation; }
+    #job-board.tangle .plug circle { stroke: #fff; stroke-width: 2; }
+    #job-board.tangle .plug:is(:hover, :focus-visible) circle { stroke: #111827; stroke-width: 4; }
+    #job-board.tangle text { fill: #fff; font: bold 14px Arial, sans-serif; pointer-events: none; }
     #job-board.breakers { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     #job-board.breakers button { height: 74px; font-size: 32px; }
-    #job-board:is(.breakers, .divide) button.start { position: absolute; inset: 0; z-index: 1; width: 130px; height: 58px; margin: auto; border-color: #15803d; background: #15803d; color: #fff; font-size: 22px; opacity: 1; cursor: pointer; }
+    #job-board:is(.breakers, .divide, .tangle) button.start { position: absolute; inset: 0; z-index: 1; width: 130px; height: 58px; margin: auto; border-color: #15803d; background: #15803d; color: #fff; font-size: 22px; opacity: 1; cursor: pointer; }
     #job-board.breakers.watching button:not(.start) { cursor: default; opacity: 0.55; }
     #job-board.breakers button.lit { border-color: #111827; background: #fde047; opacity: 1; }
     #settings { position: absolute; top: 88px; right: 15px; z-index: 11; width: 300px; max-width: calc(100vw - 30px); max-height: calc(100vh - 103px); overflow-y: auto; box-sizing: border-box; padding: 14px 16px; border-radius: 8px; background: rgba(255,255,255,0.94); box-shadow: 0 2px 8px rgba(0,0,0,0.3); font-size: 13px; }
@@ -434,6 +456,10 @@
     #tip-sell:hover { background: rgba(255,255,255,0.22); }
     #tip-sell.sure { background: #b91c1c; font-weight: bold; }
     #tip-sell[hidden] { display: none; }
+    #tip-solar { width: 100%; margin-top: 7px; padding: 6px 4px; border: 0; border-radius: 5px; background: #b45309; color: #fff; font: bold 12px Arial, sans-serif; cursor: pointer; }
+    #tip-solar:hover { background: #92400e; }
+    #tip-solar:disabled { background: rgba(255,255,255,0.12); color: #cbd5e1; cursor: default; }
+    #tip-solar[hidden] { display: none; }
     #tip-buy:hover { background: #166534; }
     #tip-buy.sure { background: #b45309; }
     #tip-buy:disabled { background: rgba(255,255,255,0.12); color: #cbd5e1; cursor: default; }
@@ -545,7 +571,7 @@
 
     <div class="hire-container">
       <div>Car Garages: <strong id="garage-count">0</strong></div>
-      <button id="btn-garage" class="btn-hud btn-garage" title="Place a garage ($150): room for 5 more taxis, and more orders">+ Add Garage ($150)</button>
+      <button id="btn-garage" class="btn-hud btn-garage" title="Place a garage ($150) where you like: room for 10 more taxis. When they are full, the next taxi comes with a free one.">+ Add Garage ($150)</button>
     </div>
 
     <div class="hire-container">
@@ -609,6 +635,7 @@
     <div id="tip-driver" hidden><span id="tip-who">Driver</span><button id="tip-name" title="Change this driver's name"></button><input id="tip-name-input" maxlength="24" aria-label="Driver's name" autocomplete="off" spellcheck="false" hidden></div>
     <dl id="tip-rows"></dl>
     <button id="tip-buy" hidden></button>
+    <button id="tip-solar" hidden></button>
     <button id="tip-sell" title="Offers change every day. It stays open as a competitor." hidden></button>
     <div id="tip-orders" tabindex="0" role="group" aria-label="Orders waiting here" hidden></div>
     <div id="tip-buttons" hidden><button id="tip-warn" title="One in four warnings improves their driving style"></button><button id="tip-fire"></button></div>
@@ -690,6 +717,11 @@
         <div id="crashed-bar"><h4 id="crashed-title"></h4><button id="crashed-replace"></button><button id="crashed-clear" title="Take them all off this list">Remove all</button></div>
         <div id="crashed-list"><table><thead id="crashed-head"></thead><tbody id="crashed-rows"></tbody></table></div>
       </div>
+      <details id="solar" hidden><summary id="solar-title"></summary>
+        <div id="solar-bar"><button id="solar-all"></button></div>
+        <table><thead><tr><th scope="col">Place</th><th scope="col">Panels</th><th scope="col">Making now</th><th scope="col">Battery</th><th scope="col">Made, last 24h</th><th scope="col" id="solar-money"></th><th scope="col">So far</th><td></td></tr></thead><tbody id="solar-rows"></tbody></table>
+        <div class="who" id="solar-note"></div>
+      </details>
       <div id="hangar" hidden>
         <table><thead id="hangar-head"></thead><tbody id="hangar-versions"></tbody></table>
         <div id="hangar-age"><label><input type="number" id="hangar-days" min="0" max="999" step="1"> days old or older</label><button id="hangar-old"></button></div>
@@ -738,6 +770,12 @@
         <div class="who" id="fleet-manager-from"></div>
         <table><tbody id="fleet-manager-rows"></tbody></table>
         <div id="fleet-manager-latest"><h4>Latest hires</h4><table><tbody id="fleet-manager-new"></tbody></table></div>
+      </details>
+      <div id="station-manager" hidden><span id="station-manager-text"></span><button id="station-manager-button"></button></div>
+      <details id="station-manager-report" hidden><summary id="station-manager-title"></summary>
+        <div class="who" id="station-manager-from"></div>
+        <table><tbody id="station-manager-rows"></tbody></table>
+        <div id="station-manager-latest"><h4>Latest hires</h4><table><tbody id="station-manager-new"></tbody></table></div>
       </details>
       <div id="managers-market">
         <h4>🕵️ Competitors' managers</h4>
@@ -870,7 +908,7 @@
   <script>
     /* Which map to play: each has its own data and its own saved game. Places the player picked are downloaded once and kept in the browser. */
     const MAPS = { fortworth: { name: "Fort Worth", folder: "", extra: ["places"] }, island: { name: "Lake island", folder: "island/" } };
-    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "lightning", "ice", "maintenance", "orders", "orderlog", "bank", "washes", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "closures", "crowds", "savefile", "staff", "firmware", "hangar", "poach", "manager", "washmanager", "dronemanager", "fleetmanager", "bids", "loans", "donations", "managers", "attendants", "landmarks", "rides", "packages", "spacing", "game"];
+    const GAME_FILES = ["map", "island", "houses", "art", "stations", "buildings", "drivers", "settings", "wind", "rain", "lightning", "ice", "maintenance", "orders", "orderlog", "bank", "washes", "business", "spots", "jobs", "stats", "review", "sky", "tooltip", "traffic", "closures", "crowds", "savefile", "staff", "firmware", "hangar", "poach", "manager", "washmanager", "dronemanager", "fleetmanager", "stationmanager", "solar", "bids", "loans", "donations", "managers", "attendants", "landmarks", "rides", "packages", "spacing", "game"];
     let MAP_ID = "fortworth", newPlayer = false;
     /* Add scripts in order, waiting for the last */
     const loadScripts = files => Promise.all(files.map(file => new Promise((done, failed) => {

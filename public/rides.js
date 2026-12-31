@@ -227,7 +227,7 @@ const rides = {
     const { name, off, real } = p, title = name.replace(/^the (.)/, (_, c) => c.toUpperCase());
     const way = off && ["east", "northeast", "north", "northwest", "west", "southwest", "south", "southeast"][Math.round(Math.atan2(real.y - p.y, real.x - p.x) / (Math.PI / 4) + 8) % 8];
     return { title: `${p.emoji} ${title}`, status: off ? `Off the map: about ${(off / 1609.34).toFixed(1)} miles ${way} by road` : "Passengers come here by taxi",
-      rows: [["Taxis on the way", coming], ...(p.off ? [["Coming back", cars.filter(c => c.state === "AWAY" && !c.ride && c.rideTo === p).length]] : [])] };
+      rows: [["Taxis on the way", coming], ...(p.off ? [["Coming back", cars.filter(c => c.state === "AWAY" && !c.ride && c.rideTo === p).length]] : []), ...(p.emoji === "🏥" && donations.hospitalLeft ? [["Extra deliveries", `For ${hoursText(Math.ceil(donations.hospitalLeft))} more`]] : [])] };
   }
 };
 
